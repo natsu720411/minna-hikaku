@@ -1,0 +1,1359 @@
+{
+  "refrigerators": [
+    {
+      "model": "NR-F65WX3",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 650,
+        "width": 750,
+        "depth": 745,
+        "height": 1828,
+        "type": "冷凍室が中央"
+      }
+    },
+    {
+      "model": "NR-F60WX3",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 601,
+        "width": 685,
+        "depth": 745,
+        "height": 1828,
+        "type": "冷凍室が中央"
+      }
+    },
+    {
+      "model": "NR-F55WX3",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 551,
+        "width": 685,
+        "depth": 699,
+        "height": 1828,
+        "type": "冷凍室が中央"
+      }
+    },
+    {
+      "model": "NR-F55HY3",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 551,
+        "width": 650,
+        "depth": 699,
+        "height": 1850,
+        "type": "HY3シリーズ"
+      }
+    },
+    {
+      "model": "NR-F50HY3",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 501,
+        "width": 650,
+        "depth": 650,
+        "height": 1850,
+        "type": "HY3シリーズ"
+      }
+    },
+    {
+      "model": "NR-F45HY3",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 450,
+        "width": 650,
+        "depth": 650,
+        "height": 1720,
+        "type": "HY3シリーズ"
+      }
+    },
+    {
+      "model": "NR-F54EY3",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 542,
+        "width": 650,
+        "depth": 699,
+        "height": 1850,
+        "type": "EY3シリーズ"
+      }
+    },
+    {
+      "model": "NR-F49EY3",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 490,
+        "width": 650,
+        "depth": 650,
+        "height": 1850,
+        "type": "EY3シリーズ"
+      }
+    },
+    {
+      "model": "NR-E45RY3",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 450,
+        "width": 600,
+        "depth": 648,
+        "height": 1850,
+        "type": "右開き（左開きは別型番）"
+      }
+    },
+    {
+      "model": "NR-E41RY3",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 410,
+        "width": 600,
+        "depth": 648,
+        "height": 1850,
+        "type": "右開き（左開きは別型番）"
+      }
+    },
+    {
+      "model": "NR-F52BR3",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 515,
+        "width": 650,
+        "depth": 699,
+        "height": 1850,
+        "type": "野菜室が中央"
+      }
+    },
+    {
+      "model": "NR-E47BR3",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 468,
+        "width": 600,
+        "depth": 699,
+        "height": 1850,
+        "type": "野菜室が中央・右開き"
+      }
+    },
+    {
+      "model": "NR-C37WS2",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 365,
+        "width": 600,
+        "depth": 600,
+        "height": 1850,
+        "type": "野菜室が中央・右開き"
+      }
+    },
+    {
+      "model": "NR-C33JS2",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 326,
+        "width": 600,
+        "depth": 600,
+        "height": 1695,
+        "type": "野菜室が中央・右開き"
+      }
+    },
+    {
+      "model": "NR-C37ES2",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 365,
+        "width": 600,
+        "depth": 600,
+        "height": 1850,
+        "type": "野菜室が中央・右開き"
+      }
+    },
+    {
+      "model": "NR-C33ES2",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 326,
+        "width": 600,
+        "depth": 600,
+        "height": 1695,
+        "type": "野菜室が中央・右開き"
+      }
+    },
+    {
+      "model": "NR-C28BC3",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 284,
+        "width": 541,
+        "depth": 625,
+        "height": 1750,
+        "type": "冷凍冷蔵庫"
+      }
+    },
+    {
+      "model": "NR-B253T",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 248,
+        "width": 555,
+        "depth": 632,
+        "height": 1636,
+        "type": "冷凍冷蔵庫"
+      }
+    },
+    {
+      "model": "NR-B18C3",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 180,
+        "width": 497,
+        "depth": 595,
+        "height": 1350,
+        "type": "冷凍冷蔵庫"
+      }
+    },
+    {
+      "model": "NR-B16C3",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 156,
+        "width": 497,
+        "depth": 595,
+        "height": 1220,
+        "type": "冷凍冷蔵庫"
+      }
+    },
+    {
+      "model": "NR-A80D",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 75,
+        "width": 460,
+        "depth": 496,
+        "height": 695,
+        "type": "冷蔵庫"
+      }
+    },
+    {
+      "model": "NR-A50D",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/reizo/comparison.html",
+      "facts": {
+        "capacity": 45,
+        "width": 460,
+        "depth": 496,
+        "height": 488,
+        "type": "冷蔵庫"
+      }
+    },
+    {
+      "model": "SJ-MF61R",
+      "brand": "SHARP",
+      "source": "https://jp.sharp/reizo/products/sjmf61r/spec/",
+      "facts": {
+        "capacity": 607,
+        "width": 785,
+        "depth": 630,
+        "height": 1855,
+        "type": "6ドア・フレンチドア"
+      }
+    },
+    {
+      "model": "SJ-MF55R",
+      "brand": "SHARP",
+      "source": "https://jp.sharp/reizo/products/sjmf55r/spec/",
+      "facts": {
+        "capacity": 545,
+        "width": 730,
+        "depth": 630,
+        "height": 1838,
+        "type": "6ドア・フレンチドア"
+      }
+    },
+    {
+      "model": "SJ-MF51R",
+      "brand": "SHARP",
+      "source": "https://jp.sharp/reizo/products/sjmf51r/spec/",
+      "facts": {
+        "capacity": 505,
+        "width": 685,
+        "depth": 630,
+        "height": 1838,
+        "type": "6ドア・フレンチドア"
+      }
+    },
+    {
+      "model": "SJ-MF46R",
+      "brand": "SHARP",
+      "source": "https://jp.sharp/reizo/products/sjmf46r/spec/",
+      "facts": {
+        "capacity": 457,
+        "width": 650,
+        "depth": 630,
+        "height": 1838,
+        "type": "6ドア・フレンチドア"
+      }
+    },
+    {
+      "model": "SJ-MF43R",
+      "brand": "SHARP",
+      "source": "https://jp.sharp/reizo/products/sjmf43r/spec/",
+      "facts": {
+        "capacity": 429,
+        "width": 650,
+        "depth": 630,
+        "height": 1750,
+        "type": "6ドア・フレンチドア"
+      }
+    },
+    {
+      "model": "SJ-MW46R",
+      "brand": "SHARP",
+      "source": "https://jp.sharp/reizo/products/sjmw46r/spec/",
+      "facts": {
+        "capacity": 457,
+        "width": 650,
+        "depth": 630,
+        "height": 1838,
+        "type": "5ドア・どっちもドア"
+      }
+    },
+    {
+      "model": "SJ-FF50R",
+      "brand": "SHARP",
+      "source": "https://jp.sharp/reizo/products/sjff50r/spec/",
+      "facts": {
+        "capacity": 502,
+        "width": 685,
+        "depth": 699,
+        "height": 1833,
+        "type": "6ドア・フレンチドア"
+      }
+    },
+    {
+      "model": "SJ-X504R",
+      "brand": "SHARP",
+      "source": "https://jp.sharp/reizo/products/sjx504r/spec/",
+      "facts": {
+        "capacity": 502,
+        "width": 685,
+        "depth": 699,
+        "height": 1833,
+        "type": "6ドア・フレンチドア"
+      }
+    }
+  ],
+  "washing-machines": [
+    {
+      "model": "NA-LX129EL",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 12,
+        "dry": 6,
+        "width": 639,
+        "depth": 722,
+        "height": 1060,
+        "type": "ドラム式・ヒートポンプ"
+      }
+    },
+    {
+      "model": "NA-LX127EL",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 12,
+        "dry": 6,
+        "width": 639,
+        "depth": 722,
+        "height": 1060,
+        "type": "ドラム式・ヒートポンプ"
+      }
+    },
+    {
+      "model": "NA-LX125EL",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 12,
+        "dry": 6,
+        "width": 639,
+        "depth": 722,
+        "height": 1060,
+        "type": "ドラム式・ヒートポンプ"
+      }
+    },
+    {
+      "model": "NA-LX113EL",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 11,
+        "dry": 6,
+        "width": 639,
+        "depth": 722,
+        "height": 1060,
+        "type": "ドラム式・ヒートポンプ"
+      }
+    },
+    {
+      "model": "NA-SD10UBL",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 10,
+        "dry": 5,
+        "width": 639,
+        "depth": 650,
+        "height": 1010,
+        "type": "ドラム式・ヒーター"
+      }
+    },
+    {
+      "model": "NA-SD10HBL",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 10,
+        "dry": 5,
+        "width": 639,
+        "depth": 650,
+        "height": 1010,
+        "type": "ドラム式・ヒーター"
+      }
+    },
+    {
+      "model": "NA-FA12V6",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 12,
+        "dry": 0,
+        "width": 637,
+        "depth": 694,
+        "height": 1086,
+        "type": "縦型・インバーター"
+      }
+    },
+    {
+      "model": "NA-FA10K6",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 10,
+        "dry": 0,
+        "width": 592,
+        "depth": 635,
+        "height": 1071,
+        "type": "縦型・インバーター"
+      }
+    },
+    {
+      "model": "NA-FA9K6",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 9,
+        "dry": 0,
+        "width": 592,
+        "depth": 635,
+        "height": 1071,
+        "type": "縦型・インバーター"
+      }
+    },
+    {
+      "model": "NA-FA8K6",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 8,
+        "dry": 0,
+        "width": 592,
+        "depth": 635,
+        "height": 1071,
+        "type": "縦型・インバーター"
+      }
+    },
+    {
+      "model": "NA-FA10H6",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 10,
+        "dry": 0,
+        "width": 592,
+        "depth": 628,
+        "height": 1024,
+        "type": "縦型・インバーター"
+      }
+    },
+    {
+      "model": "NA-FA8H6",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 8,
+        "dry": 0,
+        "width": 558,
+        "depth": 573,
+        "height": 1022,
+        "type": "縦型・インバーター"
+      }
+    },
+    {
+      "model": "NA-FA7H6",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 7,
+        "dry": 0,
+        "width": 558,
+        "depth": 573,
+        "height": 1022,
+        "type": "縦型・インバーター"
+      }
+    },
+    {
+      "model": "NA-JFA8K6",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 8,
+        "dry": 0,
+        "width": 592,
+        "depth": 635,
+        "height": 1075,
+        "type": "縦型・インバーター"
+      }
+    },
+    {
+      "model": "NA-FA12V5",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 12,
+        "dry": 0,
+        "width": 643,
+        "depth": 694,
+        "height": 1086,
+        "type": "縦型・インバーター"
+      }
+    },
+    {
+      "model": "NA-FA11K5",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 11,
+        "dry": 0,
+        "width": 643,
+        "depth": 694,
+        "height": 1086,
+        "type": "縦型・インバーター"
+      }
+    },
+    {
+      "model": "NA-FA10K5",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 10,
+        "dry": 0,
+        "width": 599,
+        "depth": 635,
+        "height": 1071,
+        "type": "縦型・インバーター"
+      }
+    },
+    {
+      "model": "NA-FA9K5",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 9,
+        "dry": 0,
+        "width": 599,
+        "depth": 635,
+        "height": 1071,
+        "type": "縦型・インバーター"
+      }
+    },
+    {
+      "model": "NA-FA8K5",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 8,
+        "dry": 0,
+        "width": 599,
+        "depth": 635,
+        "height": 1071,
+        "type": "縦型・インバーター"
+      }
+    },
+    {
+      "model": "NA-FA10H5",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 10,
+        "dry": 0,
+        "width": 599,
+        "depth": 628,
+        "height": 1024,
+        "type": "縦型・インバーター"
+      }
+    },
+    {
+      "model": "NA-FA8H5",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 8,
+        "dry": 0,
+        "width": 564,
+        "depth": 573,
+        "height": 1022,
+        "type": "縦型・インバーター"
+      }
+    },
+    {
+      "model": "NA-FA7H5",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 7,
+        "dry": 0,
+        "width": 564,
+        "depth": 573,
+        "height": 1022,
+        "type": "縦型・インバーター"
+      }
+    },
+    {
+      "model": "NA-JFA8K2",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 8,
+        "dry": 0,
+        "width": 599,
+        "depth": 643,
+        "height": 1047,
+        "type": "縦型・インバーター"
+      }
+    },
+    {
+      "model": "NA-F7PB5",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 7,
+        "dry": 0,
+        "width": 556,
+        "depth": 566,
+        "height": 957,
+        "type": "縦型・全自動"
+      }
+    },
+    {
+      "model": "NA-F7B5",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 7,
+        "dry": 0,
+        "width": 556,
+        "depth": 566,
+        "height": 930,
+        "type": "縦型・全自動"
+      }
+    },
+    {
+      "model": "NA-F6B5",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 6,
+        "dry": 0,
+        "width": 556,
+        "depth": 566,
+        "height": 880,
+        "type": "縦型・全自動"
+      }
+    },
+    {
+      "model": "NA-F5B5",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/wash/comparison.html",
+      "facts": {
+        "capacity": 5,
+        "dry": 0,
+        "width": 556,
+        "depth": 566,
+        "height": 880,
+        "type": "縦型・全自動"
+      }
+    }
+  ],
+  "televisions": [
+    {
+      "model": "TV-65Z95C",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 65,
+        "resolution": "4K",
+        "panel": "有機EL",
+        "series": "Z95C"
+      }
+    },
+    {
+      "model": "TV-55Z95C",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 55,
+        "resolution": "4K",
+        "panel": "有機EL",
+        "series": "Z95C"
+      }
+    },
+    {
+      "model": "TV-77Z95B",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 77,
+        "resolution": "4K",
+        "panel": "有機EL",
+        "series": "Z95B"
+      }
+    },
+    {
+      "model": "TV-48Z90B",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 48,
+        "resolution": "4K",
+        "panel": "有機EL",
+        "series": "Z90B"
+      }
+    },
+    {
+      "model": "TV-42Z90B",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 42,
+        "resolution": "4K",
+        "panel": "有機EL",
+        "series": "Z90B"
+      }
+    },
+    {
+      "model": "TH-65LW2",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 65,
+        "resolution": "4K",
+        "panel": "有機EL",
+        "series": "LW2"
+      }
+    },
+    {
+      "model": "TH-55LW2",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 55,
+        "resolution": "4K",
+        "panel": "有機EL",
+        "series": "LW2"
+      }
+    },
+    {
+      "model": "TV-75W97C",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 75,
+        "resolution": "4K",
+        "panel": "Mini LED液晶",
+        "series": "W97C"
+      }
+    },
+    {
+      "model": "TV-65W97C",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 65,
+        "resolution": "4K",
+        "panel": "Mini LED液晶",
+        "series": "W97C"
+      }
+    },
+    {
+      "model": "TV-55W97C",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 55,
+        "resolution": "4K",
+        "panel": "Mini LED液晶",
+        "series": "W97C"
+      }
+    },
+    {
+      "model": "TV-75W95C",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 75,
+        "resolution": "4K",
+        "panel": "Mini LED液晶",
+        "series": "W95C"
+      }
+    },
+    {
+      "model": "TV-65W95C",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 65,
+        "resolution": "4K",
+        "panel": "Mini LED液晶",
+        "series": "W95C"
+      }
+    },
+    {
+      "model": "TV-55W95C",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 55,
+        "resolution": "4K",
+        "panel": "Mini LED液晶",
+        "series": "W95C"
+      }
+    },
+    {
+      "model": "TV-50W95C",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 50,
+        "resolution": "4K",
+        "panel": "Mini LED液晶",
+        "series": "W95C"
+      }
+    },
+    {
+      "model": "TV-43W95C",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 43,
+        "resolution": "4K",
+        "panel": "Mini LED液晶",
+        "series": "W95C"
+      }
+    },
+    {
+      "model": "TV-65W93C",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 65,
+        "resolution": "4K",
+        "panel": "Mini LED液晶",
+        "series": "W93C"
+      }
+    },
+    {
+      "model": "TV-55W93C",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 55,
+        "resolution": "4K",
+        "panel": "Mini LED液晶",
+        "series": "W93C"
+      }
+    },
+    {
+      "model": "TV-43W80C",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 43,
+        "resolution": "4K",
+        "panel": "液晶",
+        "series": "W80C"
+      }
+    },
+    {
+      "model": "TV-32N50C",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 32,
+        "resolution": "Full HD",
+        "panel": "液晶",
+        "series": "N50C"
+      }
+    },
+    {
+      "model": "TV-24N50C",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/viera/comparison.html",
+      "facts": {
+        "size": 24,
+        "resolution": "HD",
+        "panel": "液晶",
+        "series": "N50C"
+      }
+    },
+    {
+      "model": "K-65XR90M2",
+      "brand": "Sony",
+      "source": "https://www.sony.jp/bravia/products/K-XR90M2/spec/",
+      "facts": {
+        "size": 65,
+        "resolution": "4K",
+        "panel": "液晶",
+        "series": "BRAVIA 9 II"
+      }
+    },
+    {
+      "model": "K-75XR90M2",
+      "brand": "Sony",
+      "source": "https://www.sony.jp/bravia/products/K-XR90M2/spec/",
+      "facts": {
+        "size": 75,
+        "resolution": "4K",
+        "panel": "液晶",
+        "series": "BRAVIA 9 II"
+      }
+    },
+    {
+      "model": "K-85XR90M2",
+      "brand": "Sony",
+      "source": "https://www.sony.jp/bravia/products/K-XR90M2/spec/",
+      "facts": {
+        "size": 85,
+        "resolution": "4K",
+        "panel": "液晶",
+        "series": "BRAVIA 9 II"
+      }
+    },
+    {
+      "model": "KJ-43X83L",
+      "brand": "Sony",
+      "source": "https://www.sony.jp/bravia/products/KJ-X83L/spec/",
+      "facts": {
+        "size": 43,
+        "resolution": "4K",
+        "panel": "液晶",
+        "series": "X83L"
+      }
+    },
+    {
+      "model": "KJ-50X83L",
+      "brand": "Sony",
+      "source": "https://www.sony.jp/bravia/products/KJ-X83L/spec/",
+      "facts": {
+        "size": 50,
+        "resolution": "4K",
+        "panel": "液晶",
+        "series": "X83L"
+      }
+    },
+    {
+      "model": "KJ-55X83L",
+      "brand": "Sony",
+      "source": "https://www.sony.jp/bravia/products/KJ-X83L/spec/",
+      "facts": {
+        "size": 55,
+        "resolution": "4K",
+        "panel": "液晶",
+        "series": "X83L"
+      }
+    },
+    {
+      "model": "KJ-65X83L",
+      "brand": "Sony",
+      "source": "https://www.sony.jp/bravia/products/KJ-X83L/spec/",
+      "facts": {
+        "size": 65,
+        "resolution": "4K",
+        "panel": "液晶",
+        "series": "X83L"
+      }
+    },
+    {
+      "model": "KJ-75X83L",
+      "brand": "Sony",
+      "source": "https://www.sony.jp/bravia/products/KJ-X83L/spec/",
+      "facts": {
+        "size": 75,
+        "resolution": "4K",
+        "panel": "液晶",
+        "series": "X83L"
+      }
+    },
+    {
+      "model": "KJ-85X83L",
+      "brand": "Sony",
+      "source": "https://www.sony.jp/bravia/products/KJ-X83L/spec/",
+      "facts": {
+        "size": 85,
+        "resolution": "4K",
+        "panel": "液晶",
+        "series": "X83L"
+      }
+    },
+    {
+      "model": "K-55XR50",
+      "brand": "Sony",
+      "source": "https://www.sony.jp/bravia/products/K-XR50/spec/",
+      "facts": {
+        "size": 55,
+        "resolution": "4K",
+        "panel": "液晶",
+        "series": "BRAVIA 5"
+      }
+    },
+    {
+      "model": "K-65XR50",
+      "brand": "Sony",
+      "source": "https://www.sony.jp/bravia/products/K-XR50/spec/",
+      "facts": {
+        "size": 65,
+        "resolution": "4K",
+        "panel": "液晶",
+        "series": "BRAVIA 5"
+      }
+    }
+  ],
+  "air-conditioners": [
+    {
+      "model": "CS-X226D",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26Xseries.html",
+      "facts": {
+        "room": 6,
+        "series": "Xシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-X256D",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26Xseries.html",
+      "facts": {
+        "room": 8,
+        "series": "Xシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-X286D",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26Xseries.html",
+      "facts": {
+        "room": 10,
+        "series": "Xシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-X366D",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26Xseries.html",
+      "facts": {
+        "room": 12,
+        "series": "Xシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-X406D2",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26Xseries.html",
+      "facts": {
+        "room": 14,
+        "series": "Xシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-X566D2",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26Xseries.html",
+      "facts": {
+        "room": 18,
+        "series": "Xシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-X636D2",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26Xseries.html",
+      "facts": {
+        "room": 20,
+        "series": "Xシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-EX226D",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26EXseries.html",
+      "facts": {
+        "room": 6,
+        "series": "EXシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-EX256D",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26EXseries.html",
+      "facts": {
+        "room": 8,
+        "series": "EXシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-EX286D",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26EXseries.html",
+      "facts": {
+        "room": 10,
+        "series": "EXシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-EX366D",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26EXseries.html",
+      "facts": {
+        "room": 12,
+        "series": "EXシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-EX406D2",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26EXseries.html",
+      "facts": {
+        "room": 14,
+        "series": "EXシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-EX566D2",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26EXseries.html",
+      "facts": {
+        "room": 18,
+        "series": "EXシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-EX636D2",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26EXseries.html",
+      "facts": {
+        "room": 20,
+        "series": "EXシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-EX716D2",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26EXseries.html",
+      "facts": {
+        "room": 23,
+        "series": "EXシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-GX226D",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26GXseries.html",
+      "facts": {
+        "room": 6,
+        "series": "GXシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-GX256D",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26GXseries.html",
+      "facts": {
+        "room": 8,
+        "series": "GXシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-GX286D",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26GXseries.html",
+      "facts": {
+        "room": 10,
+        "series": "GXシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-GX366D",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26GXseries.html",
+      "facts": {
+        "room": 12,
+        "series": "GXシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-GX406D2",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26GXseries.html",
+      "facts": {
+        "room": 14,
+        "series": "GXシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-GX566D2",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26GXseries.html",
+      "facts": {
+        "room": 18,
+        "series": "GXシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-GX636D2",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26GXseries.html",
+      "facts": {
+        "room": 20,
+        "series": "GXシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-226DJR",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26Jseries.html",
+      "facts": {
+        "room": 6,
+        "series": "Jシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-256DJR",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26Jseries.html",
+      "facts": {
+        "room": 8,
+        "series": "Jシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-286DJR",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26Jseries.html",
+      "facts": {
+        "room": 10,
+        "series": "Jシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-406DJR2",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26Jseries.html",
+      "facts": {
+        "room": 14,
+        "series": "Jシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    },
+    {
+      "model": "CS-566DJR2",
+      "brand": "Panasonic",
+      "source": "https://panasonic.jp/aircon/26Jseries.html",
+      "facts": {
+        "room": 18,
+        "series": "Jシリーズ",
+        "type": "冷暖房・壁掛け",
+        "year": 2026
+      }
+    }
+  ]
+}

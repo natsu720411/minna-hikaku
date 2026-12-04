@@ -8,10 +8,10 @@ const get=async path=>{
   return res.text();
 };
 const catalog=JSON.parse(await get('/product-catalog.json'));
-assert.ok(Array.isArray(catalog)&&catalog.length>=532);
+assert.ok(Array.isArray(catalog)&&catalog.length>=700);
 assert.equal(new Set(catalog.map(p=>p.url)).size,catalog.length);
 const categories=[...new Set(catalog.map(p=>p.category))];
-assert.ok(categories.length>=25);
+assert.ok(categories.length>=29);
 const home=await get('/');assert.ok(home.includes('みんなの比較表'));
 const sitemap=await get('/sitemap-products.xml');
 const comparisons=await get('/sitemap-comparisons.xml');
