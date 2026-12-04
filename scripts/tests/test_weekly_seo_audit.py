@@ -6,7 +6,7 @@ from datetime import date
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from weekly_seo_audit import windows, totals, indexed, candidates, ga_rows, render, api, safe_report
+from weekly_seo_audit import windows, totals, indexed, candidates, ga_rows, render, api, safe_report, discover_ga4_property, event_ratio
 class TestAudit(unittest.TestCase):
     def test_windows(self):
         current,previous=windows(date(2026,11,24))
@@ -61,4 +61,18 @@ class TestAudit(unittest.TestCase):
         self.assertIn("/earphones/",out)
         self.assertNotIn("12345",out)
         self.assertNotIn("PRIVATE_TEST_QUERY",out)
+    def test_ga4_discovery_exact_host(self):
+        responses=[[{"propertySummaries":[{"property":"properties/123"},{"property":"properties/456"}]}],
+          [{"webStreamData":{"defaultUri":"https://minna-hikaku.vercel.app/"}}],
+          [{"webStreamData":{"defaultUri":"https://minna-hikaku.vercel.app.example.org/"}}]]
+        with patch("weekly_seo_audit.admin_list",side_effect=responses):
+            self.assertEqual(discover_ga4_property("secret"),"123")
+    def test_ga4_discovery_refuses_ambiguous_matches(self):
+        accounts=[{"propertySummaries":[{"property":"properties/123"},{"property":"properties/456"}]}]
+        matching=[{"webStreamData":{"defaultUri":"https://minna-hikaku.vercel.app/"}}]
+        with patch("weekly_seo_audit.admin_list",side_effect=[accounts,matching,matching]):
+            with self.assertRaises(RuntimeError):discover_ga4_property("secret")
+    def test_event_ratio(self):
+        self.assertEqual(event_ratio({"a":2,"b":8},"a","b"),"25.0%")
+        self.assertEqual(event_ratio({"a":2,"b":0},"a","b"),"—")
 if __name__=="__main__":unittest.main()

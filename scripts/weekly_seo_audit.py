@@ -3,14 +3,14 @@ import json, os, sys
 from datetime import datetime, timedelta, date
 from pathlib import Path
 from collections import defaultdict
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, urlsplit, urlencode
 from urllib.request import Request as HttpRequest, urlopen
 from urllib.error import HTTPError, URLError
 from zoneinfo import ZoneInfo
 
 SITE="https://minna-hikaku.vercel.app/"
 HOST="minna-hikaku.vercel.app"
-EVENTS=("finder_open","finder_filter","finder_compare_start","finder_guide_start","comparison_image_save","compare_action","detail_click","rakuten_click","amazon_click","category_click","catalog_filter")
+EVENTS=("page_view","finder_open","finder_filter","finder_compare_start","finder_guide_start","comparison_image_save","compare_action","detail_click","rakuten_click","amazon_click","category_click","catalog_filter")
 def windows(today=None):
     today=today or datetime.now(ZoneInfo("Asia/Tokyo")).date()
     end=today-timedelta(days=3)
@@ -105,6 +105,37 @@ def ga_rows(resp):
         d["eventCount"]=int(number((row.get("metricValues") or [{}])[0].get("value")))
         data.append(d)
     return data
+def admin_list(token,resource,field):
+    # Read-only, bounded pagination. Never log metadata from other properties.
+    values=[]; cursor=""; seen=set()
+    for _ in range(5):
+        params={"pageSize":50}
+        if cursor:params["pageToken"]=cursor
+        request=HttpRequest("https://analyticsadmin.googleapis.com/v1beta/"+resource+"?"+urlencode(params),headers={"Authorization":"Bearer "+token})
+        try:
+            with urlopen(request,timeout=10) as response: data=json.load(response)
+        except (HTTPError,URLError,TimeoutError,ValueError):
+            raise RuntimeError("GA4プロパティの自動確認ができません。Admin APIの有効化と閲覧権限、またはGA4_PROPERTY_IDを確認してください。") from None
+        values.extend(data.get(field) or [])
+        cursor=data.get("nextPageToken") or ""
+        if not cursor:return values
+        if cursor in seen:break
+        seen.add(cursor)
+    raise RuntimeError("GA4プロパティの自動確認範囲を超えたため、IDの明示指定が必要です。")
+def discover_ga4_property(token):
+    import re
+    properties=sorted({p["property"] for a in admin_list(token,"accountSummaries","accountSummaries")
+        for p in a.get("propertySummaries",[]) if re.fullmatch(r"properties/\d+",p.get("property",""))})
+    if len(properties)>20:raise RuntimeError("GA4プロパティが多いため、対象IDの明示指定が必要です。")
+    matches=[]
+    for prop in properties:
+        streams=admin_list(token,prop+"/dataStreams","dataStreams")
+        if any(urlsplit((s.get("webStreamData") or {}).get("defaultUri","")).hostname==HOST for s in streams):
+            matches.append(prop.split("/")[1])
+    if len(matches)!=1:raise RuntimeError("対象ホストと一致するGA4プロパティを一意に特定できません。GA4_PROPERTY_IDと閲覧権限を確認してください。")
+    return matches[0]
+def event_ratio(counts,numerator,denominator):
+    return f"{counts[numerator]/counts[denominator]*100:.1f}%" if counts[denominator]>0 else "—"
 def authenticate():
     encoded=os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON","").strip()
     if not encoded:raise RuntimeError("GOOGLE_SERVICE_ACCOUNT_JSON がGitHub Secretsに未設定です。設定ガイドを確認してください。")
@@ -143,6 +174,11 @@ def render(cur,prev,whole,data,analytics=None,analytics_error=None):
         nc,pc=counts(now),counts(older)
         output.extend(["## GA4｜検索・比較・購入先クリック（対象ホスト限定）",
           table(["イベント","直近28日","前28日"],[[event,nc[event],pc[event]] for event in EVENTS])])
+        output.extend(["### 購入導線の参考指標（イベント数比、ユーザー転換率ではない）",
+          table(["指標","直近28日","前28日"],[
+            ["楽天クリック / ページ表示",event_ratio(nc,"rakuten_click","page_view"),event_ratio(pc,"rakuten_click","page_view")],
+            ["検索から比較開始 / 商品検索を開く",event_ratio(nc,"finder_compare_start","finder_open"),event_ratio(pc,"finder_compare_start","finder_open")]]),
+          "同一ユーザーの行動順や購入を表す値ではなく、複数クリックで100%を超える場合があります。"])
         by_page=defaultdict(int)
         for item in ga_rows(analytics["page"]):
             if item.get("eventName")=="rakuten_click":
@@ -186,6 +222,9 @@ def main():
         analytics=None
         analytics_error=None
         prop=os.environ.get("GA4_PROPERTY_ID","").strip()
+        if not prop:
+            try:prop=discover_ga4_property(token)
+            except RuntimeError as e:analytics_error=str(e)
         if prop:
             if not prop.isdigit():
                 analytics_error="GA4_PROPERTY_IDにはG-で始まる測定IDではなく数字のプロパティIDを指定してください。"
