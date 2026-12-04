@@ -104,6 +104,113 @@ const normalizeComparable = (value) => String(value || '')
   .toLowerCase()
   .replace(/[^\p{L}\p{N}]+/gu, '');
 
+const VERIFIED_REPAIR_ITEMS = {
+  "logicoolaltokeysk98m": {
+    "name": "Logicool Alto Keys K98M",
+    "code": "logicool:k98mgr",
+    "model": "K98M",
+    "kind": "キーボード"
+  },
+  "logicoolpopiconkeys": {
+    "name": "Logicool POP Icon Keys",
+    "code": "logicool:k680gr",
+    "model": "POP ICON KEYS",
+    "kind": "キーボード"
+  },
+  "logicoolk250compact": {
+    "name": "Logicool K250 Compact",
+    "code": "logicool:k250gr",
+    "model": "K250",
+    "kind": "キーボード"
+  },
+  "logicoolwavekeys": {
+    "name": "Logicool Wave Keys",
+    "code": "logicool:k820",
+    "model": "K820",
+    "kind": "キーボード"
+  },
+  "logicoolk780multidevice": {
+    "name": "Logicool K780 Multi-Device",
+    "code": "logicool:k780",
+    "model": "K780",
+    "kind": "キーボード"
+  },
+  "logicoolm331nsilentplus": {
+    "name": "Logicool M331n Silent Plus",
+    "code": "logicool:m331nbk",
+    "model": "M331n",
+    "kind": "マウス"
+  },
+  "logicoolpebblemouse2m350s": {
+    "name": "Logicool Pebble Mouse 2 M350s",
+    "code": "logicool:m350sgr",
+    "model": "M350s",
+    "kind": "マウス"
+  },
+  "logicoolsignatureplusm750": {
+    "name": "Logicool Signature Plus M750",
+    "code": "logicool:m750mgr",
+    "model": "M750M",
+    "kind": "マウス"
+  },
+  "logicoolmxanywhere3s": {
+    "name": "Logicool MX Anywhere 3S",
+    "code": "logicool:mx1800gr",
+    "model": "MX1800",
+    "kind": "マウス"
+  },
+  "logicoolmarathonmousem705m": {
+    "name": "Logicool Marathon Mouse M705m",
+    "code": "logicool:se-m705",
+    "model": "M705m",
+    "kind": "マウス"
+  },
+  "logicoolsignaturecomfortm840l": {
+    "name": "Logicool Signature Comfort M840 L",
+    "code": "logicool:m840lgr",
+    "model": "M840L",
+    "kind": "マウス"
+  },
+  "logicoolergom575sp": {
+    "name": "Logicool ERGO M575SP",
+    "code": "logicool:m575spgr",
+    "model": "M575SP",
+    "kind": "マウス"
+  },
+  "logicoolkeystogo2": {
+    "name": "Logicool Keys-To-Go 2",
+    "code": "logicool:ik1043gru",
+    "model": "iK1043GRU",
+    "kind": "キーボード"
+  },
+  "panasonicnanocareehna9f": {
+    "name": "Panasonic nanocare EH-NA9F",
+    "code": "panasonic-store:eh-na9f-rp",
+    "model": "EH-NA9F",
+    "kind": "ドライヤー"
+  },
+  "panasonicnanocareehna9m": {
+    "name": "Panasonic nanocare EH-NA9M",
+    "code": "panasonic-store:eh-na9m-h",
+    "model": "EH-NA9M",
+    "kind": "ドライヤー"
+  },
+  "panasonicnanocareultimateehnc80": {
+    "name": "Panasonic nanocare ULTIMATE EH-NC80",
+    "code": "panasonic-store:eh-nc80-t",
+    "model": "EH-NC80",
+    "kind": "ドライヤー"
+  }
+};
+const verifiedRepairItem=(query)=>Object.hasOwn(VERIFIED_REPAIR_ITEMS,normalizeComparable(query))?VERIFIED_REPAIR_ITEMS[normalizeComparable(query)]:null;
+const verifiedRepairTitle=(title,record)=>{
+  const t=normalizeComparable(title);
+  const brand=record.code.startsWith('logicool:')?['logicool','ロジクール']:['panasonic','パナソニック'];
+  return brand.some(b=>t.includes(normalizeComparable(b)))&&t.includes(normalizeComparable(record.model))&&t.includes(normalizeComparable(record.kind));
+};
+const verifiedRepairDestination=(itemUrl,record)=>{
+  try{const u=new URL(itemUrl);return u.protocol==='https:'&&u.hostname==='item.rakuten.co.jp'&&u.pathname.replace(/\/$/,'')==='/'+record.code.replace(':','/')}catch{return false}
+};
 const cleanTokens = (value) => cleanQuery(value)
   .normalize('NFKC')
   .replace(/[()（）［］\[\]{}]/g, ' ')
@@ -380,6 +487,7 @@ const rakutenItemImage = (item) => {
 };
 
 async function searchRakutenItem(query, applicationId, accessKey, affiliateId, options = {}) {
+  const repair=options.verifiedRepair || null;
   const keyword = options.keyword || buildModelKeyword(query);
   if (!keyword && !options.itemCode) return null;
 
@@ -414,12 +522,14 @@ async function searchRakutenItem(query, applicationId, accessKey, affiliateId, o
       if (!item || (!rakutenItemImage(item) && !safeAffiliateUrl(item.affiliateUrl, affiliateId))) return false;
       const title = item.itemName || '';
       if (isAccessory(title)) return false;
+      // Verified official item code plus exact URL, brand, model and product type; no broad fallback.
+      if(repair)return verifiedRepairTitle(title,repair)&&verifiedRepairDestination(item.itemUrl,repair);
       if (!brandIsCompatible({ itemName: title }, query)) return false;
       if (!modelIsCompatible(title, query)) return false;
       if (!matchesRequiredTerms(title, options.requiredTerms || [])) return false;
       return true;
     })
-    .map((item) => ({ item, score: scoreItem(item, query) }))
+    .map((item) => ({ item, score: repair ? 999 : scoreItem(item, query) }))
     .sort((a, b) => b.score - a.score);
 
   const best = ranked[0];
@@ -459,6 +569,12 @@ async function searchRakuten(query) {
   const affiliateId = process.env.RAKUTEN_AFFILIATE_ID;
   if (!applicationId || !accessKey) throw new Error('rakuten_not_configured');
 
+  const repair=verifiedRepairItem(query);
+  if(repair){
+    const exact=await searchRakutenItem(query,applicationId,accessKey,affiliateId,{itemCode:repair.code,verifiedRepair:repair});
+    if(exact)return {...exact,verifiedCatalogModel:normalizeComparable(query)};
+    throw new Error('rakuten_no_safe_result');
+  }
   const override = getSearchOverride(query);
   if (override) {
     if (override.itemCode) {

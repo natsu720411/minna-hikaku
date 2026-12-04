@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - .github/workflows/rakuten-full-audit.yml
+      - api/product-media.js
+      - public/product-media.js
       - src/data/earphone-spec-additions.js
       - scripts/generate-verified-earphone-additions.mjs
   workflow_dispatch:
