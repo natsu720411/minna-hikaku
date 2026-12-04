@@ -101,6 +101,17 @@ const liberty5Compatible = (title,query) => {
     const brandAliases = expectedBrandAliases(query);
     if (brandAliases.length && !brandAliases.some((brand) => t.includes(normalize(brand)))) return false;
 
+    // Exact model identifiers confirmed in official Logicool Rakuten listings.
+    // Use only the exact catalog query and require both the brand and model;
+    // accessory rejection and brand checks above remain active.
+    const exactLogicoolModels={
+      logicoolc922nprohd:'c922n',
+      logicoolpebblekeys2k380s:'k380s',
+      logicoolsignatureslimsolark980:'k980'
+    };
+    const exactLogicool=exactLogicoolModels[q];
+    if(exactLogicool && (t.includes('logicool')||t.includes('ロジクール')) && t.includes(exactLogicool))return true;
+
     const tokens = meaningfulTokens(query);
     const modelTokens = tokens.filter((token) => /\d/.test(token) && normalize(token).length >= 2);
     if (modelTokens.length && !modelTokens.every((token) => t.includes(normalize(token)))) return false;
