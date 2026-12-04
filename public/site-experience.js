@@ -144,6 +144,32 @@
     });nav.append(list);
     const lead=main.querySelector('.lead');(lead||h1).after(nav);
   };
+  const enhanceSpecificationNotes=(main)=>{
+    if(main.querySelector('.ux-specification-notes'))return;
+    const rows=$$('table tr',main);
+    const facts=[];
+    for(const row of rows){
+      const cells=[...row.cells];if(cells.length!==2)continue;
+      const key=cells[0].textContent.trim(),value=cells[1].textContent.trim();
+      if(!value||/^(未確認|未評価|不明|—|-)$/.test(value)||value.length>180)continue;
+      if(/^(防水・防塵|防塵・防水|防水|防水性能|防水規格)$/.test(key)&&/IP(?:X|\d)\d/i.test(value)){
+        facts.push({label:'水やほこりへの保護を確認',value,note:'使用条件とケース側の規格は取扱説明書で確認してください。水没や入浴への適合は断定できません。'});
+      }else if(/^(公称再生時間|バッテリー|連続再生時間|再生時間)$/.test(key)&&/\d/.test(value)){
+        facts.push({label:'利用時間の目安',value,note:'ANCや音量などの測定条件に注意し、必要な時間に足りるか判断してください。'});
+      }else if(/^(対応コーデック|主な対応コーデック|Bluetoothコーデック)$/.test(key)){
+        facts.push({label:'再生端末との組み合わせ',value,note:'イヤホンと端末の両方が対応しているか、併用条件も確認してください。'});
+      }else if(/^(重量|本体重量|重さ|質量)$/.test(key)&&/\d/.test(value)){
+        facts.push({label:'持ち運びや装着の確認',value,note:'本体のみか付属品込みかを確認してください。実際の使いやすさは個人差があります。'});
+      }
+      if(facts.length>=4)break;
+    }
+    if(!facts.length)return;
+    const section=document.createElement('section');section.className='ux-specification-notes';
+    const heading=document.createElement('h2');heading.textContent='掲載仕様から分かる選び方・注意点';section.append(heading);
+    const intro=document.createElement('p');intro.textContent='掲載値をもとに購入前の確認点を整理しています。実測による長所・短所や性能順位ではありません。';section.append(intro);
+    const list=document.createElement('dl');for(const f of facts){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=f.label+'：'+f.value;dd.textContent=f.note;list.append(dt,dd)}section.append(list);
+    const anchor=rows[0]?.closest('.table-scroll')||rows[0]?.closest('table');if(anchor)anchor.after(section);
+  };
   const enhanceDetail=()=>{
     const url=location.pathname.replace(/\/?$/,'/');
     if(!isProductUrl(url))return;
@@ -151,6 +177,7 @@
     const h1=$('h1',main||document);
     if(!main||!h1)return;
     enhanceDetailContents(main,h1);
+    enhanceSpecificationNotes(main);
     if(!main.querySelector('.ux-detail-fav')){
       const slot=document.createElement('div');slot.className='ux-detail-fav';
       buttonFor(url,h1.textContent.trim(),slot);
@@ -639,7 +666,7 @@
     let scheduled=false;
     const schedule=()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;run()})};
     const observer=new MutationObserver(records=>{
-      if(records.every(r=>r.target.nodeType===1 && r.target.closest?.('.ux-modal,.ux-related,.ux-launcher,.ux-toast,.ux-compare-dock')))return;
+      if(records.every(r=>r.target.nodeType===1 && r.target.closest?.('.ux-modal,.ux-related,.ux-launcher,.ux-toast,.ux-compare-dock,.ux-budget-compare,.ux-specification-notes,.ux-compare-actions')))return;
       schedule();
     });
     observer.observe(document.body,{subtree:true,childList:true});

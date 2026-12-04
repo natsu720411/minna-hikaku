@@ -63,6 +63,8 @@ try {
     await page.locator('.ux-detail-contents').waitFor({state:'visible'});
     await page.goto(base+'/earphones/products/earfun-air-pro-4i/');
     await page.locator('.ux-detail-compare').waitFor({state:'visible'});
+    await page.locator('.ux-specification-notes').waitFor({state:'visible'});
+    assert.match(await page.locator('.ux-specification-notes').innerText(),/注意点/);
     await page.goto(base+'/?compare=soundcore-liberty-5-pro%2Csoundcore-liberty-5-pro-max');
     await page.locator('.compare-panel').waitFor({state:'visible'});
     assert.equal(await page.locator('.compare-panel thead th').count(),3);
@@ -82,6 +84,9 @@ try {
     await page.locator('#ip').waitFor({state:'visible'});
     await page.goto(base+'/first-apartment/');
     assert.ok((await page.locator('h1').innerText()).includes('一人暮らし'));
+    await page.goto(base+'/earphones/20000-to-30000/');
+    assert.ok((await page.locator('h1').innerText()).includes('3万円以下'));
+    for(const cell of await page.locator('main table tbody tr td:nth-child(2)').allTextContents()){const price=Number(cell.replace(/[^0-9]/g,''));assert.ok(price>20000&&price<=30000)}
     await context.close();console.log(name+' smoke checks passed');
   }
 } finally {await browser?.close();server.kill()}
