@@ -70,6 +70,12 @@ try {
     assert.match(await page.locator('.compare-panel tbody tr').first().innerText(),/バッテリー/);
     await page.goto(base+'/earphones/products/earfun-air-pro-4/');
     await page.locator('.ux-detail-contents').waitFor({state:'visible'});
+    const staticHtml=await (await context.request.get(base+'/earphones/products/earfun-air-pro-4/')).text();
+    assert.ok(staticHtml.includes('class="ux-detail-contents"'));
+    for(const a of await page.locator('.ux-detail-contents a').all()){
+      const href=await a.getAttribute('href');assert.ok(href.startsWith('#'));assert.equal(await page.locator(href).count(),1);
+    }
+    await page.locator('.ux-detail-fav button').waitFor({state:'visible'});
     await page.goto(base+'/earphones/products/earfun-air-pro-4i/');
     await page.locator('.ux-detail-compare').waitFor({state:'visible'});
     await page.locator('.ux-specification-notes').waitFor({state:'visible'});
@@ -96,6 +102,9 @@ try {
     await page.goto(base+'/earphones/20000-to-30000/');
     assert.ok((await page.locator('h1').innerText()).includes('3万円以下'));
     for(const cell of await page.locator('main table tbody tr td:nth-child(2)').allTextContents()){const price=Number(cell.replace(/[^0-9]/g,''));assert.ok(price>20000&&price<=30000)}
+    await page.goto(base+'/rice-cookers/compare/');
+    await page.locator('[data-rice-hub-intent="1"]').waitFor({state:'visible'});
+    assert.equal(await page.locator('.discovery-grid a[href*="/rice-cookers/compare/"]').count(),12);
     await context.close();console.log(name+' smoke checks passed');
   }
 } finally {await browser?.close();server.kill()}

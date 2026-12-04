@@ -178,11 +178,9 @@
     if(!main||!h1)return;
     enhanceDetailContents(main,h1);
     enhanceSpecificationNotes(main);
-    if(!main.querySelector('.ux-detail-fav')){
-      const slot=document.createElement('div');slot.className='ux-detail-fav';
-      buttonFor(url,h1.textContent.trim(),slot);
-      h1.insertAdjacentElement('afterend',slot);
-    }
+    let favSlot=main.querySelector('.ux-detail-fav');
+    if(!favSlot){favSlot=document.createElement('div');favSlot.className='ux-detail-fav';h1.insertAdjacentElement('afterend',favSlot)}
+    buttonFor(url,h1.textContent.trim(),favSlot);
     if(main.querySelector('.ux-related'))return;
     catalogue().then(rows=>{
       if(!main.isConnected||main.querySelector('.ux-related'))return;

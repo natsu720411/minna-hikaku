@@ -137,3 +137,6 @@ html[data-minna-theme="dark"] :is(img,.ux-result-photo img){filter:none}
 html[data-minna-theme="dark"] :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid #91c1ff;outline-offset:2px}
 @media(max-width:600px){.ux-launcher #ux-theme-toggle{flex-basis:32px;min-width:32px;max-width:32px}.ux-launcher button{font-size:10px}.ux-launcher #ux-search-launch{white-space:normal;line-height:1.2}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Reserve detail-page media and favorite-control dimensions before deferred JS runs. */
+.catalog-detail-visual{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:220px;height:220px;max-width:100%;margin:14px 0 20px;border:1px solid #e1e9f4;border-radius:18px;background:#f6f9fe;color:#8291a6}.catalog-detail-visual .catalog-fallback-icon{font-size:56px;line-height:1.2}.catalog-detail-visual small{font-size:11px}.ux-detail-fav{min-height:36px}.ux-detail-fav:empty{visibility:hidden}@media(max-width:680px){.catalog-detail-visual{width:175px;height:175px}}
