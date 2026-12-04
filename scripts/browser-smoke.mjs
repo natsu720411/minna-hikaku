@@ -76,6 +76,12 @@ try {
     await page.getByLabel('購入候補').selectOption('earfun-air-pro-4-plus');
     await Promise.all([page.waitForURL(url=>url.searchParams.get('compare')?.includes('earfun-air-pro-4-plus')),page.locator('.ux-upgrade-form button').click()]);
     await page.locator('.compare-panel').waitFor({state:'visible'});
+    await page.goto(base+'/earphones/sony/');
+    assert.ok((await page.locator('h1').innerText()).includes('ソニー'));
+    await page.goto(base+'/earphones/glossary/');
+    await page.locator('#ip').waitFor({state:'visible'});
+    await page.goto(base+'/first-apartment/');
+    assert.ok((await page.locator('h1').innerText()).includes('一人暮らし'));
     await context.close();console.log(name+' smoke checks passed');
   }
 } finally {await browser?.close();server.kill()}
