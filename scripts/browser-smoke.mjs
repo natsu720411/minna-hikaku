@@ -106,7 +106,10 @@ try {
     await page.locator('[data-rice-hub-intent="1"]').waitFor({state:'visible'});
     assert.equal(await page.locator('.discovery-grid a[href*="/rice-cookers/compare/"]').count(),12);
     const catalog=await (await context.request.get(base+'/product-catalog.json')).json();
-    assert.equal(catalog.length,554);
+    assert.equal(catalog.length,567);
+    assert.equal(catalog.filter(p=>p.category==='webcams').length,23);
+    assert.equal(catalog.filter(p=>p.category==='toasters').length,25);
+    assert.equal(catalog.filter(p=>p.category==='electric-shavers').length,25);
     assert.equal(catalog.filter(p=>p.category==='over-ear-headphones').length,32);
     assert.equal(catalog.filter(p=>p.category==='electric-kettles').length,28);
     await page.goto(base+'/over-ear-headphones/?compare=soundcore-space-one-pro%2Csoundcore-space-one');
@@ -117,6 +120,13 @@ try {
     await page.locator('.ux-detail-compare').waitFor({state:'visible'});
     await page.goto(base+'/over-ear-headphones/compare/soundcore-space-one-vs-soundcore-space-one-pro/');
     assert.match(await page.locator('h1').innerText(),/Space One Pro/);
+    await page.goto(base+'/webcams/?compare=anker-powerconf-c202%2Cankerwork-c310');
+    await page.locator('#compare').waitFor({state:'visible'});
+    assert.match(await page.locator('#compare').innerText(),/C202/);
+    await page.goto(base+'/toasters/products/aladdin-agt-g13b/');
+    assert.match(await page.locator('h1').innerText(),/AGT-G13B/);
+    await page.goto(base+'/electric-shavers/products/philips-x5012-05/');
+    assert.match(await page.locator('h1').innerText(),/X5012\/05/);
     await context.close();console.log(name+' smoke checks passed');
   }
 } finally {await browser?.close();server.kill()}

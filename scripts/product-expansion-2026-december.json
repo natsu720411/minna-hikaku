@@ -265,5 +265,179 @@
         "safety"
       ]
     ]
+  ],
+  "webcams": [
+    [
+      "anker-powerconf-c202",
+      "Anker PowerConf C202",
+      "Anker",
+      "https://www.ankerjapan.com/products/a3368",
+      "2K・30fps",
+      "USB Type-A・最大95°画角",
+      "プライバシーシールド・オートフォーカス",
+      [
+        "resolution",
+        "privacy",
+        "meeting"
+      ]
+    ],
+    [
+      "ankerwork-c310",
+      "AnkerWork C310 Webcam",
+      "Anker",
+      "https://www.ankerjapan.com/products/a3367",
+      "4K・30fps／1080p・60fps",
+      "USB 3.0以上のケーブル",
+      "オンライン会議・配信向け",
+      [
+        "resolution",
+        "stream",
+        "meeting"
+      ]
+    ],
+    [
+      "elgato-facecam-original",
+      "Elgato Facecam（初代）",
+      "Elgato",
+      "https://www.elgato.com/jp/ja/p/facecam",
+      "1080p・60fps",
+      "F2.4レンズ",
+      "設定を本体に保存可能",
+      [
+        "stream",
+        "resolution"
+      ]
+    ]
+  ],
+  "toasters": [
+    [
+      "aladdin-aet-gs13d",
+      "Aladdin グラファイトトースター AET-GS13D",
+      "Aladdin",
+      "https://aladdin-aic.com/product/toaster2",
+      "2枚焼き",
+      "グラファイトトースター",
+      "食パン2枚用",
+      [
+        "toast"
+      ]
+    ],
+    [
+      "aladdin-agt-g13b",
+      "Aladdin グラファイト グリル&トースター AGT-G13B",
+      "Aladdin",
+      "https://aladdin-aic.com/product/toaster4/",
+      "4枚焼き",
+      "グリル＆トースター",
+      "グリルプレート付き",
+      [
+        "toast",
+        "large",
+        "cook"
+      ]
+    ],
+    [
+      "aladdin-aet-gp14b",
+      "Aladdin グラファイト グリル&トースター AET-GP14B",
+      "Aladdin",
+      "https://aladdin-aic.com/product/toaster_flagship",
+      "4枚焼き",
+      "フラッグシップモデル（GP14B）",
+      "型番と現行販売状況を公式で確認",
+      [
+        "toast",
+        "large",
+        "cook"
+      ]
+    ],
+    [
+      "aladdin-cat-g8a",
+      "Aladdin グラファイトトースター CAT-G8A",
+      "Aladdin",
+      "https://aladdin-aic.com/product/toaster1",
+      "1枚焼き",
+      "グラファイトトースター",
+      "ミニグリルパン付きモデル",
+      [
+        "toast",
+        "compact"
+      ]
+    ],
+    [
+      "iris-mot-401",
+      "アイリスオーヤマ MOT-401",
+      "アイリスオーヤマ",
+      "https://www.irisohyama.co.jp/products/electrical-appliances/cooking-appliances/flyer-toaster/toaster/toaster-oven-mic",
+      "4枚焼き",
+      "1200W・約80〜230℃",
+      "マイコン式・石英管ヒーター4本",
+      [
+        "toast",
+        "large",
+        "cook"
+      ]
+    ]
+  ],
+  "electric-shavers": [
+    [
+      "philips-s5880-60",
+      "Philips 5000 Series S5880/60",
+      "Philips",
+      "https://www.philips.co.jp/c-p/S5880_60/shaver-series-5000-wet-dry-electric-shaver",
+      "回転式電動シェーバー",
+      "ウェット＆ドライ",
+      "5000シリーズ",
+      [
+        "everyday"
+      ]
+    ],
+    [
+      "philips-x3051-00",
+      "Philips 3000X Series X3051/00",
+      "Philips",
+      "https://www.philips.co.jp/c-p/X3051_00",
+      "電動シェーバー",
+      "ウェット＆ドライ",
+      "3000Xシリーズ",
+      [
+        "everyday"
+      ]
+    ],
+    [
+      "philips-s3882-00",
+      "Philips 3000 Series S3882/00",
+      "Philips",
+      "https://www.philips.co.jp/c-p/S3882_00/shaver-3000-series-wet-dry-electric-shaver",
+      "回転式",
+      "ウェット＆ドライ・USB充電",
+      "3000シリーズ",
+      [
+        "everyday"
+      ]
+    ],
+    [
+      "philips-s9985-50",
+      "Philips 9000 Series S9985/50",
+      "Philips",
+      "https://www.philips.co.jp/c-p/S9985_50/shaver-series-9000-wet-dry-electric-shaver-with-skiniq",
+      "電動シェーバー",
+      "ウェット＆ドライ",
+      "SkinIQ・シェービングガイド",
+      [
+        "everyday"
+      ]
+    ],
+    [
+      "philips-x5012-05",
+      "Philips 5000X Series X5012/05",
+      "Philips",
+      "https://www.philips.co.jp/c-p/X5012_05/shaver-series-5000x",
+      "電動シェーバー",
+      "ウェット＆ドライ",
+      "5000Xシリーズ",
+      [
+        "everyday"
+      ]
+    ]
   ]
 }
