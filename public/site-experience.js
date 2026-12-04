@@ -371,7 +371,7 @@
           if(key==='earphones'){
             config={budgets:[{value:null,label:'指定なし'},...[5000,10000,20000,30000,50000].map(n=>({value:n,label:n.toLocaleString('ja-JP')+'円以下'}))],priorities:[['sound','音質'],['noiseCancel','ノイズキャンセリング'],['battery','電池持ち'],['fit','装着感'],['mic','通話'],['water','防水'],['value','コスパ']].map(([key,label])=>({key,label}))};
           }else{
-            try{const res=await fetch('/'+key+'/');if(!res.ok)throw Error();const html=await res.text();const match=html.match(/window\.COMPARISON_CONFIG\s*=\s*(\{[^<]+\});\s*<\/script>/);if(request!==generation)return;if(match)config=JSON.parse(match[1]);}catch{}
+            try{const res=await fetch('/'+key+'/finder-options.json');if(!res.ok)throw Error();const data=await res.json();if(request!==generation)return;config=data;}catch{}
           }
           if(request!==generation)return;
           if(config&&Array.isArray(config.budgets)&&Array.isArray(config.priorities)){

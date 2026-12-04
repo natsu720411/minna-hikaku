@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 const root=path.resolve(process.argv.find(a=>a.startsWith('--target='))?.slice(9)||'public');
 const catalogue=JSON.parse(fs.readFileSync(path.join(root,'product-catalog.json'),'utf8'));
 const categories=[...new Set(catalogue.map(p=>p.category))];
@@ -15,9 +16,19 @@ for(const key of categories){
   const file=path.join(root,key,'index.html'),hub=path.join(root,key,'compare','index.html');
   if(!fs.existsSync(file)||!fs.existsSync(hub))throw Error('Missing category navigation: '+key);
   let html=fs.readFileSync(file,'utf8');
+  // Source configuration is maintained in this repository; parse legacy object literals
+  // at build time, never evaluate HTML downloaded by the browser.
+  const match=html.match(/window\.COMPARISON_CONFIG\s*=\s*(\{[\s\S]*?\});\s*<\/script>/);
+  let cfg=null;
+  if(match){
+    try{cfg=JSON.parse(match[1])}catch{cfg=vm.runInNewContext('('+match[1]+')',Object.create(null),{timeout:1000})}
+    if(cfg.categoryKey!==key||!Array.isArray(cfg.budgets)||!Array.isArray(cfg.priorities))throw Error('Invalid category finder config: '+key);
+    const options={budgets:cfg.budgets.map(b=>({value:b.value,label:b.label})),priorities:cfg.priorities.map(p=>({key:p.key,label:p.label}))};
+    fs.writeFileSync(path.join(root,key,'finder-options.json'),JSON.stringify(options));
+  }
   if(html.includes('data-buying-navigation="1"'))continue;
   let labels=special[key];
-  if(!labels){const match=html.match(/window\.COMPARISON_CONFIG\s*=\s*(\{[^<]+\});\s*<\/script>/);try{labels=JSON.parse(match?.[1]||'{}').compareRows?.map(r=>r.label).filter(Boolean).slice(0,4)}catch{}}
+  if(!labels)labels=cfg?.compareRows?.map(r=>r.label).filter(Boolean).slice(0,4);
   labels=labels?.length?labels:['利用環境との適合','サイズ・規格','お手入れ・保証'];
   const budgetLinks=key==='earphones'?[['under-10000','1万円以下'],['under-20000','2万円以下']]:key==='mobile-batteries'?[['under-10000','1万円以下']]:key==='smartphones'?[['under-100000','10万円以下']]:[];
   const links=budgetLinks.filter(([slug])=>fs.existsSync(path.join(root,key,slug,'index.html'))).map(([slug,label])=>'<a href="/'+key+'/'+slug+'/">'+label+'の比較</a>').join('');
