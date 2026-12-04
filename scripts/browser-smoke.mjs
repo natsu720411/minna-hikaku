@@ -37,6 +37,12 @@ try {
     await page.locator('.ux-guide-select select').first().selectOption('smartwatches');
     await page.waitForFunction(()=>!document.querySelector('.ux-guide-select button')?.disabled);
     assert.ok(await page.locator('.ux-guide-select select').nth(1).isEnabled());
+    await page.goto(base+'/?compare=earfun-air-pro-4%2Cearfun-air-pro-4-plus');
+    await page.locator('.compare-panel').waitFor({state:'visible'});
+    assert.equal(await page.locator('.compare-panel thead th').count(),3);
+    assert.ok((await page.locator('.compare-panel').innerText()).includes('未評価'));
+    await page.goto(base+'/earphones/products/earfun-air-pro-4i/');
+    await page.locator('.ux-detail-compare').waitFor({state:'visible'});
     await context.close();console.log(name+' smoke checks passed');
   }
 } finally {await browser?.close();server.kill()}
