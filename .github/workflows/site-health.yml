@@ -33,5 +33,8 @@ jobs:
           path: rakuten-audit-result.json
           if-no-files-found: warn
           retention-days: 7
+      - name: Check live production catalogue and public pages
+        if: github.event_name != 'push'
+        run: node scripts/check-production-health.mjs
       - run: npm run audit:external
         if: github.event_name != 'push'

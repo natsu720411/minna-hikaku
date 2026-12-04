@@ -29,6 +29,15 @@ try {
     await page.locator('#compare').waitFor({state:'visible'});
     await page.locator('.ux-compare-summary').waitFor({state:'visible'});
     assert.equal(await page.locator('#compare thead tr th').count(),3);
+    await page.locator('.ux-compare-actions a[data-track="rakuten_click"]').first().waitFor({state:'visible'});
+    assert.equal(await page.locator('.ux-compare-actions a[data-track="rakuten_click"]').count(),2);
+    assert.match(await page.locator('.ux-compare-actions a[data-track="rakuten_click"]').first().getAttribute('href'),/^\/rakuten\/\?q=/);
+    const replaceSelect=page.locator('.ux-compare-action-card select').first();
+    const otherId=await replaceSelect.locator('option').nth(1).getAttribute('value');
+    await replaceSelect.selectOption(otherId);
+    await Promise.all([page.waitForURL(url=>url.searchParams.get('compare')?.split(',').includes(otherId)),page.locator('.ux-compare-action-card button').first().click()]);
+    await page.locator('#compare').waitFor({state:'visible'});
+    assert.equal(await page.locator('#compare thead tr th').count(),3);
     const download=page.waitForEvent('download');await page.locator('.ux-image-save').click();assert.equal((await download).suggestedFilename(),'minna-comparison.png');
     await page.goto(base+firstUrl);await page.locator('.ux-detail-compare').waitFor({state:'visible'});
     await page.locator('#ux-search-launch').click();await page.locator('[data-ux-tab="recent"]').click();
@@ -41,6 +50,8 @@ try {
     await page.locator('.compare-panel').waitFor({state:'visible'});
     assert.equal(await page.locator('.compare-panel thead th').count(),3);
     assert.ok((await page.locator('.compare-panel').innerText()).includes('未評価'));
+    await page.goto(base+'/earphones/products/earfun-air-pro-4/');
+    await page.locator('.ux-detail-contents').waitFor({state:'visible'});
     await page.goto(base+'/earphones/products/earfun-air-pro-4i/');
     await page.locator('.ux-detail-compare').waitFor({state:'visible'});
     await context.close();console.log(name+' smoke checks passed');

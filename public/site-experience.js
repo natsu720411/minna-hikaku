@@ -12,6 +12,8 @@
   const PAGE_SIZE=40;
   let resultLimit=PAGE_SIZE;
   const compact = value => clean(value).replace(/[\s\p{Pd}_]+/gu,'');
+  const brandAliases={sony:'ソニー',apple:'アップル',anker:'アンカー',samsung:'サムスン',google:'グーグル',panasonic:'パナソニック',earfun:'イヤーファン',logicool:'ロジクール',bose:'ボーズ',sharp:'シャープ',toshiba:'東芝',xiaomi:'シャオミ',asus:'エイスース',lenovo:'レノボ',roborock:'ロボロック',ecovacs:'エコバックス',switchbot:'スイッチボット'};
+  const brandSearch=p=>brandAliases[compact(p.brand)]||'';
   const catalogue = () => cataloguePromise ||= fetch('/product-catalog.json').then(r=>{
     if(!r.ok) throw new Error('Catalogue unavailable');
     return r.json();
@@ -121,12 +123,26 @@
   const historyWrite=items=>{try{localStorage.setItem(HISTORY_KEY,JSON.stringify(items.slice(0,20)))}catch{}};
   const remember=(url,names)=>{if(names.length<2)return;const key=url.split('?')[0]+'?'+new URLSearchParams(url.split('?')[1]).get('compare')?.split(',').sort().join(',');const rows=historyRead();if(rows[0]?.key===key)return;historyWrite([{key,url,names},...rows.filter(r=>r.key!==key)])};
   const compareHref=(category,ids)=> (category==='earphones'?'/':'/'+category+'/')+'?compare='+encodeURIComponent(ids.join(','));
+  const enhanceDetailContents=(main,h1)=>{
+    if(main.querySelector('.ux-detail-contents'))return;
+    const headings=$$('h2',main).filter(h=>!h.closest('.ux-related,.ux-detail-compare,.site-category-nav,.site-trust-box')).slice(0,10);
+    if(headings.length<3)return;
+    const nav=document.createElement('nav');nav.className='ux-detail-contents';nav.setAttribute('aria-label','商品詳細の目次');
+    const title=document.createElement('strong');title.textContent='このページの目次';nav.append(title);
+    const list=document.createElement('ul');
+    headings.forEach((heading,i)=>{
+      if(!heading.id){let id='product-section-'+(i+1);while(document.getElementById(id))id+='-a';heading.id=id}
+      const li=document.createElement('li'),a=document.createElement('a');a.href='#'+encodeURIComponent(heading.id);a.textContent=heading.textContent.trim();li.append(a);list.append(li);
+    });nav.append(list);
+    const lead=main.querySelector('.lead');(lead||h1).after(nav);
+  };
   const enhanceDetail=()=>{
     const url=location.pathname.replace(/\/?$/,'/');
     if(!isProductUrl(url))return;
     const main=$('.guide-main');
     const h1=$('h1',main||document);
     if(!main||!h1)return;
+    enhanceDetailContents(main,h1);
     if(!main.querySelector('.ux-detail-fav')){
       const slot=document.createElement('div');slot.className='ux-detail-fav';
       buttonFor(url,h1.textContent.trim(),slot);
@@ -177,11 +193,57 @@
     const rows=differences.slice(0,3).map(([key,...values])=>'<li><b>'+escapeHtml(key)+'</b>：'+values.map(escapeHtml).join(' ／ ')+'</li>').join('');
     section.innerHTML='<h3>比較結果の要点</h3><p>掲載表で異なる項目：'+differences.length+'件（未確認の項目は除く）</p>'+(rows?'<ul>'+rows+'</ul>':'<p>表示中の仕様では違いを判断できません。</p>')+(incomplete.length?'<p>要確認：'+incomplete.map(escapeHtml).join('、')+'</p>':'')+'<small>掲載値の比較であり、実機性能の優劣や購入の推奨を示すものではありません。</small>';
   };
+  // Only catalogue-matched names can create purchase or replacement links.
+  const enhanceCompareActions=(panel,table)=>{
+    const names=[...(table.tHead?.rows[0]?.cells||[])].slice(1).map(c=>c.textContent.trim());
+    let box=panel.querySelector('.ux-compare-actions');
+    if(names.length<2){box?.remove();return}
+    const category=currentCategory(),signature=JSON.stringify([category,names]);
+    if(box?.dataset.signature===signature)return;
+    if(!box){box=document.createElement('section');box.className='ux-compare-actions';(table.closest('.table-scroll')||table).after(box)}
+    box.dataset.signature=signature;box.textContent='比較商品の購入先を確認中…';
+    const slot=box;
+    catalogue().then(rows=>{
+      if(!slot.isConnected||slot.dataset.signature!==signature)return;
+      const products=names.map(name=>rows.find(p=>p.category===category&&clean(p.name)===clean(name)));
+      if(products.some(p=>!p)){slot.textContent='商品名を照合できないため購入先の案内を表示していません。';return}
+      const ids=products.map(p=>p.id),candidates=rows.filter(p=>p.category===category&&!ids.includes(p.id)).sort((a,b)=>a.name.localeCompare(b.name,'ja'));
+      slot.replaceChildren();
+      const heading=document.createElement('h3');heading.textContent='比較した商品の販売先・入れ替え';slot.append(heading);
+      const grid=document.createElement('div');grid.className='ux-compare-action-grid';
+      products.forEach((p,i)=>{
+        const card=document.createElement('div');card.className='ux-compare-action-card';
+        const name=document.createElement('b');name.textContent=p.name;card.append(name);
+        const links=document.createElement('div');links.className='ux-compare-action-links';
+        const detail=document.createElement('a');detail.href=p.url;detail.textContent='商品詳細';
+        const buy=document.createElement('a');buy.href='/rakuten/?q='+encodeURIComponent(p.name);buy.target='_blank';buy.rel='nofollow noopener noreferrer sponsored';buy.dataset.track='rakuten_click';buy.dataset.product=p.name;buy.dataset.category=category;buy.textContent='楽天のPRリンクを確認';
+        links.append(detail,buy);card.append(links);
+        if(candidates.length){
+          const label=document.createElement('label');label.textContent='別の商品と入れ替える';
+          const select=document.createElement('select');select.setAttribute('aria-label',p.name+'の入れ替え先');
+          select.append(new Option('入れ替え先を選ぶ',''),...candidates.map(q=>new Option(q.name,q.id)));
+          const button=document.createElement('button');button.type='button';button.disabled=true;button.textContent='入れ替えて比較';select.addEventListener('change',()=>{button.disabled=!select.value});
+          button.addEventListener('click',()=>{
+            if(!candidates.some(q=>q.id===select.value))return;
+            const next=ids.map((id,k)=>k===i?select.value:id);
+            const href=new URL(compareHref(category,next),location.origin);
+            const previous=new URLSearchParams(location.search);
+            for(const key of ['priority','budget'])if(previous.has(key))href.searchParams.set(key,previous.get(key));
+            location.assign(href.pathname+href.search);
+          });
+          label.append(select);card.append(label,button);
+        }
+        grid.append(card);
+      });slot.append(grid);
+      const note=document.createElement('small');note.textContent='楽天の販売先・現在価格は照合後に確認できます。入れ替えは新しい比較画面を開きます。';slot.append(note);
+    });
+  };
   const updateDifferences=()=>{
     const panel=getCompare();
     const table=panel?.querySelector('table');
     if(!table)return;
     summarizeComparison(panel,table);
+    enhanceCompareActions(panel,table);
     $$('tbody tr',table).forEach(row=>{
       const cells=[...row.cells].slice(1);
       if(cells.length<2)return;
@@ -411,7 +473,7 @@
       const tokens=needle.split(' ').filter(Boolean).map(compact).filter(Boolean);
       const match=rows.filter(p=>{
         if(category && p.category!==category)return false;
-        const haystack=compact([p.name,p.id,p.brand,p.description,p.categoryName].join(' '));
+        const haystack=compact([p.name,p.id,p.brand,brandSearch(p),p.description,p.categoryName].join(' '));
         return tokens.every(t=>haystack.includes(t));
       });
       if(tokens.length){

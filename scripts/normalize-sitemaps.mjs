@@ -5,17 +5,6 @@ const root = process.cwd();
 const publicDir = path.join(root, 'public');
 const ORIGIN = 'https://minna-hikaku.vercel.app';
 
-const jstDate = () => {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Tokyo',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date());
-  const map = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
-  return `${map.year}-${map.month}-${map.day}`;
-};
-
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
   const full = path.join(dir, entry.name);
   if (entry.isDirectory()) return walk(full);
@@ -28,7 +17,6 @@ const urlForFile = (file) => {
   return `${ORIGIN}/${rel}`;
 };
 
-const date = jstDate();
 const htmlFiles = walk(publicDir);
 const discovered = {
   'sitemap-products.xml': htmlFiles
@@ -55,7 +43,7 @@ for (const [name, discoveredUrls] of Object.entries(discovered)) {
   const existingUrls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   const urls = [...new Set([...existingUrls, ...discoveredUrls])].sort();
   const priority = name === 'sitemap-products.xml' ? '0.7' : '0.72';
-  const output = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc><lastmod>${date}</lastmod><changefreq>weekly</changefreq><priority>${priority}</priority></url>`).join('\n')}\n</urlset>\n`;
+  const output = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc><changefreq>weekly</changefreq><priority>${priority}</priority></url>`).join('\n')}\n</urlset>\n`;
   fs.writeFileSync(file, output);
   console.log(`${name}: ${urls.length} URLs after discovering ${discoveredUrls.length} generated pages.`);
 }
@@ -68,4 +56,4 @@ for (const name of Object.keys(discovered)) {
 }
 fs.writeFileSync(robotsPath, `${robots}\n`);
 
-console.log(`Validated and completed generated sitemaps with JST lastmod ${date}`);
+console.log(`Validated generated product/comparison sitemaps; omitted unverified lastmod values`);
