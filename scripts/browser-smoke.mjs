@@ -105,6 +105,18 @@ try {
     await page.goto(base+'/rice-cookers/compare/');
     await page.locator('[data-rice-hub-intent="1"]').waitFor({state:'visible'});
     assert.equal(await page.locator('.discovery-grid a[href*="/rice-cookers/compare/"]').count(),12);
+    const catalog=await (await context.request.get(base+'/product-catalog.json')).json();
+    assert.equal(catalog.length,554);
+    assert.equal(catalog.filter(p=>p.category==='over-ear-headphones').length,32);
+    assert.equal(catalog.filter(p=>p.category==='electric-kettles').length,28);
+    await page.goto(base+'/over-ear-headphones/?compare=soundcore-space-one-pro%2Csoundcore-space-one');
+    await page.locator('#compare').waitFor({state:'visible'});
+    assert.match(await page.locator('#compare').innerText(),/Space One Pro/);
+    await page.goto(base+'/electric-kettles/products/tfal-cafe-lock-control/');
+    assert.match(await page.locator('h1').innerText(),/カフェ ロック コントロール/);
+    await page.locator('.ux-detail-compare').waitFor({state:'visible'});
+    await page.goto(base+'/over-ear-headphones/compare/soundcore-space-one-vs-soundcore-space-one-pro/');
+    assert.match(await page.locator('h1').innerText(),/Space One Pro/);
     await context.close();console.log(name+' smoke checks passed');
   }
 } finally {await browser?.close();server.kill()}

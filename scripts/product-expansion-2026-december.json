@@ -1,0 +1,269 @@
+{
+  "over-ear-headphones": [
+    [
+      "soundcore-space-one-pro",
+      "Soundcore Space One Pro",
+      "Anker",
+      "https://www.ankerjapan.com/products/a3062",
+      "ワイヤレス",
+      "ANC対応・LDAC",
+      "通常最大60時間／ANC最大40時間",
+      [
+        "anc",
+        "audio",
+        "everyday"
+      ]
+    ],
+    [
+      "soundcore-space-one",
+      "Soundcore Space One",
+      "Anker",
+      "https://www.ankerjapan.com/products/a3035",
+      "ワイヤレス",
+      "ANC対応・LDAC",
+      "通常最大55時間／ANC最大40時間",
+      [
+        "anc",
+        "audio",
+        "everyday"
+      ]
+    ],
+    [
+      "soundcore-space-q45",
+      "Soundcore Space Q45",
+      "Anker",
+      "https://www.ankerjapan.com/products/a3040",
+      "ワイヤレス",
+      "ANC対応・LDAC",
+      "通常最大65時間／ANC最大50時間",
+      [
+        "anc",
+        "audio"
+      ]
+    ],
+    [
+      "soundcore-q30i",
+      "Soundcore Q30i",
+      "Anker",
+      "https://www.ankerjapan.com/products/a3028n14",
+      "ワイヤレス",
+      "ANC対応・SBC/AAC",
+      "通常最大80時間／ANC最大50時間",
+      [
+        "anc",
+        "everyday"
+      ]
+    ],
+    [
+      "soundcore-q20i",
+      "Soundcore Q20i",
+      "Anker",
+      "https://www.ankerjapan.com/products/a3004",
+      "ワイヤレス",
+      "ANC対応・SBC/AAC",
+      "通常最大60時間／ANC最大40時間",
+      [
+        "anc",
+        "everyday"
+      ]
+    ],
+    [
+      "soundcore-space-2",
+      "Soundcore Space 2",
+      "Anker",
+      "https://www.ankerjapan.com/products/d1402",
+      "ワイヤレス",
+      "ANC対応・LDAC",
+      "ANCオン最大50時間・装着検出",
+      [
+        "anc",
+        "audio",
+        "everyday"
+      ]
+    ],
+    [
+      "soundcore-h30i",
+      "Soundcore H30i",
+      "Anker",
+      "https://www.ankerjapan.com/products/a3012",
+      "オンイヤー型",
+      "ANC非対応・約183g",
+      "最大70時間再生",
+      [
+        "light",
+        "everyday"
+      ]
+    ],
+    [
+      "soundcore-q11i",
+      "Soundcore Q11i",
+      "Anker",
+      "https://www.ankerjapan.com/products/a3005",
+      "ワイヤレス",
+      "Bluetooth 5.3・SBC/AAC",
+      "最大60時間再生・有線時のみハイレゾ対応",
+      [
+        "audio",
+        "everyday"
+      ]
+    ],
+    [
+      "ath-s300bt",
+      "audio-technica ATH-S300BT",
+      "audio-technica",
+      "https://www.audio-technica.co.jp/product/ATH-S300BT/",
+      "ワイヤレス",
+      "ANC対応",
+      "ANCオフ最大約90時間／オン最大約60時間",
+      [
+        "anc",
+        "everyday"
+      ]
+    ],
+    [
+      "ath-m50xbt2",
+      "audio-technica ATH-M50xBT2",
+      "audio-technica",
+      "https://www.audio-technica.co.jp/product/ATH-M50xBT2/",
+      "ワイヤレス",
+      "ATH-M50xBTの後継モデル",
+      "モニターヘッドホン系のワイヤレス製品",
+      [
+        "audio"
+      ]
+    ],
+    [
+      "ath-s220bt",
+      "audio-technica ATH-S220BT",
+      "audio-technica",
+      "https://www.audio-technica.co.jp/product/ATH-S220BT",
+      "オンイヤー型",
+      "2台同時接続対応",
+      "音楽再生最大約60時間",
+      [
+        "everyday"
+      ]
+    ],
+    [
+      "ath-ws330bt",
+      "audio-technica ATH-WS330BT",
+      "audio-technica",
+      "https://www.audio-technica.co.jp/product/ATH-WS330BT/",
+      "オンイヤー型",
+      "約167g",
+      "最大70時間再生・SOLID BASSシリーズ",
+      [
+        "audio",
+        "light",
+        "everyday"
+      ]
+    ]
+  ],
+  "electric-kettles": [
+    [
+      "tfal-aprecia-lock",
+      "ティファール アプレシア ロック 0.8L",
+      "ティファール",
+      "https://www.t-fal.co.jp/kettle/products/",
+      "0.8L",
+      "転倒お湯もれロック",
+      "コンパクト容量",
+      [
+        "small",
+        "safety"
+      ]
+    ],
+    [
+      "tfal-aprecia-lock-control",
+      "ティファール アプレシア ロック コントロール 0.8L",
+      "ティファール",
+      "https://www.t-fal.co.jp/kettle/products/",
+      "0.8L",
+      "温度設定・保温",
+      "転倒お湯もれロック",
+      [
+        "small",
+        "safety"
+      ]
+    ],
+    [
+      "tfal-justine-lock",
+      "ティファール ジャスティン ロック 1.2L",
+      "ティファール",
+      "https://www.t-fal.co.jp/kettle/products/",
+      "1.2L",
+      "転倒お湯もれロック",
+      "1.2Lの容量",
+      [
+        "capacity",
+        "safety"
+      ]
+    ],
+    [
+      "tfal-justine-lock-control",
+      "ティファール ジャスティン ロック コントロール 1.2L",
+      "ティファール",
+      "https://www.t-fal.co.jp/kettle/products/",
+      "1.2L",
+      "温度設定・保温",
+      "転倒お湯もれロック",
+      [
+        "capacity",
+        "safety"
+      ]
+    ],
+    [
+      "tfal-cafe-lock-control",
+      "ティファール カフェ ロック コントロール 0.8L",
+      "ティファール",
+      "https://www.t-fal.co.jp/kettle/products/cafe-lock-control-7211419487/",
+      "0.8L",
+      "温度設定・保温",
+      "ドリップ向け・KO9208JP",
+      [
+        "small",
+        "pour",
+        "safety"
+      ]
+    ],
+    [
+      "tfal-theiere-lock-control",
+      "ティファール テイエール ロック コントロール 1.5L",
+      "ティファール",
+      "https://www.t-fal.co.jp/kettle/products/theiere-lock-control-7211419119/",
+      "1.5L",
+      "温度設定・保温",
+      "茶葉を使う用途に対応・BJ8158JP",
+      [
+        "capacity",
+        "safety"
+      ]
+    ],
+    [
+      "tfal-display-lock-control",
+      "ティファール ディスプレイ ロック コントロール 0.8L",
+      "ティファール",
+      "https://www.t-fal.co.jp/kettle/discovery-feature-kettle-choice/",
+      "0.8L",
+      "温度設定・保温",
+      "デジタル表示・KO8568JP",
+      [
+        "small",
+        "safety"
+      ]
+    ],
+    [
+      "tfal-glass-lock-control",
+      "ティファール グラス ロック コントロール 1.5L",
+      "ティファール",
+      "https://www.t-fal.co.jp/kettle/products/",
+      "1.5L",
+      "温度設定・保温",
+      "転倒お湯もれロック",
+      [
+        "capacity",
+        "safety"
+      ]
+    ]
+  ]
+}

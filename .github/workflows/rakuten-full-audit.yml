@@ -9,6 +9,8 @@ on:
       - public/product-media.js
       - src/data/earphone-spec-additions.js
       - scripts/generate-verified-earphone-additions.mjs
+      - scripts/product-expansion-2026-december.json
+      - scripts/add-more-categories-2026.mjs
   workflow_dispatch:
 
 permissions:
