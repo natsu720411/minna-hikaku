@@ -93,8 +93,8 @@ if (!fixedAffiliate.startsWith('https://hb.afl.rakuten.co.jp/ichiba/') ||
     !fixedAffiliate.includes('4571411228452') ||
     !fixedAffiliate.includes('link_type=hybrid_url')) fail('Unexpected manually verified product affiliate URL');
 const searchIndex = JSON.parse(read('product-catalog.json'));
-if (searchIndex.length !== 430) fail('Global product search must contain 430 products');
-if (new Set(searchIndex.map(p => p.url)).size !== 430) fail('Global search has duplicate URLs');
+if (searchIndex.length < 530) fail('Global product search lost existing products');
+if (new Set(searchIndex.map(p => p.url)).size !== searchIndex.length) fail('Global search has duplicate URLs');
 if (new Set(searchIndex.map(p => p.category)).size !== 20) fail('Global search must include 20 categories');
 for (const p of searchIndex) if (!p.name || !p.url || !p.category || !p.url.startsWith('/'+p.category+'/products/')) fail('Malformed cross-category search record');
 for (const f of ['index.html','earphones/index.html','smartphones/index.html','smartwatches/index.html','mice/index.html','earphones/products/soundcore-liberty-5/index.html']) {
@@ -111,7 +111,7 @@ for (const p of searchIndex) {
     fail('Product image fallback not generated: '+p.url);
   preparedDetailPages++;
 }
-if (preparedDetailPages !== 430) fail('Rakuten coverage must span all 430 product pages');
+if (preparedDetailPages !== searchIndex.length) fail('Rakuten coverage must span every indexed product page');
 const rakutenApi = read('market-links.js');
 if (!rakutenApi.includes("if (link.textContent !== label) link.textContent = label")) fail('Affiliate observer must not trigger an infinite DOM update loop');
 if (!rakutenApi.includes("media.dataset.affiliate !== 'rakuten'") ||

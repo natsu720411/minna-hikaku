@@ -156,10 +156,32 @@
     });
   };
   const getCompare=()=>$('#compare:not([hidden])')||$('.compare-panel');
+  // Summarize only the table values actually present; do not infer performance from specs.
+  const summarizeComparison=(panel,table)=>{
+    const head=table.tHead?.rows[0],count=head?.cells.length||0;
+    let section=panel.querySelector('.ux-compare-summary');
+    if(count<3){section?.remove();return}
+    const unknown=v=>!v||/^(?:—|-|未確認|不明|公式で確認|販売店・公式で確認|価格未確認)$/.test(v);
+    const differences=[],incomplete=[];
+    for(const row of table.tBodies[0]?.rows||[]){
+      if(row.cells.length!==count)continue;
+      const key=row.cells[0].textContent.replace(/違いあり/g,'').trim();
+      const values=[...row.cells].slice(1).map(c=>c.textContent.trim());
+      if(values.some(unknown))incomplete.push(key);
+      else if(new Set(values).size>1)differences.push([key,...values]);
+    }
+    const signature=JSON.stringify([differences,incomplete]);
+    if(section?.dataset.signature===signature)return;
+    if(!section){section=document.createElement('section');section.className='ux-compare-summary';const anchor=table.closest('.table-scroll')||table;anchor.before(section)}
+    section.dataset.signature=signature;
+    const rows=differences.slice(0,3).map(([key,...values])=>'<li><b>'+escapeHtml(key)+'</b>：'+values.map(escapeHtml).join(' ／ ')+'</li>').join('');
+    section.innerHTML='<h3>比較結果の要点</h3><p>掲載表で異なる項目：'+differences.length+'件（未確認の項目は除く）</p>'+(rows?'<ul>'+rows+'</ul>':'<p>表示中の仕様では違いを判断できません。</p>')+(incomplete.length?'<p>要確認：'+incomplete.map(escapeHtml).join('、')+'</p>':'')+'<small>掲載値の比較であり、実機性能の優劣や購入の推奨を示すものではありません。</small>';
+  };
   const updateDifferences=()=>{
     const panel=getCompare();
     const table=panel?.querySelector('table');
     if(!table)return;
+    summarizeComparison(panel,table);
     $$('tbody tr',table).forEach(row=>{
       const cells=[...row.cells].slice(1);
       if(cells.length<2)return;
@@ -280,6 +302,7 @@
     document.body.append(holder);launcher=holder;updateCount=$('.ux-fav-count',holder);updateCounter();
     $('#ux-search-launch').addEventListener('click',()=>openModal('search'));
     $('#ux-fav-launch').addEventListener('click',()=>openModal('favorites'));
+    window.minnaOpenFinder=()=>openModal('guide');
   };
   const ensureModal=()=>{
     if(modal)return;
@@ -337,9 +360,31 @@
       resultBox.innerHTML='<p class="ux-empty">既存の診断・条件比較へ案内します。価格未確認の商品は予算内と断定しません。</p>';
       catalogue().then(rows=>{if(modal.hidden||tab!=='guide'||resultBox.querySelector('.ux-guide-select'))return;
         const form=document.createElement('div');form.className='ux-guide-select';
-        form.innerHTML='<label>1. 探したい商品<select aria-label="商品カテゴリ"><option value="">選択してください</option>'+groupedOptions(rows)+'</select></label><p>2. 移動先で予算を選択</p><p>3. カテゴリごとの重視条件を指定</p><button type="button" disabled>条件比較へ進む →</button>';
-        const select=form.querySelector('select'),button=form.querySelector('button');select.addEventListener('change',()=>button.disabled=!select.value);
-        button.addEventListener('click',()=>{if(!rows.some(p=>p.category===select.value))return;trackUX('finder_guide_start',{category:select.value});location.assign(select.value==='earphones'?'/#quiz':'/'+select.value+'/')});resultBox.append(form)});
+        form.innerHTML='<label>1. 探したい商品<select aria-label="商品カテゴリ"><option value="">選択してください</option>'+groupedOptions(rows)+'</select></label><label>2. 予算<select aria-label="予算" disabled><option value="">カテゴリを選択</option></select></label><label>3. 重視条件<select aria-label="重視条件" disabled><option value="">カテゴリを選択</option></select></label><p class="ux-guide-status"></p><button type="button" disabled>条件比較へ進む →</button>';
+        const [category,budget,priority]=form.querySelectorAll('select'),button=form.querySelector('button'),status=form.querySelector('.ux-guide-status');
+        let generation=0,config=null;
+        const setOptions=(el,options)=>{el.replaceChildren(...options.map(([value,label])=>new Option(label,value)))};
+        category.addEventListener('change',async()=>{
+          const request=++generation,key=category.value;config=null;button.disabled=true;budget.disabled=priority.disabled=true;
+          if(!key){status.textContent='カテゴリを選んでください';return}
+          status.textContent='条件を確認中…';
+          if(key==='earphones'){
+            config={budgets:[{value:null,label:'指定なし'},...[5000,10000,20000,30000,50000].map(n=>({value:n,label:n.toLocaleString('ja-JP')+'円以下'}))],priorities:[['sound','音質'],['noiseCancel','ノイズキャンセリング'],['battery','電池持ち'],['fit','装着感'],['mic','通話'],['water','防水'],['value','コスパ']].map(([key,label])=>({key,label}))};
+          }else{
+            try{const res=await fetch('/'+key+'/finder-options.json');if(!res.ok)throw Error();const data=await res.json();if(request!==generation)return;config=data;}catch{}
+          }
+          if(request!==generation)return;
+          if(config&&Array.isArray(config.budgets)&&Array.isArray(config.priorities)){
+            setOptions(budget,config.budgets.map(b=>[b.value??'',b.label]));setOptions(priority,config.priorities.map(p=>[p.key,p.label]));budget.disabled=priority.disabled=false;
+            status.textContent='選んだ条件で候補を表示します。価格不明の商品は予算内と断定しません。';
+          }else{status.textContent='このカテゴリの予算と重視条件は移動先で設定してください。'}
+          button.disabled=false;
+        });
+        button.addEventListener('click',()=>{const key=category.value;if(!rows.some(p=>p.category===key))return;
+          const params=new URLSearchParams();if(config){if(budget.value)params.set('budget',budget.value);if(priority.value)params.set('priority',priority.value);if(key==='earphones')params.set('finder','1')}
+          trackUX('finder_guide_start',{category:key,conditions:!!config});
+          location.assign((key==='earphones'?'/':'/'+key+'/')+(params.size?'?'+params.toString():'')+(key==='earphones'?'#quiz':''));
+        });resultBox.append(form)});
       return;
     }
     if(tab==='recent'){
@@ -457,6 +502,7 @@
     window.addEventListener('minna:favorites-changed',refreshFavorites);
     window.addEventListener('storage',e=>{if(e.key===FAV_KEY||e.key===null)refreshFavorites()});
     document.addEventListener('click',event=>{
+      const quick=event.target.closest('[data-minna-finder]');if(quick){openModal(quick.dataset.minnaFinder==='guide'?'guide':'search');return}
       const fav=event.target.closest('.ux-fav-btn[data-url]');
       if(fav){toggleFav({url:fav.dataset.url,name:fav.dataset.name,categoryName:fav.dataset.categoryName});return}
       if(event.target.closest('.ux-share:not(.ux-image-save)')){compareShare();return}

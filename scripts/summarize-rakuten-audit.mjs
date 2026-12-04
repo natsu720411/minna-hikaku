@@ -6,7 +6,10 @@ if(files.length!==4)throw Error('Expected four complete shard reports; got '+fil
 const data=files.map(file=>JSON.parse(fs.readFileSync(path.join(dir,file),'utf8')));
 for(const shard of data)if(!shard.summary.complete)throw Error('An audit shard was incomplete');
 const entries=data.flatMap(d=>d.records);
-if(entries.length!==430||new Set(entries.map(r=>r.url)).size!==430)throw Error('Incomplete or duplicate product coverage: '+entries.length);
+const catalog=JSON.parse(fs.readFileSync('dist/product-catalog.json','utf8'));
+const expected=new Set(catalog.map(p=>p.url)),actual=new Set(entries.map(p=>p.url));
+if(expected.size!==catalog.length||entries.length!==catalog.length||actual.size!==expected.size||[...expected].some(u=>!actual.has(u)))throw Error('Incomplete or duplicate product coverage: '+entries.length+'/'+catalog.length);
+if(new Set(data.map(d=>d.summary.shard)).size!==4||data.some(d=>d.summary.total!==catalog.length||d.summary.shards!==4))throw Error('Inconsistent shard metadata');
 entries.sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name,'ja'));
 const categories=Object.fromEntries([...new Set(entries.map(r=>r.category))].sort().map(cat=>{
   const rows=entries.filter(r=>r.category===cat);
@@ -24,7 +27,7 @@ fs.writeFileSync('rakuten-full-audit.json',JSON.stringify({summary,items:entries
 const csvEscape=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
 const columns=['category','id','name','url','state','http','hasImage','hasAffiliate'];
 fs.writeFileSync('rakuten-full-audit.csv',columns.join(',')+'\n'+entries.map(item=>columns.map(key=>csvEscape(item[key])).join(',')).join('\n')+'\n');
-let md='# 楽天アフィリエイト全430商品監査\n\n';
+let md='# 楽天アフィリエイト全'+summary.total+'商品監査\n\n';
 md+='確認日: '+summary.date+'\n\n';
 md+='| 項目 | 件数 |\n|---|---:|\n| 全商品 | '+summary.total+' |\n| アフィリエイトURL確認 | '+summary.confirmedAffiliate+' |\n| 商品画像確認 | '+summary.confirmedImage+' |\n| アフィリエイトURL未確認 | '+summary.unconfirmedAffiliate+' |\n\n';
 md+='※ アフィリエイトURLの取得成功は、実際の成果報酬発生を保証しません。\n\n';

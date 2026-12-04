@@ -42,6 +42,12 @@ for(const [key,label] of Object.entries(categoryNames)){
 }
 const urls=new Set(output.map(p=>p.url));
 if(urls.size!==output.length)throw new Error('Duplicate catalogue URLs');
-if(output.length!==430)throw new Error('Expected 430 details in cross-category index; found '+output.length);
+// Preserve the current inventory as a minimum; verify actual generated pages instead of requiring an exact total.
+if(output.length<530||new Set(output.map(p=>p.category)).size<25)throw new Error('Existing catalog inventory is incomplete: '+output.length);
+const actual=fs.readdirSync(dest,{withFileTypes:true}).filter(d=>d.isDirectory()).flatMap(d=>{
+  const dir=path.join(dest,d.name,'products');
+  return fs.existsSync(dir)?fs.readdirSync(dir,{withFileTypes:true}).filter(x=>x.isDirectory()&&fs.existsSync(path.join(dir,x.name,'index.html'))).map(x=>'/'+d.name+'/products/'+x.name+'/'):[];
+});
+if(actual.length!==output.length||actual.some(u=>!urls.has(u)))throw new Error('Product index does not cover every generated product detail');
 fs.writeFileSync(path.join(dest,'product-catalog.json'),JSON.stringify(output));
 console.log('Cross-category catalogue: '+output.length+' verified product detail links from '+Object.keys(categoryNames).length+' categories.');
