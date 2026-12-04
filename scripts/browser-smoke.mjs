@@ -106,7 +106,9 @@ try {
     await page.locator('[data-rice-hub-intent="1"]').waitFor({state:'visible'});
     assert.equal(await page.locator('.discovery-grid a[href*="/rice-cookers/compare/"]').count(),12);
     const catalog=await (await context.request.get(base+'/product-catalog.json')).json();
-    assert.equal(catalog.length,585);
+    assert.equal(catalog.length,700);
+    assert.equal(new Set(catalog.map(p=>p.category)).size,29);
+    for(const [key,count] of Object.entries({refrigerators:30,'washing-machines':27,televisions:31,'air-conditioners':27}))assert.equal(catalog.filter(p=>p.category===key).length,count);
     assert.equal(catalog.filter(p=>p.category==='mice').length,29);
     assert.equal(catalog.filter(p=>p.category==='keyboards').length,29);
     assert.equal(catalog.filter(p=>p.category==='webcams').length,23);
@@ -137,6 +139,16 @@ try {
     await page.locator('.ux-detail-compare').waitFor({state:'visible'});
     await page.goto(base+'/keyboards/compare/elecom-tk-tm15bpbk-vs-elecom-tk-tm10bpbk/');
     assert.match(await page.locator('h1').innerText(),/TK-TM15BPBK/);
+    for(const [key,a,b] of [['refrigerators','panasonic-nr-f65wx3','sharp-sj-mf61r'],['washing-machines','panasonic-na-lx129el','panasonic-na-fa12v6'],['televisions','panasonic-tv-65z95c','sony-k-65xr90m2'],['air-conditioners','panasonic-cs-x226d','panasonic-cs-ex226d']]){
+      await page.goto(base+'/'+key+'/?compare='+a+'%2C'+b);
+      await page.locator('#compare').waitFor({state:'visible'});
+      assert.equal(await page.locator('#compareHead th').count(),3);
+      assert.equal(await page.locator('#compareHead a').count(),2);
+      await page.goto(base+'/'+key+'/products/'+a+'/');
+      await page.locator('.ux-detail-compare').waitFor({state:'visible'});
+      await page.goto(base+'/'+key+'/compare/');
+      assert.ok(await page.locator('main a[href*="/'+key+'/compare/"]').count()>0);
+    }
     await context.close();console.log(name+' smoke checks passed');
   }
 } finally {await browser?.close();server.kill()}
