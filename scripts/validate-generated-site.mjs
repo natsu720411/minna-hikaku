@@ -51,7 +51,7 @@ const critical=[
 ];
 critical.forEach(read);
 const rootHtml=read('index.html');
-for(const stale of ['6カテゴリ','9カテゴリ','12カテゴリ','150商品','210商品','270商品']) if(rootHtml.includes(stale)) errors.push(`Homepage still contains stale count: ${stale}`);
+for(const stale of ['6カテゴリ','9カテゴリ','12カテゴリ','150商品','210商品','270商品']) if(new RegExp('(?<![0-9])'+stale).test(rootHtml)) errors.push(`Homepage still contains stale count: ${stale}`);
 if(!rootHtml.includes('15カテゴリ・330商品')) errors.push('Homepage is missing 15カテゴリ・330商品 copy.');
 if(!rootHtml.includes('"numberOfItems":15')) errors.push('Homepage JSON-LD is missing numberOfItems:15.');
 for(const key of ["earphones","mobile-batteries","smartphones","smartwatches","tablets","chargers","laptops","monitors","routers","electric-toothbrushes","hair-dryers","cordless-vacuums","robot-vacuums","air-purifiers","rice-cookers"]) if(!rootHtml.includes(`/${key}/`)) errors.push(`Homepage is missing /${key}/ link.`);
