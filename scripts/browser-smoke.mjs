@@ -12,6 +12,15 @@ try {
     await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin!==base)return route.abort();if(url.pathname==='/api/product-media')return route.fulfill({status:404,contentType:'application/json',body:'{"ok":false,"error":"rakuten_no_result"}'});return route.continue()});
     const page=await context.newPage();page.setDefaultTimeout(15000);
     await page.goto(base+'/');
+    await page.locator('#ux-theme-toggle').click();
+    assert.equal(await page.locator('html').getAttribute('data-minna-theme'),'dark');
+    assert.equal(await page.locator('#ux-theme-toggle').getAttribute('aria-pressed'),'true');
+    await page.goto(base+'/earphones/sony/');
+    await page.locator('#ux-theme-toggle').waitFor({state:'visible'});
+    assert.equal(await page.locator('html').getAttribute('data-minna-theme'),'dark');
+    await page.locator('#ux-theme-toggle').click();
+    assert.equal(await page.locator('html').getAttribute('data-minna-theme'),'light');
+    await page.goto(base+'/');
     await page.locator('#ux-search-launch').click();
     await page.locator('#ux-category-filter').selectOption('smartwatches');
     await page.waitForFunction(()=>document.querySelectorAll('[data-ux-select]').length>=2&&document.querySelector('[data-ux-select]').dataset.uxSelect.startsWith('/smartwatches/'));

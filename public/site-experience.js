@@ -416,14 +416,28 @@
       const btn=document.createElement('button');btn.type='button';btn.className='ux-share';btn.textContent='共有';box.append(btn);
     }
   };
+  const THEME_KEY='minna-hikaku:theme:v1';
+  const readTheme=()=>{try{return localStorage.getItem(THEME_KEY)==='dark'?'dark':'light'}catch{return 'light'}};
+  const applyTheme=theme=>{
+    document.documentElement.dataset.minnaTheme=theme;
+    const button=$('#ux-theme-toggle');
+    if(button){button.textContent=theme==='dark'?'☀':'☾';button.setAttribute('aria-pressed',String(theme==='dark'));button.title=theme==='dark'?'ライトモードに切替':'ダークモードに切替'}
+  };
   const ensureLauncher=()=>{
     if(launcher)return;
     const holder=document.createElement('div');holder.className='ux-launcher';holder.setAttribute('aria-label','商品検索とお気に入り');
-    holder.innerHTML='<a class="ux-mobile-home" href="/" aria-label="ホーム">⌂ ホーム</a><button type="button" id="ux-search-launch">⌕ 全商品を検索</button><button type="button" id="ux-history-launch">比較履歴</button><button type="button" id="ux-fav-launch">☆ 保存 <span class="ux-fav-count">0</span></button>';
+    holder.innerHTML='<a class="ux-mobile-home" href="/" aria-label="ホーム">⌂ ホーム</a><button type="button" id="ux-search-launch">⌕ 全商品を検索</button><button type="button" id="ux-history-launch">比較履歴</button><button type="button" id="ux-fav-launch">☆ 保存 <span class="ux-fav-count">0</span></button><button type="button" id="ux-theme-toggle" aria-label="ダークモードを切り替える" aria-pressed="false">☾</button>';
     document.body.append(holder);launcher=holder;updateCount=$('.ux-fav-count',holder);updateCounter();
     $('#ux-search-launch').addEventListener('click',()=>openModal('search'));
     $('#ux-fav-launch').addEventListener('click',()=>openModal('favorites'));
     $('#ux-history-launch').addEventListener('click',()=>openModal('history'));
+    applyTheme(readTheme());
+    $('#ux-theme-toggle').addEventListener('click',()=>{
+      const theme=document.documentElement.dataset.minnaTheme==='dark'?'light':'dark';
+      try{localStorage.setItem(THEME_KEY,theme)}catch{}
+      applyTheme(theme);
+    });
+    window.addEventListener('storage',e=>{if(e.key===THEME_KEY||e.key===null)applyTheme(readTheme())});
     window.minnaOpenFinder=()=>openModal('guide');
   };
   const ensureModal=()=>{
@@ -618,6 +632,7 @@
           const img=document.createElement('img');
           img.alt=name+'の商品画像';
           img.loading='lazy';
+          img.decoding='async';
           img.width=64;img.height=64;
           img.src=result.imageUrl;
           img.addEventListener('error',()=>{a.remove();visual.textContent='📦'},{once:true});

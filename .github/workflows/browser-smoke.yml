@@ -22,3 +22,9 @@ jobs:
       - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: node scripts/browser-smoke.mjs
+      - run: node scripts/measure-browser-performance.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser-performance-report
+          path: browser-performance-report.json
+          retention-days: 7
