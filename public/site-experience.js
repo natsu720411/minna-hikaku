@@ -49,6 +49,14 @@
     tray.querySelector('[data-ux-start-compare]').disabled=compareTray.length<2;
     modal.querySelectorAll('[data-ux-select]').forEach(b=>{const active=compareTray.some(p=>p.url===b.dataset.uxSelect);b.setAttribute('aria-pressed',String(active));b.textContent=active?'選択済み':'比較'});
   };
+  const NOTE_KEY='minna-hikaku:favorite-notes:v1';
+  const readNotes=()=>{try{const n=JSON.parse(localStorage.getItem(NOTE_KEY)||'{}');return n&&typeof n==='object'&&!Array.isArray(n)?n:{}}catch{return {}}};
+  const saveNote=(url,value)=>{
+    const valid=new Set(favRead().map(p=>p.url));if(!valid.has(url))return false;
+    const next=Object.fromEntries(Object.entries(readNotes()).filter(([u,v])=>valid.has(u)&&typeof v==='string'));
+    const note=String(value||'').trim().slice(0,300);if(note)next[url]=note;else delete next[url];
+    try{localStorage.setItem(NOTE_KEY,JSON.stringify(next));return true}catch{return false}
+  };
   const favRead=()=>{
     try {
       const rows=JSON.parse(localStorage.getItem(FAV_KEY)||'[]');
@@ -238,12 +246,36 @@
       const note=document.createElement('small');note.textContent='楽天の販売先・現在価格は照合後に確認できます。入れ替えは新しい比較画面を開きます。';slot.append(note);
     });
   };
+  const parseReferenceYen=v=>{const text=String(v||'').normalize('NFKC').trim();if(!/^(?:¥\s*[\d,]+|[\d,]+\s*円)$/.test(text))return null;const n=Number(text.replace(/[¥円,\s]/g,''));return Number.isSafeInteger(n)&&n>=0?n:null};
+  const enhanceBudgetCompare=(panel,table)=>{
+    let section=panel.querySelector('.ux-budget-compare');
+    const names=[...(table.tHead?.rows[0]?.cells||[])].slice(1).map(c=>c.textContent.trim());
+    if(names.length<2){section?.remove();return}
+    const row=[...(table.tBodies[0]?.rows||[])].find(r=>/^(公式参考価格|掲載参考価格|参考価格|価格)$/.test(r.cells[0]?.textContent.replace(/違いあり/g,'').trim()));
+    const prices=names.map((_,i)=>parseReferenceYen(row?.cells[i+1]?.textContent)),signature=JSON.stringify([names,prices]);
+    if(section?.dataset.signature===signature)return;
+    const prior=section?.querySelector('input[type="number"]')?.value||'';
+    if(!section){section=document.createElement('section');section.className='ux-budget-compare';(table.closest('.table-scroll')||table).after(section)}
+    section.dataset.signature=signature;
+    section.innerHTML='<h3>予算との差額・購入予定額</h3><p>掲載参考価格から計算します。実売価格・送料は販売先で確認してください。</p><label>予算（円）<input type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="例：30000"></label><div class="ux-budget-options"></div><p class="ux-budget-total" aria-live="polite"></p><small>複数購入する場合だけ商品をチェックしてください。</small>';
+    const input=section.querySelector('input[type="number"]'),list=section.querySelector('.ux-budget-options'),total=section.querySelector('.ux-budget-total');input.value=prior;
+    const entries=names.map((name,i)=>{const label=document.createElement('label'),check=document.createElement('input'),desc=document.createElement('span');check.type='checkbox';label.append(check,desc);list.append(label);return {check,desc,name,price:prices[i]}});
+    const yen=n=>n.toLocaleString('ja-JP')+'円';
+    const render=()=>{
+      const b=input.value===''?null:Number(input.value),budget=Number.isSafeInteger(b)&&b>=0&&b<=100000000?b:null;
+      entries.forEach(({desc,name,price})=>{desc.textContent=name+'：'+(price===null?'参考価格未確認':yen(price)+(budget===null?'':budget>=price?'（予算残り '+yen(budget-price)+'）':'（予算超過 '+yen(price-budget)+'）'))});
+      const chosen=entries.filter(e=>e.check.checked),sum=chosen.reduce((n,e)=>n+(e.price??0),0);
+      total.textContent=!chosen.length?'購入予定額：未選択':chosen.some(e=>e.price===null)?'購入予定額：価格未確認の商品を含みます':'購入予定額（参考）：'+yen(sum)+(budget===null?'':sum<=budget?' ／ 予算内':' ／ 予算超過');
+    };
+    input.addEventListener('input',render);entries.forEach(e=>e.check.addEventListener('change',render));render();
+  };
   const updateDifferences=()=>{
     const panel=getCompare();
     const table=panel?.querySelector('table');
     if(!table)return;
     summarizeComparison(panel,table);
     enhanceCompareActions(panel,table);
+    enhanceBudgetCompare(panel,table);
     $$('tbody tr',table).forEach(row=>{
       const cells=[...row.cells].slice(1);
       if(cells.length<2)return;
@@ -360,24 +392,27 @@
   const ensureLauncher=()=>{
     if(launcher)return;
     const holder=document.createElement('div');holder.className='ux-launcher';holder.setAttribute('aria-label','商品検索とお気に入り');
-    holder.innerHTML='<button type="button" id="ux-search-launch">⌕ 全商品を検索</button><button type="button" id="ux-fav-launch">☆ 保存 <span class="ux-fav-count">0</span></button>';
+    holder.innerHTML='<a class="ux-mobile-home" href="/" aria-label="ホーム">⌂ ホーム</a><button type="button" id="ux-search-launch">⌕ 全商品を検索</button><button type="button" id="ux-history-launch">比較履歴</button><button type="button" id="ux-fav-launch">☆ 保存 <span class="ux-fav-count">0</span></button>';
     document.body.append(holder);launcher=holder;updateCount=$('.ux-fav-count',holder);updateCounter();
     $('#ux-search-launch').addEventListener('click',()=>openModal('search'));
     $('#ux-fav-launch').addEventListener('click',()=>openModal('favorites'));
+    $('#ux-history-launch').addEventListener('click',()=>openModal('history'));
     window.minnaOpenFinder=()=>openModal('guide');
   };
   const ensureModal=()=>{
     if(modal)return;
     modal=document.createElement('div');modal.className='ux-modal';modal.hidden=true;
-    modal.innerHTML='<div class="ux-modal-panel" role="dialog" aria-modal="true" aria-label="商品検索とお気に入り"><div class="ux-modal-head"><strong>全商品から探す</strong><button type="button" class="ux-modal-close" aria-label="閉じる">×</button></div><div class="ux-tabs"><button type="button" data-ux-tab="search">商品を検索</button><button type="button" data-ux-tab="favorites">お気に入り</button><button type="button" data-ux-tab="history">比較履歴</button><button type="button" data-ux-tab="recent">最近見た商品</button><button type="button" data-ux-tab="guide">商品選び</button></div><div class="ux-search-filters"><input type="search" id="ux-search-input" placeholder="商品名・型番・メーカーで検索" aria-label="全商品を検索"><select id="ux-category-filter" aria-label="カテゴリを絞り込む"><option value="">すべてのカテゴリ</option></select></div><p class="ux-search-count" aria-live="polite"></p><div class="ux-selection" hidden><span class="ux-selection-count"></span><div><button type="button" data-ux-start-compare disabled>比較する →</button><button type="button" data-ux-clear-selection>解除</button></div></div><div class="ux-results"></div><p class="ux-modal-note">商品は公開済みの詳細ページから検索します。お気に入りはこのブラウザに保存されます。</p></div>';
+    modal.innerHTML='<div class="ux-modal-panel" role="dialog" aria-modal="true" aria-label="商品検索とお気に入り"><div class="ux-modal-head"><strong>全商品から探す</strong><button type="button" class="ux-modal-close" aria-label="閉じる">×</button></div><div class="ux-tabs"><button type="button" data-ux-tab="search">商品を検索</button><button type="button" data-ux-tab="favorites">お気に入り</button><button type="button" data-ux-tab="history">比較履歴</button><button type="button" data-ux-tab="recent">最近見た商品</button><button type="button" data-ux-tab="guide">商品選び</button><button type="button" data-ux-tab="upgrade">買い替え比較</button></div><div class="ux-search-filters"><input type="search" id="ux-search-input" placeholder="商品名・型番・メーカーで検索" aria-label="全商品を検索"><select id="ux-category-filter" aria-label="カテゴリを絞り込む"><option value="">すべてのカテゴリ</option></select><select id="ux-brand-filter" aria-label="メーカーを絞り込む"><option value="">すべてのメーカー</option></select></div><p class="ux-search-count" aria-live="polite"></p><div class="ux-selection" hidden><span class="ux-selection-count"></span><div><button type="button" data-ux-start-compare disabled>比較する →</button><button type="button" data-ux-clear-selection>解除</button></div></div><div class="ux-results"></div><p class="ux-modal-note">商品は公開済みの詳細ページから検索します。お気に入りはこのブラウザに保存されます。</p></div>';
     document.body.append(modal);searchBox=$('#ux-search-input',modal);resultBox=$('.ux-results',modal);categorySelect=$('#ux-category-filter',modal);
     $('.ux-modal-close',modal).addEventListener('click',closeModal);
     modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
     $$('.ux-tabs button',modal).forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.uxTab;renderModal();if(tab==='search')searchBox.focus()}));
     let searchTimer=0,trackTimer=0;
     const resetResults=()=>{resultLimit=PAGE_SIZE;resultBox.scrollTop=0;clearTimeout(searchTimer);searchTimer=setTimeout(renderModal,140);clearTimeout(trackTimer);trackTimer=setTimeout(()=>{if(!modal.hidden&&tab==='search')trackUX('finder_filter',{category:categorySelect.value||'all',has_query:!!searchBox.value.trim()})},800)};
-    searchBox.addEventListener('input',resetResults);categorySelect.addEventListener('change',resetResults);
+    searchBox.addEventListener('input',resetResults);categorySelect.addEventListener('change',resetResults);$('#ux-brand-filter',modal).addEventListener('change',resetResults);
     modal.addEventListener('click',e=>{
+      const memo=e.target.closest('[data-ux-note-save]');
+      if(memo){announce(saveNote(memo.dataset.uxNoteSave,memo.parentElement.querySelector('textarea')?.value)?'メモを保存しました':'メモを保存できませんでした');return}
       const add=e.target.closest('[data-ux-select]');
       if(add){const url=add.dataset.uxSelect;if(!isProductUrl(url))return;const i=compareTray.findIndex(p=>p.url===url);
         if(i>=0)compareTray.splice(i,1);else{if(compareTray.length>=3){announce('最大3商品まで比較できます');return}if(compareTray.length&&categoryOf(compareTray[0].url)!==categoryOf(url)){announce('同じカテゴリの商品を選んでください');return}compareTray.push({url,name:add.dataset.uxSelectName})}updateTray();return}
@@ -417,6 +452,24 @@
     $$('.ux-tabs button',modal).forEach(b=>b.setAttribute('aria-selected',String(b.dataset.uxTab===tab)));
     $('.ux-search-filters',modal).hidden=tab!=='search';
     const box=$('.ux-search-count',modal);updateTray();
+    if(tab==='upgrade'){
+      box.textContent='今の製品と購入候補を比較する';
+      if(resultBox.querySelector('.ux-upgrade-form'))return;
+      resultBox.innerHTML='<p class="ux-empty">同じカテゴリから2商品を選択します。掲載仕様の比較であり、買い替えを推奨するものではありません。</p>';
+      catalogue().then(rows=>{
+        if(modal.hidden||tab!=='upgrade'||resultBox.querySelector('.ux-upgrade-form'))return;
+        const form=document.createElement('div');form.className='ux-guide-select ux-upgrade-form';
+        form.innerHTML='<label>カテゴリ<select aria-label="買い替えカテゴリ"><option value="">選択</option>'+groupedOptions(rows)+'</select></label><label>現在の商品<select aria-label="現在の商品" disabled><option value="">選択</option></select></label><label>購入候補<select aria-label="購入候補" disabled><option value="">選択</option></select></label><button type="button" disabled>買い替え候補を比較する →</button>';
+        const [cat,old,next]=form.querySelectorAll('select'),go=form.querySelector('button');
+        const set=(el,items)=>{el.replaceChildren(new Option('選択',''),...items.map(p=>new Option(p.name,p.id)));el.disabled=!items.length};
+        const available=()=>rows.filter(p=>p.category===cat.value).sort((a,b)=>a.name.localeCompare(b.name,'ja'));
+        cat.addEventListener('change',()=>{set(old,available());set(next,[]);go.disabled=true});
+        old.addEventListener('change',()=>{set(next,old.value?available().filter(p=>p.id!==old.value):[]);go.disabled=true});
+        next.addEventListener('change',()=>{go.disabled=!old.value||!next.value||old.value===next.value});
+        go.addEventListener('click',()=>{const items=available(),ids=[old.value,next.value];if(ids.some(id=>!items.some(p=>p.id===id))||ids[0]===ids[1])return;const href=compareHref(cat.value,ids);remember(href,ids.map(id=>items.find(p=>p.id===id).name));trackUX('finder_upgrade_start',{category:cat.value});location.assign(href)});
+        resultBox.append(form);
+      });return;
+    }
     if(tab==='guide'){
       box.textContent='カテゴリを選び、予算と重視条件を決める';
       resultBox.innerHTML='<p class="ux-empty">既存の診断・条件比較へ案内します。価格未確認の商品は予算内と断定しません。</p>';
@@ -459,7 +512,7 @@
     }
     if(tab==='favorites'){
       const favs=favRead();box.textContent='保存済み：'+favs.length+'件';
-      resultBox.innerHTML=favs.length?favs.map(p=>resultMarkup(p)).join(''):'<p class="ux-empty">保存した商品はありません。商品カードの「☆ 保存」で登録できます。</p>';
+      resultBox.innerHTML=favs.length?favs.map(p=>resultMarkup(p,true)).join(''):'<p class="ux-empty">保存した商品はありません。商品カードの「☆ 保存」で登録できます。</p>';
       updateTray();hydrateSearchImages();
       return;
     }
@@ -470,9 +523,12 @@
       
       if(categorySelect.options.length<2)categorySelect.insertAdjacentHTML('beforeend',groupedOptions(rows));
       const needle=clean(searchBox.value), category=categorySelect.value;
+      const bf=$('#ux-brand-filter',modal),oldBrand=bf.value,brands=[...new Set(rows.filter(p=>!category||p.category===category).map(p=>p.brand).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja')),sig=JSON.stringify(brands);
+      if(bf.dataset.signature!==sig){bf.replaceChildren(new Option('すべてのメーカー',''),...brands.map(b=>new Option(b,b)));bf.value=brands.includes(oldBrand)?oldBrand:'';bf.dataset.signature=sig}
       const tokens=needle.split(' ').filter(Boolean).map(compact).filter(Boolean);
       const match=rows.filter(p=>{
         if(category && p.category!==category)return false;
+        if(bf.value&&p.brand!==bf.value)return false;
         const haystack=compact([p.name,p.id,p.brand,brandSearch(p),p.description,p.categoryName].join(' '));
         return tokens.every(t=>haystack.includes(t));
       });
@@ -489,9 +545,10 @@
       updateTray();hydrateSearchImages();
     });
   };
-  const resultMarkup=p=>{
+  const resultMarkup=(p,withMemo=false)=>{
     const saved=favRead().some(f=>f.url===p.url);
-    return '<div class="ux-result"><div class="ux-result-photo" data-rakuten-name="'+escapeHtml(p.name)+'"><span aria-hidden="true">📦</span></div><div><small>'+escapeHtml(p.categoryName||'商品')+(p.brand?' ・ '+escapeHtml(p.brand):'')+'</small><a href="'+escapeHtml(p.url)+'">'+escapeHtml(p.name)+'</a><small class="ux-result-price">楽天参考価格：未取得</small><a class="ux-rakuten-link" href="/rakuten/?q='+encodeURIComponent(p.name)+'" target="_blank" rel="nofollow noopener noreferrer" data-track="rakuten_click" data-product="'+escapeHtml(p.name)+'">楽天の販売先を確認（PR）</a></div><button type="button" class="ux-select-btn" data-ux-select="'+escapeHtml(p.url)+'" data-ux-select-name="'+escapeHtml(p.name)+'" aria-pressed="false">比較</button><button type="button" data-ux-fav-url="'+escapeHtml(p.url)+'" data-ux-name="'+escapeHtml(p.name)+'" data-ux-category="'+escapeHtml(p.categoryName||'')+'" data-ux-brand="'+escapeHtml(p.brand||'')+'" aria-label="'+escapeHtml(p.name)+'のお気に入りを切り替える">'+(saved?'★':'☆')+'</button></div>';
+    const memo=withMemo?'<details class="ux-note-edit"><summary>購入メモ</summary><label>自分用メモ（300文字まで）<textarea rows="2" maxlength="300">'+escapeHtml(readNotes()[p.url]||'')+'</textarea></label><button type="button" data-ux-note-save="'+escapeHtml(p.url)+'">メモを保存</button><small>このブラウザだけに保存します。</small></details>':'';
+    return '<div class="ux-result"><div class="ux-result-photo" data-rakuten-name="'+escapeHtml(p.name)+'"><span aria-hidden="true">📦</span></div><div><small>'+escapeHtml(p.categoryName||'商品')+(p.brand?' ・ '+escapeHtml(p.brand):'')+'</small><a href="'+escapeHtml(p.url)+'">'+escapeHtml(p.name)+'</a><small class="ux-result-price">楽天参考価格：未取得</small><a class="ux-rakuten-link" href="/rakuten/?q='+encodeURIComponent(p.name)+'" target="_blank" rel="nofollow noopener noreferrer" data-track="rakuten_click" data-product="'+escapeHtml(p.name)+'">楽天の販売先を確認（PR）</a>'+memo+'</div><button type="button" class="ux-select-btn" data-ux-select="'+escapeHtml(p.url)+'" data-ux-select-name="'+escapeHtml(p.name)+'" aria-pressed="false">比較</button><button type="button" data-ux-fav-url="'+escapeHtml(p.url)+'" data-ux-name="'+escapeHtml(p.name)+'" data-ux-category="'+escapeHtml(p.categoryName||'')+'" data-ux-brand="'+escapeHtml(p.brand||'')+'" aria-label="'+escapeHtml(p.name)+'のお気に入りを切り替える">'+(saved?'★':'☆')+'</button></div>';
   };
   // Lazily load Rakuten's original API images for visible search results only.
   let thumbObserver=null;
@@ -572,7 +629,7 @@
     document.addEventListener('keydown',event=>{
       if(event.key==='Escape' && modal && !modal.hidden)closeModal();
       if(event.key==='Tab' && modal && !modal.hidden){
-        const focusable=$$('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled])',modal).filter(el=>el.getClientRects().length>0);
+        const focusable=$$('button:not([disabled]),a[href],input:not([disabled]),textarea:not([disabled]),select:not([disabled])',modal).filter(el=>el.getClientRects().length>0);
         if(focusable.length){const first=focusable[0],last=focusable[focusable.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}
       }
       if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'&&!event.altKey){

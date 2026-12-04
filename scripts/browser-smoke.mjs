@@ -20,6 +20,10 @@ try {
     await page.locator('[data-ux-fav-url]').first().click();
     await page.locator('[data-ux-tab="favorites"]').click();
     await page.locator('[data-ux-fav-url]').first().waitFor({state:'visible'});
+    await page.locator('.ux-note-edit summary').first().click();
+    await page.locator('.ux-note-edit textarea').first().fill('比較メモ');
+    await page.locator('[data-ux-note-save]').first().click();
+    assert.ok(await page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('minna-hikaku:favorite-notes:v1')||'{}')).includes('比較メモ')));
     assert.equal(await page.locator('[data-ux-fav-url]').first().getAttribute('data-ux-fav-url'),firstUrl);
     await page.locator('[data-ux-tab="search"]').click();
     await page.waitForFunction(()=>document.querySelectorAll('[data-ux-select]').length>=2);
@@ -50,6 +54,11 @@ try {
     await page.locator('.compare-panel').waitFor({state:'visible'});
     assert.equal(await page.locator('.compare-panel thead th').count(),3);
     assert.ok((await page.locator('.compare-panel').innerText()).includes('未評価'));
+    await page.locator('.ux-budget-compare input[type=number]').fill('30000');
+    await page.locator('.ux-budget-options input').first().check();
+    assert.match(await page.locator('.ux-budget-total').innerText(),/円/);
+    await page.getByLabel('比較項目の並び順').selectOption('バッテリー');
+    assert.match(await page.locator('.compare-panel tbody tr').first().innerText(),/バッテリー/);
     await page.goto(base+'/earphones/products/earfun-air-pro-4/');
     await page.locator('.ux-detail-contents').waitFor({state:'visible'});
     await page.goto(base+'/earphones/products/earfun-air-pro-4i/');
@@ -60,6 +69,13 @@ try {
     assert.ok((await page.locator('.compare-panel').innerText()).includes('未評価'));
     await page.goto(base+'/earphones/soundcore/');
     await page.locator('a[href="/earphones/compare/soundcore-liberty-5-pro-vs-soundcore-liberty-5-pro-max/"]').first().waitFor({state:'visible'});
+    await page.locator('#ux-search-launch').click();
+    await page.locator('[data-ux-tab="upgrade"]').click();
+    await page.getByLabel('買い替えカテゴリ').selectOption('earphones');
+    await page.getByLabel('現在の商品').selectOption('earfun-air-pro-4');
+    await page.getByLabel('購入候補').selectOption('earfun-air-pro-4-plus');
+    await Promise.all([page.waitForURL(url=>url.searchParams.get('compare')?.includes('earfun-air-pro-4-plus')),page.locator('.ux-upgrade-form button').click()]);
+    await page.locator('.compare-panel').waitFor({state:'visible'});
     await context.close();console.log(name+' smoke checks passed');
   }
 } finally {await browser?.close();server.kill()}
