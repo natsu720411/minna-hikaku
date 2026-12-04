@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 SITE="https://minna-hikaku.vercel.app/"
 HOST="minna-hikaku.vercel.app"
-EVENTS=("page_view","finder_open","finder_filter","finder_compare_start","finder_guide_start","comparison_image_save","compare_action","detail_click","rakuten_click","amazon_click","category_click","catalog_filter")
+EVENTS=("page_view","finder_open","finder_filter","finder_compare_start","finder_guide_start","finder_upgrade_start","comparison_image_save","compare_action","detail_click","rakuten_click","amazon_click","category_click","catalog_filter")
 def windows(today=None):
     today=today or datetime.now(ZoneInfo("Asia/Tokyo")).date()
     end=today-timedelta(days=3)
