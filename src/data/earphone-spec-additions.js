@@ -41,5 +41,54 @@ export const specOnlyEarphones = [
     "sourceUrl": "https://www.myearfun.com/jp/headphones/earfun-air-pro-4i-anc-true-wireless-earbuds-black",
     "sourceLabel": "EarFun公式",
     "updatedAt": "2026-12-04"
+  },
+  {
+    "id": "soundcore-liberty-5-pro",
+    "name": "Soundcore Liberty 5 Pro",
+    "brand": "Anker",
+    "price": 26990,
+    "bluetooth": "6.1",
+    "driver": "9.2mmダイナミック",
+    "codec": "LDAC（対応端末・アップデート条件あり）",
+    "batteryText": "最大6.5時間（ANCオン）",
+    "batteryOff": "最大12時間／50時間（通常モード、本体／ケース込み）",
+    "waterRating": "IP55",
+    "tags": [
+      "ANC",
+      "LDAC",
+      "3台マルチポイント"
+    ],
+    "accent": "🎧",
+    "sourceUrl": "https://www.ankerjapan.com/products/d1203",
+    "sourceLabel": "Anker公式",
+    "updatedAt": "2026-12-04",
+    "modelCode": "D1203",
+    "feature": "3台マルチポイント、小型ディスプレイ付きケース、ワイヤレス充電（マグネット不可）",
+    "weight": "約68.5g（ケース込み）"
+  },
+  {
+    "id": "soundcore-liberty-5-pro-max",
+    "name": "Soundcore Liberty 5 Pro Max",
+    "brand": "Anker",
+    "price": 36990,
+    "bluetooth": "6.1",
+    "driver": "9.2mmダイナミック",
+    "codec": "LDAC（対応端末・アップデート条件あり）",
+    "batteryText": "最大6.5時間（ANCオン）",
+    "batteryOff": "最大12時間／50時間（通常モード、本体／ケース込み）",
+    "waterRating": "IP55",
+    "tags": [
+      "ANC",
+      "LDAC",
+      "3台マルチポイント",
+      "AIボイスレコーダー"
+    ],
+    "accent": "🎧",
+    "sourceUrl": "https://www.ankerjapan.com/products/d1204",
+    "sourceLabel": "Anker公式",
+    "updatedAt": "2026-12-04",
+    "modelCode": "D1204",
+    "feature": "3台マルチポイント、ケースのAIボイスレコーダー、ワイヤレス充電（マグネット可）",
+    "weight": "約85.5g（ケース込み）"
   }
 ];

@@ -83,9 +83,16 @@
     const found=airPro4Variants(title);
     return wanted.length===1&&found.length===1&&wanted[0]===found[0];
   };
+const liberty5Variants = value => [...new Set([...String(value||'').normalize('NFKC').matchAll(/liberty[\s_-]*5(?!\d)(?:[\s_-]*(pro(?:[\s_-]*max)?|プロ(?:[\s_-]*マックス)?))?/gi)].map(m=>{const suffix=(m[1]||'').toLowerCase();return /max|マックス/.test(suffix)?'5-pro-max':suffix?'5-pro':'5'}))];
+const liberty5Compatible = (title,query) => {
+  const wanted=liberty5Variants(query);
+  if(!wanted.length)return true;
+  const found=liberty5Variants(title);
+  return wanted.length===1&&found.length===1&&wanted[0]===found[0];
+};
   const isLikelyProductMatch = (result, query) => {
     const title = result?.title || '';
-    if(!airPro4Compatible(title,query))return false;
+    if(!airPro4Compatible(title,query)||!liberty5Compatible(title,query))return false;
     if (!title || isAccessoryTitle(title)) return false;
     const q = normalize(query);
     const t = normalize(title);
