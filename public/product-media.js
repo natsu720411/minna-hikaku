@@ -90,12 +90,144 @@ const liberty5Compatible = (title,query) => {
   const found=liberty5Variants(title);
   return wanted.length===1&&found.length===1&&wanted[0]===found[0];
 };
+  const VERIFIED_REPAIR_ITEMS = {
+  "logicoolaltokeysk98m": {
+    "model": "K98M",
+    "kind": "キーボード",
+    "brand": [
+      "logicool",
+      "ロジクール"
+    ]
+  },
+  "logicoolpopiconkeys": {
+    "model": "POP ICON KEYS",
+    "kind": "キーボード",
+    "brand": [
+      "logicool",
+      "ロジクール"
+    ]
+  },
+  "logicoolk250compact": {
+    "model": "K250",
+    "kind": "キーボード",
+    "brand": [
+      "logicool",
+      "ロジクール"
+    ]
+  },
+  "logicoolwavekeys": {
+    "model": "K820",
+    "kind": "キーボード",
+    "brand": [
+      "logicool",
+      "ロジクール"
+    ]
+  },
+  "logicoolk780multidevice": {
+    "model": "K780",
+    "kind": "キーボード",
+    "brand": [
+      "logicool",
+      "ロジクール"
+    ]
+  },
+  "logicoolm331nsilentplus": {
+    "model": "M331n",
+    "kind": "マウス",
+    "brand": [
+      "logicool",
+      "ロジクール"
+    ]
+  },
+  "logicoolpebblemouse2m350s": {
+    "model": "M350s",
+    "kind": "マウス",
+    "brand": [
+      "logicool",
+      "ロジクール"
+    ]
+  },
+  "logicoolsignatureplusm750": {
+    "model": "M750M",
+    "kind": "マウス",
+    "brand": [
+      "logicool",
+      "ロジクール"
+    ]
+  },
+  "logicoolmxanywhere3s": {
+    "model": "MX1800",
+    "kind": "マウス",
+    "brand": [
+      "logicool",
+      "ロジクール"
+    ]
+  },
+  "logicoolmarathonmousem705m": {
+    "model": "M705m",
+    "kind": "マウス",
+    "brand": [
+      "logicool",
+      "ロジクール"
+    ]
+  },
+  "logicoolsignaturecomfortm840l": {
+    "model": "M840L",
+    "kind": "マウス",
+    "brand": [
+      "logicool",
+      "ロジクール"
+    ]
+  },
+  "logicoolergom575sp": {
+    "model": "M575SP",
+    "kind": "マウス",
+    "brand": [
+      "logicool",
+      "ロジクール"
+    ]
+  },
+  "logicoolkeystogo2": {
+    "model": "iK1043GRU",
+    "kind": "キーボード",
+    "brand": [
+      "logicool",
+      "ロジクール"
+    ]
+  },
+  "panasonicnanocareehna9f": {
+    "model": "EH-NA9F",
+    "kind": "ドライヤー",
+    "brand": [
+      "panasonic",
+      "パナソニック"
+    ]
+  },
+  "panasonicnanocareehna9m": {
+    "model": "EH-NA9M",
+    "kind": "ドライヤー",
+    "brand": [
+      "panasonic",
+      "パナソニック"
+    ]
+  },
+  "panasonicnanocareultimateehnc80": {
+    "model": "EH-NC80",
+    "kind": "ドライヤー",
+    "brand": [
+      "panasonic",
+      "パナソニック"
+    ]
+  }
+};
   const isLikelyProductMatch = (result, query) => {
     const title = result?.title || '';
     if(!airPro4Compatible(title,query)||!liberty5Compatible(title,query))return false;
     if (!title || isAccessoryTitle(title)) return false;
     const q = normalize(query);
     const t = normalize(title);
+    const repair=Object.hasOwn(VERIFIED_REPAIR_ITEMS,q)?VERIFIED_REPAIR_ITEMS[q]:null;
+    if(repair)return result.provider==='rakuten'&&result.verifiedCatalogModel===q&&repair.brand.some(b=>t.includes(normalize(b)))&&t.includes(normalize(repair.model))&&t.includes(normalize(repair.kind));
     if (q && t.includes(q)) return true;
 
     const brandAliases = expectedBrandAliases(query);
