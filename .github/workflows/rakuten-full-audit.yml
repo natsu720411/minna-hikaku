@@ -1,4 +1,4 @@
-name: Rakuten 430-product affiliate audit
+name: Rakuten full-catalog affiliate audit
 
 on:
   push:
@@ -37,7 +37,7 @@ jobs:
     timeout-minutes: 55
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 1
       matrix:
         shard: [0, 1, 2, 3]
     steps:
@@ -71,11 +71,15 @@ jobs:
           pattern: rakuten-shard-*
           path: rakuten-bulk-results
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: product-catalogue
+          path: dist
       - run: node scripts/summarize-rakuten-audit.mjs rakuten-bulk-results
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: rakuten-430-product-report
+          name: rakuten-full-catalog-report
           path: |
             rakuten-full-audit.json
             rakuten-full-audit.csv

@@ -15,7 +15,7 @@
       const raw = sessionStorage.getItem(SESSION_CACHE_PREFIX + key);
       if (!raw) return null;
       const stored = JSON.parse(raw);
-      if (!stored || Date.now() >= stored.expires || stored.result?.provider !== 'rakuten' || !isLikelyProductMatch(stored.result, key)) {
+      if (!stored || Date.now() >= stored.expires || !Number.isFinite(stored.result?.observedAt) || Date.now()-stored.result.observedAt>=SESSION_CACHE_TTL || stored.result?.provider !== 'rakuten' || !isLikelyProductMatch(stored.result, key)) {
         sessionStorage.removeItem(SESSION_CACHE_PREFIX + key);
         return null;
       }
@@ -182,7 +182,9 @@
   const lookup = async (name) => {
     const key = name.trim();
     if (!key) return null;
-    if (cache.has(key)) return cache.get(key);
+    const cached=cache.get(key);
+    if(cached&&Number.isFinite(cached.observedAt)&&Date.now()-cached.observedAt<SESSION_CACHE_TTL)return cached;
+    cache.delete(key);
     if (pending.has(key)) return pending.get(key);
     const stored = loadCachedLookup(key);
     if (stored) { cache.set(key, stored); return stored; }
@@ -277,7 +279,7 @@
       chip.className = 'api-market-price-inline';
       chip.dataset.liveMarketPrice = '1';
       chip.textContent = `楽天参考 ${marketPriceText(result)}`;
-      chip.title = '楽天市場API取得時の参考価格。販売店・セール等で変動します。';
+      chip.title = (Number.isFinite(result.observedAt)?new Date(result.observedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+'確認。':'確認日時不明。')+'販売店・セール等で変動します。';
       specs.appendChild(chip);
       return;
     }

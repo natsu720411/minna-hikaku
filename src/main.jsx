@@ -31,7 +31,7 @@ const productPath = (id) => `/earphones/products/${id}/`;
 function App() {
   const sharedParams = new URLSearchParams(window.location.search);
   const sharedIds = [...new Set((sharedParams.get('compare') || '').split(',').filter(id => earphones.some(p=>p.id===id)))].slice(0,3);
-  const [step, setStep] = useState(sharedIds.length ? 4 : 0);
+  const [step, setStep] = useState(sharedIds.length || sharedParams.get('finder')==='1' ? 4 : 0);
   const [budget, setBudget] = useState(() => {
     const n = Number(sharedParams.get('budget'));
     return sharedParams.has('budget') && budgets.some(b=>b.value===n) ? n : Infinity;
@@ -208,6 +208,7 @@ function App() {
 
         <section className="home-guide-section"><div className="home-guide-box"><p className="eyebrow">SMARTPHONE GUIDES</p><h2>目的別スマートフォンガイド</h2><p>バッテリー、カメラ、ゲーム、価格など重視ポイントから候補を探せます。</p><div className="home-guide-grid"><a href="/smartphones/battery/">🔋 バッテリー重視</a><a href="/smartphones/camera/">📷 カメラ重視</a><a href="/smartphones/gaming/">🎮 ゲーム向け</a><a href="/smartphones/lightweight/">🪶 軽量モデル</a><a href="/smartphones/student/">🎓 大学生向け</a><a href="/smartphones/under-100000/">💰 10万円以下</a><a href="/smartphones/">📚 30機種を比較</a></div></div></section>
 
+        <section className="home-guide-section"><div className="home-guide-box ux-home-quick"><h2>比較したい商品が決まっている？</h2><p>商品名検索、条件から探す、2製品の比較から選べます。</p><div className="ux-quick-actions"><button type="button" data-minna-finder="search">商品名・型番から検索</button><button type="button" data-minna-finder="guide">予算・重視条件から探す</button><a href="/compare/">全カテゴリの比較一覧 →</a></div></div></section>
         <section id="quiz" className="quiz-wrap">
           <div className="quiz-head"><div><p className="eyebrow">PERSONAL FINDER</p><h2>3問であなた向けを探す</h2></div><div className="step-dots" aria-label="比較条件の進行状況">{[1,2,3].map((n) => <span key={n} className={step >= n ? 'active' : ''}>{n}</span>)}</div></div>
           {step === 0 && <div className="quiz-empty"><span>🎧</span><h3>比較を始める準備ができました</h3><p>たった3問で、あなた向けのランキングを作ります。</p><button type="button" className="primary-btn" onClick={() => setStep(1)}>スタート</button></div>}

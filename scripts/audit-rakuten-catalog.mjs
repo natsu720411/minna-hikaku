@@ -20,10 +20,8 @@ if (!Number.isInteger(shardCount) || shardCount < 1 || shardCount > 20 ||
     minInterval < 1000) throw Error('Invalid shard settings');
 const base = (process.env.MEDIA_AUDIT_BASE || 'https://minna-hikaku.vercel.app').replace(/\/$/, '');
 const catalog = JSON.parse(fs.readFileSync('dist/product-catalog.json', 'utf8'));
-if (catalog.length !== 430 || new Set(catalog.map(p=>p.url)).size !== 430) {
-  throw Error('Expected 430 unique published products');
-}
-if (new Set(catalog.map(p=>p.category)).size !== 20) throw Error('Expected 20 product categories');
+if (!Array.isArray(catalog)||catalog.length<530||new Set(catalog.map(p=>p.url)).size!==catalog.length||catalog.some(p=>!p.name||!p.url||!p.category))throw Error('Incomplete or duplicate published product index');
+if (new Set(catalog.map(p=>p.category)).size < 25) throw Error('Existing categories are missing');
 const items = catalog.filter((_,index)=>index % shardCount === shardIndex);
 const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
 const records = [];
