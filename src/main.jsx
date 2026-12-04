@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { earphones, criteria } from './data/earphones';
+import { specOnlyEarphones } from './data/earphone-spec-additions.js';
+const comparisonEarphones=[...earphones,...specOnlyEarphones];
 import './style.css';
 import './enhancements.css';
 import './ux.css';
@@ -30,7 +32,7 @@ const productPath = (id) => `/earphones/products/${id}/`;
 
 function App() {
   const sharedParams = new URLSearchParams(window.location.search);
-  const sharedIds = [...new Set((sharedParams.get('compare') || '').split(',').filter(id => earphones.some(p=>p.id===id)))].slice(0,3);
+  const sharedIds = [...new Set((sharedParams.get('compare') || '').split(',').filter(id => comparisonEarphones.some(p=>p.id===id)))].slice(0,3);
   const [step, setStep] = useState(sharedIds.length || sharedParams.get('finder')==='1' ? 4 : 0);
   const [budget, setBudget] = useState(() => {
     const n = Number(sharedParams.get('budget'));
@@ -48,7 +50,7 @@ function App() {
   const readFavorites=()=>{
     try { const data=JSON.parse(localStorage.getItem(favoriteKey)||'[]');return Array.isArray(data)?data.filter(p=>p&&typeof p.url==='string'&&typeof p.name==='string'):[]; } catch {return [];}
   };
-  const readFavoriteIds=()=>earphones.filter(p=>readFavorites().some(f=>f.url===productPath(p.id))).map(p=>p.id);
+  const readFavoriteIds=()=>comparisonEarphones.filter(p=>readFavorites().some(f=>f.url===productPath(p.id))).map(p=>p.id);
   const [favorites, setFavorites] = useState(readFavoriteIds);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   useEffect(()=>{
@@ -67,7 +69,7 @@ function App() {
     return()=>{window.removeEventListener('minna:favorites-changed',refresh);window.removeEventListener('storage',refresh)};
   },[]);
   const toggleFavorite = (id) => {
-    const p=earphones.find(p=>p.id===id);if(!p)return;
+    const p=comparisonEarphones.find(p=>p.id===id);if(!p)return;
     let current=readFavorites(),url=productPath(id);
     if(current.some(f=>f.url===url))current=current.filter(f=>f.url!==url);
     else {if(current.length>=60){window.alert('お気に入りは60件まで保存できます');return;}current.unshift({url,name:p.name,brand:p.brand,categoryName:'ワイヤレスイヤホン'});}
@@ -156,15 +158,16 @@ function App() {
     });
   };
 
-  const selectedItems = earphones.filter((item) => selected.includes(item.id));
+  const selectedItems = comparisonEarphones.filter((item) => selected.includes(item.id));
   const compareRows = [
     { label: '公式参考価格', value: (item) => `¥${item.price.toLocaleString()}` },
-    { label: '音質スコア', value: (item) => `${item.scores.sound}点` },
-    { label: 'ノイキャンスコア', value: (item) => `${item.scores.noiseCancel}点` },
+    { label: '音質スコア', value: (item) => item.scores ? `${item.scores.sound}点` : '未評価' },
+    { label: 'ノイキャンスコア', value: (item) => item.scores ? `${item.scores.noiseCancel}点` : '未評価' },
     { label: 'バッテリー', value: (item) => item.batteryText || '未確認' },
     { label: '防水・防塵', value: (item) => item.waterRating || '未確認' },
-    { label: 'コスパスコア', value: (item) => `${item.scores.value}点` },
+    { label: 'コスパスコア', value: (item) => item.scores ? `${item.scores.value}点` : '未評価' },
   ];
+  const unscored=specOnlyEarphones.filter(p=>p.price<=budget && (brand==='all'||brand===p.brand) && (!favoritesOnly||favorites.includes(p.id)) && (!query.trim()||[p.name,p.brand,...p.tags].join(' ').toLocaleLowerCase('ja').includes(query.trim().toLocaleLowerCase('ja'))));
   const visibleCompareRows = differencesOnly && selectedItems.length > 1
     ? compareRows.filter((row) => new Set(selectedItems.map(row.value)).size > 1)
     : compareRows;
@@ -225,6 +228,7 @@ function App() {
           </div>
         </section>}
 
+        {step === 4 && unscored.length>0 && <section className="section" aria-label="追加の仕様比較モデル"><h2>追加の仕様比較モデル</h2><p>公式仕様を確認した商品です。相性スコアは未評価のためランキングに含めず、比較表には追加できます。</p><div className="ranking-list">{unscored.map(item=><article key={item.id} className="rank-card"><div className="big-product-icon">{item.accent}</div><div className="rank-main"><h3><a href={productPath(item.id)}>{item.name}</a></h3><p>{item.batteryText}・{item.waterRating}</p><a href={productPath(item.id)}>公式仕様の詳細 →</a></div><div className="rank-actions"><button type="button" className="compare-btn" data-react-favorite="1" aria-pressed={favorites.includes(item.id)} onClick={()=>toggleFavorite(item.id)}>{favorites.includes(item.id)?'★ 保存済み':'☆ 保存'}</button><button type="button" className="compare-btn" aria-pressed={selected.includes(item.id)} onClick={()=>toggleCompare(item.id)}>{selected.includes(item.id)?'✓ 比較中':'+ 比較する'}</button><div className="price">¥{item.price.toLocaleString('ja-JP')}<small>掲載参考価格</small></div></div></article>)}</div></section>}
         {step === 4 && selectedItems.length > 0 && <section className="compare-panel" aria-label="選択した商品の比較表"><div className="compare-title"><div><p className="eyebrow">COMPARE</p><h2>選んだ商品を比較</h2></div><span>{selectedItems.length}/3商品</span></div><div style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap',marginBottom:12}}><label style={{display:'flex',gap:7,alignItems:'center',cursor:'pointer'}}><input type="checkbox" checked={differencesOnly} disabled={selectedItems.length < 2} onChange={(e) => setDifferencesOnly(e.target.checked)} />違いがある項目だけ表示</label><button type="button" className="ghost-btn" onClick={shareComparison}>比較リンクをコピー</button><button type="button" className="ghost-btn" onClick={() => setSelected([])}>比較をクリア</button>{copyStatus && <span role="status">{copyStatus}</span>}</div><p style={{fontSize:12,color:'#53657e',marginBottom:10}}>表は左右にスクロールできます。スコアは独自の編集指標です。</p><div className="table-scroll" role="region" aria-label="商品比較表（横スクロール可能）" tabIndex={0}><table><thead><tr><th scope="col">比較項目</th>{selectedItems.map((item) => <th scope="col" key={item.id}><a className="compare-product-link" href={productPath(item.id)}>{item.name}</a></th>)}</tr></thead><tbody>{visibleCompareRows.map((row) => <tr key={row.label}><th scope="row">{row.label}</th>{selectedItems.map((item) => <td key={item.id}>{row.value(item)}</td>)}</tr>)}</tbody></table></div>{visibleCompareRows.length === 0 && <p>選択した商品の比較項目に違いはありません。</p>}</section>}
 
         <section id="how" className="section how-section"><div className="section-heading"><div><p className="eyebrow">HOW IT WORKS</p><h2>比較の仕組み</h2></div></div><div className="how-grid"><div><span>01</span><h3>予算を決める</h3><p>候補を予算内の商品に絞り込みます。</p></div><div><span>02</span><h3>重視ポイントを選ぶ</h3><p>あなたが大事にする項目の比重を高くします。</p></div><div><span>03</span><h3>相性順に並べる</h3><p>条件ごとのスコアから、あなた向けの順番を作ります。</p></div></div></section>
