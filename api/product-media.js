@@ -42,6 +42,22 @@ const ACCESSORY_TERMS = [
   'replacement tips','ear tips','skin sticker','carrying case','dust plug','替えブラシ','交換ブラシ','ブラシヘッド','ドライヤーホルダー','掃除機スタンド','交換フィルター','交換バッテリー','ロボット掃除機用モップ','モップパッド','紙パック','ダストバッグ','空気清浄機フィルター','加湿フィルター','炊飯器内釜','内ぶた','しゃもじ','交換モップ','交換用モップ','サイドブラシ','メインブラシ','ローラーブラシ','ブラシローラー','フィルターセット','ダストボックス','集じん袋','集塵袋','ノズル','アタッチメント','脱臭フィルター','集じんフィルター','蒸気キャップ','パッキン','電源アダプター','ACアダプター','専用充電器','replacement filter','side brush','main brush','roller brush','mop cloth','dust bag','replacement mop','power adapter'
 ];
 const SEARCH_OVERRIDES = {
+  // Exact official Rakuten listings for products missing in the 2026-12-04 audit.
+  logicoolc922nprohd: {
+    itemCode:'logicool:c922n',
+    keyword:'ロジクール C922n',
+    requiredTerms:['C922n'],
+  },
+  logicoolpebblekeys2k380s: {
+    itemCode:'logicool:k380sgr',
+    keyword:'ロジクール K380s',
+    requiredTerms:['K380s'],
+  },
+  logicoolsignatureslimsolark980: {
+    itemCode:'logicool:k980gr',
+    keyword:'ロジクール K980',
+    requiredTerms:['K980'],
+  },
   jbllivebeam3: {
     productCode: '4968929221707',
     keyword: 'JBLLIVEBEAM3',
@@ -132,8 +148,15 @@ const airPro4Compatible = (title,query) => {
   const found=airPro4Variants(title);
   return wanted.length===1&&found.length===1&&wanted[0]===found[0];
 };
+const liberty5Variants = value => [...new Set([...String(value||'').normalize('NFKC').matchAll(/liberty[\s_-]*5(?!\d)(?:[\s_-]*(pro(?:[\s_-]*max)?|プロ(?:[\s_-]*マックス)?))?/gi)].map(m=>{const suffix=(m[1]||'').toLowerCase();return /max|マックス/.test(suffix)?'5-pro-max':suffix?'5-pro':'5'}))];
+const liberty5Compatible = (title,query) => {
+  const wanted=liberty5Variants(query);
+  if(!wanted.length)return true;
+  const found=liberty5Variants(title);
+  return wanted.length===1&&found.length===1&&wanted[0]===found[0];
+};
 const modelIsCompatible = (text, query) => {
-  if(!airPro4Compatible(text,query))return false;
+  if(!airPro4Compatible(text,query)||!liberty5Compatible(text,query))return false;
   const haystack = normalizeComparable(text);
   const tokens = requiredModelTokens(query);
   return !tokens.length || tokens.every((token) => haystack.includes(token));

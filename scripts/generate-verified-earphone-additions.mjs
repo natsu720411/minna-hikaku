@@ -14,7 +14,7 @@ const section=(title,links)=>'<section class="discovery-block" data-verified-add
 const [plus,i]=models;
 const pairHref='/earphones/compare/earfun-air-pro-4i-vs-earfun-air-pro-4-plus/';
 const oldHref='/earphones/compare/earfun-air-pro-4-vs-earfun-air-pro-4i/';
-for(const p of models){
+for(const p of models.filter(p=>p.brand==='EarFun')){
  const href=url(p),description=p.name+'の公式公開仕様を、掲載参考価格・Bluetooth・対応コーデック・再生時間・防水規格から比較。編集スコアは未評価。';
  const schema='<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'Product',name:p.name,brand:{'@type':'Brand',name:p.brand},description,url:origin+href},{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'トップ',item:origin+'/'},{'@type':'ListItem',position:2,name:'イヤホン比較',item:origin+'/earphones/'},{'@type':'ListItem',position:3,name:p.name,item:origin+href}]}]}).replace(/</g,'\\u003c')+'</script>';
  const links=[[pairHref,'Air Pro 4iと4+の比較'],[oldHref,'Air Pro 4と4iの比較'],['/earphones/compare/earfun-air-pro-4-vs-earfun-air-pro-4-plus/','Air Pro 4と4+の比較']];
@@ -31,9 +31,37 @@ for(const [a,b,href] of [[i,plus,pairHref],[old,i,oldHref]]){
  write(href,page(title+'｜価格・電池・防水比較',desc,href,body));
 }
 const comparisons=[[pairHref,'Air Pro 4i vs Air Pro 4+'],[oldHref,'Air Pro 4 vs Air Pro 4i']];
-patch('/earphones/',section('追加の仕様比較モデル',[...models.map(p=>[url(p),p.name]),...comparisons]));
+patch('/earphones/',section('追加の仕様比較モデル',[...models.filter(p=>p.brand==='EarFun').map(p=>[url(p),p.name]),...comparisons]));
 patch('/earphones/compare/',section('EarFunのモデル違いを比較',comparisons));
 patch('/earphones/under-10000/',section('公式掲載価格1万円以下の追加候補',[[url(i),i.name+'（掲載参考価格7,990円）'],[oldHref,'Air Pro 4と4iの比較']]));
-patch('/earphones/under-20000/',section('公式掲載価格2万円以下の追加候補',models.map(p=>[url(p),p.name+'（掲載参考価格'+yen(p)+'）'])));
+patch('/earphones/under-20000/',section('公式掲載価格2万円以下の追加候補',models.filter(p=>p.price<=20000).map(p=>[url(p),p.name+'（掲載参考価格'+yen(p)+'）'])));
 patch('/earphones/products/earfun-air-pro-4/',section('他のAir Pro 4シリーズと比較',comparisons));
-console.log('Added '+models.length+' specification-only earphones and '+comparisons.length+' direct comparisons.');
+
+const [pro,max]=models.filter(p=>p.brand==='Anker');
+const ankerGuide='/earphones/soundcore/';
+const proPair='/earphones/compare/soundcore-liberty-5-pro-vs-soundcore-liberty-5-pro-max/';
+const officialSeries='https://www.ankerjapan.com/pages/soundcore-liberty-5-pro-series';
+const ankerLinks=[[ankerGuide,'Soundcoreイヤホンの比較ガイド'],[proPair,'Liberty 5 ProとPro Maxの違い']];
+for(const p of [pro,max]){
+  const href=url(p),desc=p.name+'（'+p.modelCode+'）の公称仕様・掲載参考価格・購入前の確認ポイント。実機評価は未実施。';
+  const schema='<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'Product',name:p.name,brand:{'@type':'Brand',name:p.brand},description:desc,url:origin+href},{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'トップ',item:origin+'/'},{'@type':'ListItem',position:2,name:'イヤホン比較',item:origin+'/earphones/'},{'@type':'ListItem',position:3,name:p.name,item:origin+href}]}]}).replace(/</g,'\\u003c')+'</script>';
+  const rows=[...facts(p),['型番',p.modelCode],['通常モード',p.batteryOff],['重量',p.weight],['ケース・機能',p.feature]];
+  const body='<div class="breadcrumbs"><a href="/">トップ</a> › <a href="/earphones/">イヤホン</a> › '+esc(p.name)+'</div><span class="update-pill">2026年12月4日 公式資料確認</span><h1>'+esc(p.name)+'を比較</h1><p class="lead">'+esc(desc)+'</p><div class="product-visual catalog-detail-visual"><span class="catalog-fallback-icon" aria-hidden="true">🎧</span><small>商品画像未取得</small></div><h2>メーカー公表仕様</h2><div class="table-scroll"><table><tbody>'+rows.map(([label,value])=>'<tr><th>'+esc(label)+'</th><td>'+esc(value)+'</td></tr>').join('')+'</tbody></table></div><h2>購入前の確認</h2><p>2026年5月発売。掲載参考価格はメーカーのシリーズ紹介ページの値で、販売価格・在庫は変動します。録音・文字起こし等の機能にはアプリ接続などの条件があります。音質・ノイズキャンセリングの実測評価は行っていません。</p><a class="official" href="'+esc(p.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Anker公式で仕様を確認 ↗</a> · <a href="'+officialSeries+'">シリーズ公式情報</a>'+section('関連比較',ankerLinks)+'<div class="cta"><h2>仕様を比較</h2><a href="/?compare='+encodeURIComponent(p.id+',soundcore-liberty-5')+'">Liberty 5との比較表を開く →</a></div><p class="note">参考価格・メーカー公称値です。実売価格や実機性能を保証しません。</p>';
+  write(href,page(p.name+'の仕様・価格を比較｜みんなの比較表',desc,href,body,schema));
+}
+const pairRows=[['掲載参考価格',yen(pro),yen(max)],['ANCオン（本体）',pro.batteryText,max.batteryText],['通常モード',pro.batteryOff,max.batteryOff],['防塵・防水',pro.waterRating,max.waterRating],['Bluetooth',pro.bluetooth,max.bluetooth],['ケース込み重量',pro.weight,max.weight],['機能・充電方式',pro.feature,max.feature]];
+write(proPair,page('Soundcore Liberty 5 ProとPro Maxの違い｜仕様・価格比較','Liberty 5 ProとPro Maxを参考価格、ケース機能、重量、電池持ちで比較。',proPair,'<div class="breadcrumbs"><a href="/">トップ</a> › <a href="/earphones/compare/">直接比較</a></div><h1>Soundcore Liberty 5 ProとPro Maxの違い</h1><p class="lead">同シリーズの2機種をメーカー公称値で比較。参考価格の差は10,000円です。</p><div class="table-scroll"><table><thead><tr><th>比較項目</th><th>'+esc(pro.name)+'</th><th>'+esc(max.name)+'</th></tr></thead><tbody>'+pairRows.map(r=>'<tr><th>'+esc(r[0])+'</th><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join('')+'</tbody></table></div><h2>選ぶときの確認点</h2><p>Pro Maxはケースによる対面会議の録音機能やマグネット対応充電が主な確認点です。録音する際は相手の同意や所属先のルールを確認してください。文字起こしにはネット接続が必要です。両モデルのANCオン公称時間は同じですが、実測の音質・遮音性は未確認です。</p><div class="related">'+[pro,max].map(p=>'<a href="'+url(p)+'">'+esc(p.name)+' 詳細</a><a href="'+p.sourceUrl+'">メーカー公式情報</a>').join('')+'</div><p><a href="'+officialSeries+'">シリーズ公式資料（2026年12月4日確認）</a></p><p class="note">実売価格・在庫は販売店で確認してください。</p>'));
+const brandGuideLinks=[['/earphones/products/soundcore-liberty-5/','Liberty 5：通常モデル'],[url(pro),'Liberty 5 Pro'],[url(max),'Liberty 5 Pro Max'],['/earphones/products/soundcore-p31i/','P31i：価格重視の候補'],['/earphones/products/soundcore-p42i/','P42i：価格重視の候補'],['/earphones/products/soundcore-sport-x20/','Sport X20：スポーツ向け'],proPair?[proPair,'ProとPro Maxを比較']:null].filter(Boolean);
+write(ankerGuide,page('Anker Soundcoreイヤホン比較｜Liberty・P・スポーツ系の選び方','掲載済みSoundcore製品をシリーズ、価格帯、利用目的から探せるメーカー別ガイド。',ankerGuide,'<div class="breadcrumbs"><a href="/">トップ</a> › <a href="/earphones/">イヤホン</a></div><h1>Anker Soundcoreイヤホン比較ガイド</h1><p class="lead">Libertyシリーズ、Pシリーズ、スポーツ向けの掲載製品から用途に応じて候補を探すためのガイドです。販売状況や実測性能は各製品の公式情報と実機で確認してください。</p><h2>Libertyシリーズの違い</h2><p>Liberty 5 ProとPro MaxはBluetooth 6.1、ANCオン最大6.5時間の公称値を掲載。ケース機能と参考価格の違いを比較してください。</p><h2>予算・用途で絞り込む</h2><p>価格重視はPシリーズと1万円以下の既存ガイド、運動時は装着形状・耐汗規格を比較します。価格や音質だけで順位を断定しません。</p>'+section('掲載商品と直接比較',brandGuideLinks)+section('用途別の選び方',[['/earphones/under-10000/','1万円以下'],['/earphones/sports/','スポーツ向け'],['/earphones/noise-cancelling/','ノイズキャンセリング重視']])+'<p><a href="'+officialSeries+'">メーカー公式のシリーズ情報</a></p><p class="note">掲載済み商品の一部を紹介しています。市場の全製品・販売順位を示すものではありません。</p>'));
+function addAnkerLinks(href,links){
+  const file=path.join(dest,href.slice(1),'index.html');let html=fs.readFileSync(file,'utf8');
+  if(html.includes('data-anker-additions="1"'))return;
+  if(!html.includes('</main>'))throw Error('Missing main '+href);
+  html=html.replace('</main>',section('Soundcoreの関連比較',links).replace('data-verified-additions','data-anker-additions')+'</main>');
+  fs.writeFileSync(file,html);
+}
+for(const href of ['/earphones/','/earphones/compare/','/earphones/products/soundcore-liberty-5/','/earphones/noise-cancelling/'])addAnkerLinks(href,ankerLinks);
+// Preserve existing guide URLs; add the verified manufacturer guide to the guide sitemap.
+const sitemap=path.join(dest,'sitemap-guides.xml');let xml=fs.readFileSync(sitemap,'utf8');if(!xml.includes('<loc>'+origin+ankerGuide+'</loc>')){if(!xml.includes('</urlset>'))throw Error('Invalid guide sitemap');fs.writeFileSync(sitemap,xml.replace('</urlset>','  <url><loc>'+origin+ankerGuide+'</loc></url>\n</urlset>'))}
+console.log('Added '+models.length+' specification-only earphones, 3 direct comparisons, and Soundcore brand guide.');
+

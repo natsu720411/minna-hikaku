@@ -54,6 +54,12 @@ try {
     await page.locator('.ux-detail-contents').waitFor({state:'visible'});
     await page.goto(base+'/earphones/products/earfun-air-pro-4i/');
     await page.locator('.ux-detail-compare').waitFor({state:'visible'});
+    await page.goto(base+'/?compare=soundcore-liberty-5-pro%2Csoundcore-liberty-5-pro-max');
+    await page.locator('.compare-panel').waitFor({state:'visible'});
+    assert.equal(await page.locator('.compare-panel thead th').count(),3);
+    assert.ok((await page.locator('.compare-panel').innerText()).includes('未評価'));
+    await page.goto(base+'/earphones/soundcore/');
+    await page.locator('a[href="/earphones/compare/soundcore-liberty-5-pro-vs-soundcore-liberty-5-pro-max/"]').first().waitFor({state:'visible'});
     await context.close();console.log(name+' smoke checks passed');
   }
 } finally {await browser?.close();server.kill()}
