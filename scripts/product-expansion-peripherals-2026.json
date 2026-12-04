@@ -1,0 +1,232 @@
+{
+  "mice": [
+    [
+      "elecom-m-xgs30bbskbk",
+      "ELECOM M-XGS30BBSKBK",
+      "ELECOM",
+      "https://www.elecom.co.jp/products/M-XGS30BBSKBK.html",
+      "EX-G Sサイズ",
+      "Bluetooth 5.0・5ボタン",
+      "静音・BlueLED",
+      [
+        "quiet",
+        "carry"
+      ]
+    ],
+    [
+      "elecom-m-xgm30bbskbk",
+      "ELECOM M-XGM30BBSKBK",
+      "ELECOM",
+      "https://www.elecom.co.jp/products/M-XGM30BBSKBK.html",
+      "EX-G Mサイズ",
+      "Bluetooth 5.0・5ボタン",
+      "静音・BlueLED",
+      [
+        "quiet",
+        "grip"
+      ]
+    ],
+    [
+      "elecom-m-xgl30bbskbk",
+      "ELECOM M-XGL30BBSKBK",
+      "ELECOM",
+      "https://www.elecom.co.jp/products/M-XGL30BBSKBK.html",
+      "EX-G Lサイズ",
+      "Bluetooth 5.0・5ボタン",
+      "静音・BlueLED",
+      [
+        "quiet",
+        "grip"
+      ]
+    ],
+    [
+      "elecom-m-xgxl30bbskbk",
+      "ELECOM M-XGXL30BBSKBK",
+      "ELECOM",
+      "https://www.elecom.co.jp/products/M-XGXL30BBSKBK.html",
+      "EX-G XLサイズ",
+      "Bluetooth 5.0・5ボタン",
+      "静音・BlueLED",
+      [
+        "quiet",
+        "grip"
+      ]
+    ],
+    [
+      "elecom-m-it10brbk",
+      "ELECOM M-IT10BRBK",
+      "ELECOM",
+      "https://www.elecom.co.jp/products/M-IT10BRBK.html",
+      "IST トラックボール",
+      "Bluetooth接続・5ボタン",
+      "人工ルビー支持・約36mmボール",
+      [
+        "grip",
+        "work"
+      ]
+    ],
+    [
+      "elecom-m-it11brbk",
+      "ELECOM M-IT11BRBK",
+      "ELECOM",
+      "https://www.elecom.co.jp/products/M-IT11BRBK.html",
+      "IST トラックボール",
+      "Bluetooth接続・5ボタン",
+      "ベアリング支持・約36mmボール",
+      [
+        "grip",
+        "work"
+      ]
+    ],
+    [
+      "elecom-m-tm10bbbk",
+      "ELECOM M-TM10BBBK",
+      "ELECOM",
+      "https://www.elecom.co.jp/products/M-TM10BBBK.html",
+      "Slint 薄型マウス",
+      "Bluetooth 4.2・4ボタン",
+      "静音スイッチ・収納ポーチ付き",
+      [
+        "carry",
+        "quiet"
+      ]
+    ],
+    [
+      "elecom-m-by11brskbk",
+      "ELECOM M-BY11BRSKBK",
+      "ELECOM",
+      "https://www.elecom.co.jp/products/M-BY11BRSKBK.html",
+      "静音IRマウス Mサイズ",
+      "Bluetooth 5.0・3ボタン",
+      "抗菌仕様・単4形乾電池1本",
+      [
+        "quiet"
+      ]
+    ],
+    [
+      "elecom-m-by10brskbk",
+      "ELECOM M-BY10BRSKBK",
+      "ELECOM",
+      "https://www.elecom.co.jp/products/M-BY10BRSKBK.html",
+      "静音IRマウス Sサイズ",
+      "Bluetooth 5.0・3ボタン",
+      "抗菌仕様・単4形乾電池1本",
+      [
+        "quiet",
+        "carry"
+      ]
+    ]
+  ],
+  "keyboards": [
+    [
+      "elecom-tk-tm10bpbk",
+      "ELECOM TK-TM10BPBK",
+      "ELECOM",
+      "https://www.elecom.co.jp/products/TK-TM10BPBK.html",
+      "Slint ミニ・83キー",
+      "Bluetooth 5.0・パンタグラフ",
+      "テンキーなし・マルチペアリング",
+      [
+        "carry",
+        "multi"
+      ]
+    ],
+    [
+      "elecom-tk-tm15bpbk",
+      "ELECOM TK-TM15BPBK",
+      "ELECOM",
+      "https://www.elecom.co.jp/products/TK-TM15BPBK.html",
+      "Slint ミニ・82キー",
+      "Bluetooth 5.0・パンタグラフ",
+      "充電式・スタンド機能",
+      [
+        "carry",
+        "multi"
+      ]
+    ],
+    [
+      "elecom-tk-fbp101bk",
+      "ELECOM TK-FBP101BK",
+      "ELECOM",
+      "https://www.elecom.co.jp/products/TK-FBP101BK.html",
+      "104キー・テンキーあり",
+      "Bluetooth 3.0・パンタグラフ",
+      "マルチペアリング対応",
+      [
+        "multi"
+      ]
+    ],
+    [
+      "elecom-tk-fbp102bk",
+      "ELECOM TK-FBP102BK",
+      "ELECOM",
+      "https://www.elecom.co.jp/products/TK-FBP102BK.html",
+      "ミニ・79キー",
+      "Bluetooth 3.0・パンタグラフ",
+      "テンキーなし・マルチペアリング",
+      [
+        "carry",
+        "multi"
+      ]
+    ],
+    [
+      "elecom-tk-qt30dmbk",
+      "ELECOM TK-QT30DMBK",
+      "ELECOM",
+      "https://www.elecom.co.jp/products/TK-QT30DMBK.html",
+      "102キー・テンキーあり",
+      "2.4GHz無線・メンブレン",
+      "静音タイプ",
+      [
+        "quiet"
+      ]
+    ],
+    [
+      "elecom-tk-fdm110tkbk",
+      "ELECOM TK-FDM110TKBK",
+      "ELECOM",
+      "https://www.elecom.co.jp/products/TK-FDM110TKBK.html",
+      "フルサイズ・109キー",
+      "2.4GHz無線・メンブレン",
+      "薄型・抗菌仕様",
+      []
+    ],
+    [
+      "elecom-tk-mc31uklbk",
+      "ELECOM TK-MC31UKLBK",
+      "ELECOM",
+      "https://www.elecom.co.jp/products/TK-MC31UKLBK.html",
+      "テンキーレス・91キー",
+      "USB Type-C有線・メカニカル",
+      "赤軸・日本語配列",
+      [
+        "typing",
+        "carry"
+      ]
+    ],
+    [
+      "elecom-tk-mc50uklbk",
+      "ELECOM TK-MC50UKLBK",
+      "ELECOM",
+      "https://www.elecom.co.jp/products/TK-MC50UKLBK.html",
+      "フルサイズ・108キー",
+      "USB Type-A有線・メカニカル",
+      "赤軸・日本語配列",
+      [
+        "typing"
+      ]
+    ],
+    [
+      "elecom-tk-cm10dmkbk",
+      "ELECOM TK-CM10DMKBK",
+      "ELECOM",
+      "https://www.elecom.co.jp/products/TK-CM10DMKBK.html",
+      "ミニ・84キー",
+      "2.4GHz無線・メンブレン",
+      "テンキーなし・抗菌仕様",
+      [
+        "carry"
+      ]
+    ]
+  ]
+}

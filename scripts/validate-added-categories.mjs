@@ -25,8 +25,8 @@ for (const key of keys) {
   const match = html.match(/window\.COMPARISON_CONFIG\s*=\s*(\{[^<]+\});\s*<\/script>/);
   if (!match) fail(key + ' is missing working comparison configuration');
   const cfg = JSON.parse(match[1]);
-  if (cfg.categoryKey !== key || cfg.products.length !== 20) fail(key + ' has an incorrect product count');
-  if (new Set(cfg.products.map(p => p.id)).size !== 20) fail(key + ' has duplicate product IDs');
+  if (cfg.categoryKey !== key || cfg.products.length !== (['mice','keyboards'].includes(key)?29:20)) fail(key + ' has an incorrect product count');
+  if (new Set(cfg.products.map(p => p.id)).size !== cfg.products.length) fail(key + ' has duplicate product IDs');
   if (!Array.isArray(cfg.priorities) || cfg.priorities.length === 0) fail(key + ' has no interactive ranking criteria');
   for (const p of cfg.products) {
     if (p.price !== null) fail(key + '/' + p.id + ' has an unverified price');
@@ -48,7 +48,7 @@ for (const key of keys) {
   if (!categorySitemap.includes('<loc>' + origin + '/' + key + '/</loc>')) fail(key + ' category is missing from sitemap');
   if (!root.includes('/' + key + '/') || !directory.includes('/' + key + '/')) fail(key + ' navigation is missing');
 }
-if (totalNewProducts !== 100) fail('New catalog product count does not total 100');
+if (totalNewProducts !== 118) fail('New catalog product count does not total 118');
 const media = read('market-links.js');
 if (!media.includes('heading.innerText || heading.textContent')) fail('Compare-page link rendering regression');
 const comparisonJs = read('category-comparison.js');
@@ -170,4 +170,4 @@ const experience = read('site-experience.js');
 for (const feature of ['ux-compare-dock','ux-share','ux-fav-btn','product-catalog.json','ux-diff-cell','ux-related','ux-search-launch'])
   if (!experience.includes(feature)) fail('Usability function missing: '+feature);
 if (!fs.readFileSync(path.resolve('src/main.jsx'),'utf8').includes('data-ux-priority={primary}')) fail('React ranking share-state missing');
-console.log('20-category smoke checks passed: 20 categories, 430 site products, 100 new-category details, comparison pages, source links, sitemaps and navigation.');
+console.log('20-category smoke checks passed: 20 categories, 430 site products, 118 new-category details, comparison pages, source links, sitemaps and navigation.');

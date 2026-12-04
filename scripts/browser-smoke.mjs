@@ -106,7 +106,9 @@ try {
     await page.locator('[data-rice-hub-intent="1"]').waitFor({state:'visible'});
     assert.equal(await page.locator('.discovery-grid a[href*="/rice-cookers/compare/"]').count(),12);
     const catalog=await (await context.request.get(base+'/product-catalog.json')).json();
-    assert.equal(catalog.length,567);
+    assert.equal(catalog.length,585);
+    assert.equal(catalog.filter(p=>p.category==='mice').length,29);
+    assert.equal(catalog.filter(p=>p.category==='keyboards').length,29);
     assert.equal(catalog.filter(p=>p.category==='webcams').length,23);
     assert.equal(catalog.filter(p=>p.category==='toasters').length,25);
     assert.equal(catalog.filter(p=>p.category==='electric-shavers').length,25);
@@ -127,6 +129,14 @@ try {
     assert.match(await page.locator('h1').innerText(),/AGT-G13B/);
     await page.goto(base+'/electric-shavers/products/philips-x5012-05/');
     assert.match(await page.locator('h1').innerText(),/X5012\/05/);
+    await page.goto(base+'/mice/?compare=elecom-m-it10brbk%2Celecom-m-it11brbk');
+    await page.locator('#compare').waitFor({state:'visible'});
+    assert.match(await page.locator('#compare').innerText(),/M-IT11BRBK/);
+    await page.goto(base+'/keyboards/products/elecom-tk-tm15bpbk/');
+    assert.match(await page.locator('h1').innerText(),/TK-TM15BPBK/);
+    await page.locator('.ux-detail-compare').waitFor({state:'visible'});
+    await page.goto(base+'/keyboards/compare/elecom-tk-tm15bpbk-vs-elecom-tk-tm10bpbk/');
+    assert.match(await page.locator('h1').innerText(),/TK-TM15BPBK/);
     await context.close();console.log(name+' smoke checks passed');
   }
 } finally {await browser?.close();server.kill()}

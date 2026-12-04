@@ -76,7 +76,7 @@ import path from 'node:path';
   }
   const addedCount=cats.reduce((n,c)=>n+c.items.length-20,0);
   if(addedCount!==33)throw Error('Expected 33 verified additions');
-  const totals={categories:25,products:534+addedCount};
+  const totals={categories:25,products:552+addedCount};
   const entries=cats.map(c=>({...c,count:c.items.length,products:c.items.map(([id,name,brand,source,kind,spec,feature,traits])=>({id,name,brand,source,badges:[kind,spec],facts:{kind,spec,feature},price:null,scores:Object.fromEntries(c.priority.map(([key])=>[key,traits.includes(key)?90:75]))}))}));
   const meta=(title,description,href)=>`<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="${ORIGIN}${href}"><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/guides.css"><link rel="stylesheet" href="/site-ui.css">`;
   const shell=(title,description,href,body,extras="")=>`<!doctype html><html lang="ja"><head>${meta(title,description,href)}${extras}</head><body><header class="guide-header"><div class="guide-header-inner"><a class="guide-logo" href="/">✓ みんなの比較表</a><nav class="guide-nav"><a href="/compare/">全カテゴリ</a></nav></div></header><main class="guide-main">${body}</main><footer class="guide-footer"><div class="guide-footer-inner"><a href="/">みんなの比較表</a> ｜ <a href="/methodology/">比較方法</a></div></footer><script src="/market-links.js" defer></script></body></html>`;
@@ -117,7 +117,7 @@ import path from 'node:path';
   mergeXml("sitemap-guides.xml",urls.guides);
   const newLinks=entries.map(c=>`        <a href="/${c.key}/">${c.icon} ${c.label}${c.count}製品</a>`).join("\n");
   patch(path.join(ROOT,"index.html"),s=>{
-    s=s.replaceAll("20カテゴリ・430商品","25カテゴリ・567商品").replaceAll("20カテゴリ","25カテゴリ").replaceAll("430商品","567商品");
+    s=s.replaceAll("20カテゴリ・430商品","25カテゴリ・585商品").replaceAll("20カテゴリ","25カテゴリ").replaceAll("430商品","585商品");
     const match=s.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);if(!match)throw Error("Missing homepage schema");
     const obj=JSON.parse(match[1]),list=obj["@graph"].find(x=>x["@type"]==="ItemList");if(!list)throw Error("Missing homepage ItemList");
     for(const c of entries) if(!list.itemListElement.some(x=>x.url===ORIGIN+`/${c.key}/`)) list.itemListElement.push({"@type":"ListItem",position:list.itemListElement.length+1,name:c.label+"比較",url:ORIGIN+`/${c.key}/`});
@@ -127,7 +127,7 @@ import path from 'node:path';
     return s;
   });
   patch(path.join(OUT,"compare/index.html"),s=>{
-    s=s.replaceAll("20カテゴリ・430商品","25カテゴリ・567商品").replaceAll("20カテゴリ","25カテゴリ").replaceAll("430商品","567商品");
+    s=s.replaceAll("20カテゴリ・430商品","25カテゴリ・585商品").replaceAll("20カテゴリ","25カテゴリ").replaceAll("430商品","585商品");
     if(!s.includes('href="/webcams/"')){const cards=entries.map(c=>`<article><h2>${c.icon} ${esc(c.label)}</h2><p>${c.count}製品の特徴・用途を比較。</p><div class="directory-actions"><a href="/${c.key}/">${c.count}製品を比較</a> <a href="/${c.key}/compare/">直接比較${c.count}組</a> <a href="/${c.key}/${c.guides[0][0]}/">選び方</a></div></article>`).join("");
       const direct=entries.map(c=>`<a href="/${c.key}/compare/">${c.icon} ${esc(c.label)}<small>${c.count}組の比較</small></a>`).join("");
       const marker="</section><h2>カテゴリ別の直接比較</h2>";if(!s.includes(marker))throw Error("Compare directory insertion missing");s=s.replace(marker,cards+marker).replace("</div></main>",direct+"</div></main>");
@@ -135,13 +135,13 @@ import path from 'node:path';
   });
   const insertArray=(s,key,content)=>{const st=s.indexOf(key),end=s.indexOf("\n  ];",st);if(st<0||end<0)throw Error("Array anchor missing: "+key);return s.slice(0,end)+"\n"+content+s.slice(end);};
   patch(path.join(OUT,"category-home.js"),s=>{
-    s=s.replaceAll("20カテゴリ・430商品","25カテゴリ・567商品").replaceAll("20カテゴリ","25カテゴリ").replaceAll("430商品","567商品");
+    s=s.replaceAll("20カテゴリ・430商品","25カテゴリ・585商品").replaceAll("20カテゴリ","25カテゴリ").replaceAll("430商品","585商品");
     if(!s.includes("['/webcams/'"))s=insertArray(s,"const categoryAdditions = [",entries.map(c=>`    ['/${c.key}/','${c.icon} ${c.label}${c.count}製品','${c.key}'],`).join("\n"));
     if(!s.includes("key:'webcams'"))s=insertArray(s,"const guideSections = [",entries.map(c=>`    {key:'${c.key}',eyebrow:'NEW GUIDES',title:'${c.label}の選び方',description:'${c.focus}で比較。',links:[['/${c.key}/${c.guides[0][0]}/','${c.guides[0][1]}'],['/${c.key}/${c.guides[1][0]}/','${c.guides[1][1]}'],['/${c.key}/','${c.count}製品を比較']]},`).join("\n"));
     return s;
   });
   patch(path.join(OUT,"market-links.js"),s=>{
-    s=s.replaceAll("20カテゴリから比較する","25カテゴリから比較する").replaceAll("20カテゴリ・430商品","25カテゴリ・567商品");
+    s=s.replaceAll("20カテゴリから比較する","25カテゴリから比較する").replaceAll("20カテゴリ・430商品","25カテゴリ・585商品");
     if(!s.includes("href:'/webcams/'"))s=insertArray(s,"const categoryCards = [",entries.map(c=>`    { href:'/${c.key}/',icon:'${c.icon}',title:'${c.label}',count:'${c.count}製品',desc:'${c.focus}',category:'${c.key.replaceAll("-","_")}',badge:'NEW' },`).join("\n"));
     return s;
   });
@@ -154,7 +154,7 @@ import path from 'node:path';
     return s.replace(iconLine[0],`const imageIcons = {${icons}};`);
   });
   patch(path.join(ROOT,"scripts/enhance-static-navigation.mjs"),s=>{
-    s=s.replaceAll("20カテゴリ・430商品","25カテゴリ・567商品").replaceAll("20カテゴリの比較","25カテゴリの比較");
+    s=s.replaceAll("20カテゴリ・430商品","25カテゴリ・585商品").replaceAll("20カテゴリの比較","25カテゴリの比較");
     if(!s.includes("key: 'webcams'")){const st=s.indexOf("const categories = ["),end=s.indexOf("\n];",st);if(st<0||end<0)throw Error("Missing navigation category array");s=s.slice(0,end)+"\n"+entries.map(c=>`  { key: '${c.key}',href: '/${c.key}/',icon: '${c.icon}',label: '${c.label}',count: '${c.count}製品' },`).join("\n")+s.slice(end);}return s;
   });
   patch(path.join(ROOT,"scripts/enhance-product-seo.mjs"),s=>{
@@ -165,15 +165,15 @@ import path from 'node:path';
     s=s.replaceAll("output.length!==430","output.length!==530").replaceAll("Expected 430 details","Expected 530 details");
     return s;
   });
-  patch(path.join(ROOT,"scripts/validate-generated-site.mjs"),s=>s.replaceAll("20カテゴリ・430商品","25カテゴリ・567商品").replaceAll('"numberOfItems":20','"numberOfItems":25').replaceAll("20-category launch checks","25-category launch checks"));
+  patch(path.join(ROOT,"scripts/validate-generated-site.mjs"),s=>s.replaceAll("20カテゴリ・430商品","25カテゴリ・585商品").replaceAll('"numberOfItems":20','"numberOfItems":25').replaceAll("20-category launch checks","25-category launch checks"));
   patch(path.join(ROOT,"scripts/validate-added-categories.mjs"),s=>{
-    s=s.replaceAll("20カテゴリ・430商品","25カテゴリ・567商品").replaceAll('"numberOfItems":20','"numberOfItems":25').replaceAll("!== 430","!== 530").replaceAll("430 products","530 products").replaceAll("430 product","530 product").replaceAll("all 430","all 530").replaceAll("the 430","the 530").replaceAll("must contain 430","must contain 530").replaceAll("!== 20) fail('Global search","!== 25) fail('Global search").replaceAll("must include 20 categories","must include 25 categories").replaceAll("20-category regression","25-category regression").replaceAll("20-category smoke checks passed: 20 categories, 430","25-category smoke checks passed: 25 categories, 530");
+    s=s.replaceAll("20カテゴリ・430商品","25カテゴリ・585商品").replaceAll('"numberOfItems":20','"numberOfItems":25').replaceAll("!== 430","!== 530").replaceAll("430 products","530 products").replaceAll("430 product","530 product").replaceAll("all 430","all 530").replaceAll("the 430","the 530").replaceAll("must contain 430","must contain 530").replaceAll("!== 20) fail('Global search","!== 25) fail('Global search").replaceAll("must include 20 categories","must include 25 categories").replaceAll("20-category regression","25-category regression").replaceAll("20-category smoke checks passed: 20 categories, 430","25-category smoke checks passed: 25 categories, 530");
     const newChecks=`\n// Verify every new category appears in navigation, searchable product catalogue and all sitemaps.\nfor(const key of ${JSON.stringify(entries.map(c=>c.key))}){\n  const categoryHtml=read(key+'/index.html');\n  const m=categoryHtml.match(/window\\.COMPARISON_CONFIG\\s*=\\s*(\\{[^<]+\\});\\s*<\\/script>/);\n  if(!m)fail('Missing new category config: '+key);\n  const cfg=JSON.parse(m[1]);\n  if(cfg.products.length!==${JSON.stringify(Object.fromEntries(entries.map(c=>[c.key,c.count])))}[key]||cfg.categoryKey!==key)fail('Invalid new category item count: '+key);\n  if(!root.includes('/'+key+'/')||!directory.includes('/'+key+'/'))fail('Missing new category internal navigation: '+key);\n  if(!categorySitemap.includes('<loc>'+origin+'/'+key+'/</loc>'))fail('New category omitted from sitemap: '+key);\n  for(const p of cfg.products){const file=key+'/products/'+p.id+'/index.html';const detail=read(file);if(!detail.includes(p.name)||!detail.includes('/market-links.js'))fail('Missing new product: '+file);if(!productSitemap.includes('<loc>'+origin+'/'+key+'/products/'+p.id+'/</loc>'))fail('New product omitted from sitemap: '+file);}\n  const comparison=read(key+'/compare/'+cfg.products[0].id+'-vs-'+cfg.products[1].id+'/index.html');if(!comparison.includes(cfg.products[0].name))fail('Missing new pair comparison: '+key);\n}\n`;
     if(!s.includes("Verify every new category appears"))s=s.replace(/console\.log\('20-category smoke checks passed:[^\n]+\);|console\.log\('25-category smoke checks passed:[^\n]+\);/,m=>newChecks+m);
     return s;
   });
-  patch(path.join(ROOT,"scripts/apply-site-finishing.mjs"),s=>s.replaceAll("20カテゴリ・430商品","25カテゴリ・567商品"));
-  patch(path.join(ROOT,"scripts/site-quality-audit.mjs"),s=>s.replaceAll("20カテゴリ・430商品","25カテゴリ・567商品"));
-  patch(path.join(OUT,"og-image.svg"),s=>s.replaceAll("20カテゴリ","25カテゴリ").replaceAll("430商品","567商品"));
+  patch(path.join(ROOT,"scripts/apply-site-finishing.mjs"),s=>s.replaceAll("20カテゴリ・430商品","25カテゴリ・585商品"));
+  patch(path.join(ROOT,"scripts/site-quality-audit.mjs"),s=>s.replaceAll("20カテゴリ・430商品","25カテゴリ・585商品"));
+  patch(path.join(OUT,"og-image.svg"),s=>s.replaceAll("20カテゴリ","25カテゴリ").replaceAll("430商品","585商品"));
   console.log(`Product expansion generated: 5 categories, 133 product pages, 133 direct comparisons, 10 purpose guides; site targets ${totals.categories} categories and ${totals.products} products.`);
 })();
