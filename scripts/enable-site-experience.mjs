@@ -1,8 +1,13 @@
+import { compareOwnership } from '../public/ownership-cost.mjs';
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
 // Attach the same navigation/favorites/comparison UX to all generated HTML pages.
 // Some comparison hubs do not load market-links.js; this avoids leaving them behind.
+assert.deepEqual(compareOwnership(3,30000,5000,40000,1000),{a:45000,b:43000,difference:2000,cheaper:'B'});
+assert.equal(compareOwnership(0,1,1,1,1),null);
+assert.equal(compareOwnership(3,-1,1,1,1),null);
 const dir=path.resolve(process.argv.find(a=>a.startsWith('--target='))?.slice(9)||'public');
 let changed=0,visited=0;
 const addStaticDetailNavigation=html=>{
@@ -69,6 +74,12 @@ const walk=folder=>{
         next=next.replace(/<title>[\s\S]*?<\/title>/i,'<title>'+intent.title+'</title>');
         next=next.replace(/<meta\s+name="description"\s+content="[^"]*"/i,'<meta name="description" content="'+intent.description+'"');
       }
+    }
+
+    if(rel==='robot-vacuums/index.html'&&!next.includes('data-ownership-cost="1"')){
+      if(!next.includes('</main>')||!next.includes('</body>'))throw Error('Ownership cost placement missing');
+      const form='<section class="summary-box" data-ownership-cost="1"><h2>購入費＋維持費の比較計算機</h2><p>候補A・Bの実際の見積額を入力してください。年間維持費には消耗品など、同じ範囲の費用を含めます。未確認の価格は自動入力しません。</p><form id="ownership-cost-form"><label>使用年数 <input name="years" type="number" min="1" max="20" step="1" value="3" required></label><div class="criteria-grid"><fieldset><legend>候補A</legend><label>購入費（円） <input name="aPrice" type="number" min="0" max="100000000" step="1" required></label><label>年間維持費（円） <input name="aAnnual" type="number" min="0" max="100000000" step="1" required></label></fieldset><fieldset><legend>候補B</legend><label>購入費（円） <input name="bPrice" type="number" min="0" max="100000000" step="1" required></label><label>年間維持費（円） <input name="bAnnual" type="number" min="0" max="100000000" step="1" required></label></fieldset></div><button type="submit" class="official">比較する</button><button type="reset">クリア</button><p id="ownership-cost-result" role="status" aria-live="polite">金額を入力すると総費用と差額を表示します。</p></form><small>入力値による試算です。修理費・電気代などを比較したい場合は年間維持費に含めてください。</small></section>';
+      next=next.replace('</main>',form+'</main>').replace('</body>','<script type="module" src="/ownership-cost.mjs"></script></body>');
     }
     const onCatalogue = /^[^/]+\/index\.html$/.test(rel);
     const onProduct = /^[^/]+\/products\/[^/]+\/index\.html$/.test(rel);
