@@ -39,6 +39,37 @@ const walk=folder=>{
     // Product photo + merchant actions are available on every one of the 430
     // detail pages, main category pages, and pair comparison pages.
     const rel=path.relative(dir,full).split(path.sep).join('/');
+
+    // Search-intent guides for the highest-impression comparison entry points.
+    const intentGuides = {
+      'monitors/compare/index.html': {
+        title: 'モニターの比較一覧｜仕事・ゲーム・4K・USB-Cで選ぶ｜みんなの比較表',
+        description: 'PCモニターを仕事・ゲーム・画面サイズ・解像度・接続端子から比較。候補の2製品を直接比較し、必要な仕様を確認できます。',
+        html: '<h2>モニターを比較する前に決める3つの条件</h2><ol><li><strong>作業領域：</strong>机の奥行きと置ける幅を測り、文字の大きさも含めてサイズ・解像度を選ぶ。27型のフルHDと4Kは同じ画面サイズでも表示密度が異なります。</li><li><strong>ゲーム：</strong>PCやゲーム機が出力できる解像度・フレームレートと、モニターの対応端子・リフレッシュレートを組み合わせて確認する。</li><li><strong>ノートPC接続：</strong>USB-C端子があるだけでは映像出力や給電に対応するとは限りません。必要な給電W数と映像出力規格を双方の仕様で確認する。</li></ol><p>まだ2製品に絞れていない場合は<a href="/monitors/">条件別モニター比較</a>、<a href="/monitors/work/">仕事用</a>、<a href="/monitors/gaming/">ゲーム用</a>、<a href="/monitors/4k/">4K</a>から候補を探せます。</p>'
+      },
+      'tablets/compare/index.html': {
+        title: 'タブレット比較一覧｜勉強・動画・イラスト・ゲームで選ぶ｜みんなの比較表',
+        description: 'タブレットを勉強・動画・イラスト・ゲームなどの用途から選び、気になる2製品の画面・性能・使いやすさを直接比較できます。',
+        html: '<h2>タブレットは本体と付属品を合わせて比較</h2><ol><li><strong>ノート・勉強：</strong>手書きアプリの対応、ペンの付属有無、PDFとノートを同時に開ける画面サイズを確認。</li><li><strong>イラスト：</strong>使いたいアプリとペンの対応機種、筆圧・傾き検知の必要性を確認。</li><li><strong>動画・ゲーム：</strong>画面比率・音声・必要なストレージやゲームの対応OSを確認。通信モデルの有無も用途に合わせて選ぶ。</li></ol><p>本体価格だけでなく、必要なペン・ケース・キーボードを含めた予算で比較しましょう。<a href="/tablets/">タブレット条件別比較</a>・<a href="/tablets/student/">勉強向け</a>・<a href="/tablets/drawing/">イラスト向け</a>・<a href="/tablets/gaming/">ゲーム向け</a>から候補を絞れます。</p>'
+      },
+      'robot-vacuums/index.html': {
+        html: '<h2>ロボット掃除機のコスパを総費用で比較</h2><p>本体の価格が同じでも、紙パック・ブラシ・フィルター・モップなどの交換費用によって数年間の負担は変わります。比較する年数をそろえて「本体と必要な付属品の価格＋年間消耗品費×使用年数」を計算しましょう。交換頻度はメーカーの案内と使用状況で確認してください。</p><p>自動化にお金をかける場合は、ゴミ捨て・モップ洗浄・乾燥のうちどの手間を減らしたいかを先に決めましょう。<a href="/robot-vacuums/mop/">水拭き重視</a>・<a href="/robot-vacuums/auto-empty/">自動ゴミ収集</a>・<a href="/robot-vacuums/small-home/">一人暮らし向け</a>から比較できます。</p>'
+      }
+    };
+    const intent = intentGuides[rel];
+    if (intent && !next.includes('data-gsc-dec07-buying-guide="1"')) {
+      if (!next.includes('</main>')) throw Error('SEO target main missing: '+rel);
+      const section = '<section class="summary-box" data-gsc-dec07-buying-guide="1">'+intent.html+'</section>';
+      for (const m of section.matchAll(/href="\/([^"]+)"/g)) {
+        if (!fs.existsSync(path.join(dir,m[1],'index.html'))) throw Error('Missing guide link: '+m[1]);
+      }
+      // Use the generated page's existing comparison cards and product information unchanged.
+      next=next.replace('</main>',section+'</main>');
+      if (intent.title) {
+        next=next.replace(/<title>[\s\S]*?<\/title>/i,'<title>'+intent.title+'</title>');
+        next=next.replace(/<meta\s+name="description"\s+content="[^"]*"/i,'<meta name="description" content="'+intent.description+'"');
+      }
+    }
     const onCatalogue = /^[^/]+\/index\.html$/.test(rel);
     const onProduct = /^[^/]+\/products\/[^/]+\/index\.html$/.test(rel);
     const onComparison = /^[^/]+\/compare\/[^/]+\/index\.html$/.test(rel);
