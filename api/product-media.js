@@ -201,16 +201,46 @@ const VERIFIED_REPAIR_ITEMS = {
     "code": "panasonic-store:eh-nc80-t",
     "model": "EH-NC80",
     "kind": "ドライヤー"
+  },
+  "anker323charger33w": {
+    "name": "Anker 323 Charger (33W)",
+    "code": "anker:a2331",
+    "model": "323 Charger",
+    "kind": "充電器",
+    "terms": [
+      "33W"
+    ]
+  },
+  "ankerzolopowerbank10000": {
+    "name": "Anker Zolo Power Bank 10000",
+    "code": "anker:a1688",
+    "model": "Zolo Power Bank",
+    "kind": "モバイルバッテリー",
+    "terms": [
+      "10000mAh",
+      "30W",
+      "USB-Cケーブル"
+    ]
   }
 };
 const verifiedRepairItem=(query)=>Object.hasOwn(VERIFIED_REPAIR_ITEMS,normalizeComparable(query))?VERIFIED_REPAIR_ITEMS[normalizeComparable(query)]:null;
 const verifiedRepairTitle=(title,record)=>{
   const t=normalizeComparable(title);
-  const brand=record.code.startsWith('logicool:')?['logicool','ロジクール']:['panasonic','パナソニック'];
-  return brand.some(b=>t.includes(normalizeComparable(b)))&&t.includes(normalizeComparable(record.model))&&t.includes(normalizeComparable(record.kind));
+  const brand=record.code.startsWith('logicool:')?['logicool','ロジクール']:record.code.startsWith('anker:')?['anker','アンカー']:['panasonic','パナソニック'];
+  return brand.some(b=>t.includes(normalizeComparable(b)))&&t.includes(normalizeComparable(record.model))&&t.includes(normalizeComparable(record.kind))&&(record.terms||[]).every(term=>t.includes(normalizeComparable(term)));
 };
 const verifiedRepairDestination=(itemUrl,record)=>{
-  try{const u=new URL(itemUrl);return u.protocol==='https:'&&u.hostname==='item.rakuten.co.jp'&&u.pathname.replace(/\/$/,'')==='/'+record.code.replace(':','/')}catch{return false}
+  try{
+    let u=new URL(itemUrl);
+    if(u.protocol!=='https:'||u.username||u.password||u.port)return false;
+    // Rakuten's official API may return itemUrl equal to affiliateUrl.
+    // Only inspect the encoded destination; never follow a tracking link.
+    if(u.hostname==='hb.afl.rakuten.co.jp'){
+      if(!u.pathname.startsWith('/hgc/')||u.searchParams.getAll('pc').length!==1)return false;
+      u=new URL(u.searchParams.get('pc'));
+    }
+    return u.protocol==='https:'&&u.hostname==='item.rakuten.co.jp'&&!u.username&&!u.password&&!u.port&&u.pathname.replace(/\/$/,'')==='/'+record.code.replace(':','/');
+  }catch{return false}
 };
 const cleanTokens = (value) => cleanQuery(value)
   .normalize('NFKC')
@@ -497,6 +527,7 @@ async function searchRakutenItem(query, applicationId, accessKey, affiliateId, o
   url.searchParams.set('accessKey', accessKey);
   if (options.itemCode) url.searchParams.set('itemCode',options.itemCode);
   else url.searchParams.set('keyword', keyword);
+  if(options.shopCode)url.searchParams.set('shopCode',options.shopCode);
   url.searchParams.set('hits', options.itemCode ? '1' : '30');
   url.searchParams.set('availability', '0');
   // Do not filter out listings with no image: their affiliate URL may still work.
@@ -524,7 +555,7 @@ async function searchRakutenItem(query, applicationId, accessKey, affiliateId, o
       const title = item.itemName || '';
       if (isAccessory(title)) return false;
       // Verified official item code plus exact URL, brand, model and product type; no broad fallback.
-      if(repair)return verifiedRepairTitle(title,repair)&&verifiedRepairDestination(item.itemUrl,repair);
+      if(repair)return verifiedRepairTitle(title,repair)&&verifiedRepairDestination(item.itemUrl,repair)&&(!item.affiliateUrl||verifiedRepairDestination(item.affiliateUrl,repair));
       if (!brandIsCompatible({ itemName: title }, query)) return false;
       if (!modelIsCompatible(title, query)) return false;
       if (!matchesRequiredTerms(title, options.requiredTerms || [])) return false;
@@ -572,7 +603,10 @@ async function searchRakuten(query) {
 
   const repair=verifiedRepairItem(query);
   if(repair){
-    const exact=await searchRakutenItem(query,applicationId,accessKey,affiliateId,{itemCode:repair.code,verifiedRepair:repair});
+    // Store URL slugs are not necessarily the API's numeric itemCode.
+    // Search the known shop by model instead, then require the exact verified destination.
+    const shopCode=repair.code.split(':')[0];
+    const exact=await searchRakutenItem(query,applicationId,accessKey,affiliateId,{shopCode,keyword:repair.model,verifiedRepair:repair});
     if(exact)return {...exact,verifiedCatalogModel:normalizeComparable(query)};
     throw new Error('rakuten_no_safe_result');
   }

@@ -219,6 +219,30 @@ const liberty5Compatible = (title,query) => {
       "panasonic",
       "パナソニック"
     ]
+  },
+  "anker323charger33w": {
+    "model": "323 Charger",
+    "kind": "充電器",
+    "brand": [
+      "anker",
+      "アンカー"
+    ],
+    "terms": [
+      "33W"
+    ]
+  },
+  "ankerzolopowerbank10000": {
+    "model": "Zolo Power Bank",
+    "kind": "モバイルバッテリー",
+    "brand": [
+      "anker",
+      "アンカー"
+    ],
+    "terms": [
+      "10000mAh",
+      "30W",
+      "USB-Cケーブル"
+    ]
   }
 };
   const isLikelyProductMatch = (result, query) => {
@@ -228,7 +252,7 @@ const liberty5Compatible = (title,query) => {
     const q = normalize(query);
     const t = normalize(title);
     const repair=Object.hasOwn(VERIFIED_REPAIR_ITEMS,q)?VERIFIED_REPAIR_ITEMS[q]:null;
-    if(repair)return result.provider==='rakuten'&&result.verifiedCatalogModel===q&&repair.brand.some(b=>t.includes(normalize(b)))&&t.includes(normalize(repair.model))&&t.includes(normalize(repair.kind));
+    if(repair)return result.provider==='rakuten'&&result.verifiedCatalogModel===q&&repair.brand.some(b=>t.includes(normalize(b)))&&t.includes(normalize(repair.model))&&t.includes(normalize(repair.kind))&&(repair.terms||[]).every(term=>t.includes(normalize(term)));
     if (q && t.includes(q)) return true;
 
     const brandAliases = expectedBrandAliases(query);

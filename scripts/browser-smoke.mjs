@@ -99,6 +99,7 @@ try {
     await page.locator('#ip').waitFor({state:'visible'});
     await page.goto(base+'/first-apartment/');
     assert.ok((await page.locator('h1').innerText()).includes('一人暮らし'));
+    for(const key of ['refrigerators','washing-machines','air-conditioners','televisions'])assert.ok(await page.locator('main a[href="/'+key+'/"]').count()>0);
     await page.goto(base+'/earphones/20000-to-30000/');
     assert.ok((await page.locator('h1').innerText()).includes('3万円以下'));
     for(const cell of await page.locator('main table tbody tr td:nth-child(2)').allTextContents()){const price=Number(cell.replace(/[^0-9]/g,''));assert.ok(price>20000&&price<=30000)}
