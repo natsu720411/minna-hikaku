@@ -8,13 +8,13 @@
   const escapeHtml = (s='') => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const clean = s => String(s||'').normalize('NFKC').toLocaleLowerCase('ja').replace(/\s+/g,' ').trim();
   const isProductUrl = url => /^\/[^/?#]+\/products\/[^/?#]+\/?$/.test(url||'');
-  let cataloguePromise=null, catalogueFailed=false;
+  let cataloguePromise=null, catalogueFailed=false, cataloguePending=false;
   const PAGE_SIZE=40;
   let resultLimit=PAGE_SIZE;
   const compact = value => clean(value).replace(/[\s\p{Pd}_]+/gu,'');
   const brandAliases={elecom:'エレコム',sony:'ソニー',apple:'アップル',anker:'アンカー',samsung:'サムスン',google:'グーグル',panasonic:'パナソニック',earfun:'イヤーファン',logicool:'ロジクール',bose:'ボーズ',sharp:'シャープ',toshiba:'東芝',xiaomi:'シャオミ',asus:'エイスース',lenovo:'レノボ',roborock:'ロボロック',ecovacs:'エコバックス',switchbot:'スイッチボット'};
   const brandSearch=p=>brandAliases[compact(p.brand)]||'';
-  const catalogue = () => cataloguePromise ||= fetch('/product-catalog.json').then(r=>{
+  const catalogue = () => cataloguePromise ||= (cataloguePending=true, fetch('/product-catalog.json').then(r=>{
     if(!r.ok) throw new Error('Catalogue unavailable');
     return r.json();
   }).then(rows => {
@@ -23,7 +23,7 @@
     if(!valid.length) throw new Error('Empty catalogue');
     catalogueFailed=false;
     return valid;
-  }).catch(()=>{catalogueFailed=true;return []});
+  }).catch(()=>{catalogueFailed=true;return []}).finally(()=>{cataloguePending=false}));
   const trackUX=(event,params={})=>{try{window.minnaTrack?.(event,{path:location.pathname,...params})}catch{}};
   const RECENT_KEY='minna-hikaku:recent:v1';
   const recentRead=()=>{try{const a=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]');return Array.isArray(a)?a.filter(p=>p&&isProductUrl(p.url)&&typeof p.name==='string').slice(0,20):[]}catch{return []}};
@@ -311,16 +311,39 @@
     };
     input.addEventListener('input',render);entries.forEach(e=>e.check.addEventListener('change',render));render();
   };
+  // Highlight only directly comparable single numbers, never infer which is better.
+  const numericComparison=function numericComparison(values){
+  const parsed=values.map(value=>{
+    const match=String(value).normalize('NFKC').trim().match(/^(¥|￥)?\s*(-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(円|g|kg|mm|cm|m|mL|ml|L|W|kW|Wh|kWh|mAh|Ah|Hz|kHz|dB|%|時間|分|秒|GB|TB|インチ|畳|回|個)?$/);
+    if(!match|| (match[1]&&match[3]&&match[3]!=='円'))return null;
+    const valueNumber=Number(match[2].replace(/,/g,''));
+    return Number.isFinite(valueNumber)?{n:valueNumber,unit:match[1]?'円':(match[3]||'')}:null;
+  });
+  if(parsed.length<2||parsed.some(p=>!p)||new Set(parsed.map(p=>p.unit)).size!==1)return null;
+  const min=Math.min(...parsed.map(p=>p.n)),max=Math.max(...parsed.map(p=>p.n));
+  return min===max?null:parsed.map(p=>p.n===min?'最小値':p.n===max?'最大値':'');
+};
   const updateDifferences=()=>{
     const panel=getCompare();
     const table=panel?.querySelector('table');
     if(!table)return;
+    const scroll=table.closest('.table-scroll');
+    if(scroll){scroll.setAttribute('tabindex','0');scroll.setAttribute('role','region');scroll.setAttribute('aria-label','商品比較表（横・縦にスクロールできます）')}
+    $$('thead th',table).forEach(cell=>cell.setAttribute('scope','col'));
     summarizeComparison(panel,table);
     enhanceCompareActions(panel,table);
     enhanceBudgetCompare(panel,table);
     $$('tbody tr',table).forEach(row=>{
       const cells=[...row.cells].slice(1);
       if(cells.length<2)return;
+      if(row.cells[0]?.tagName==='TH')row.cells[0].setAttribute('scope','row');
+      else row.cells[0]?.setAttribute('role','rowheader');
+      const numeric=numericComparison(cells.map(c=>c.textContent));
+      cells.forEach((cell,i)=>{
+        const existing=cell.querySelector(':scope > strong[data-ux-number]'), label=numeric?.[i]||'';
+        if(existing && (!label||existing.dataset.uxNumber!==label)){existing.replaceWith(document.createTextNode(existing.textContent))}
+        if(label&&!cell.firstElementChild){const strong=document.createElement('strong');strong.dataset.uxNumber=label;strong.title='掲載値の'+label+'（優劣を示すものではありません）';strong.textContent=cell.textContent;cell.replaceChildren(strong)}
+      });
       const texts=cells.map(c=>clean(c.textContent));
       const varied=new Set(texts).size>1;
       row.classList.toggle('ux-different',varied);
@@ -488,7 +511,7 @@
   };
   let focusBefore=null;
   const openModal=which=>{
-    ensureModal();tab=which;resultLimit=PAGE_SIZE;focusBefore=document.activeElement;modal.hidden=false;
+    ensureModal();tab=which;resultLimit=PAGE_SIZE;if(modal.hidden)focusBefore=document.activeElement;modal.hidden=false;
     document.body.classList.add('ux-modal-open');
     if(catalogueFailed){cataloguePromise=null;catalogueFailed=false}
     catalogue();
@@ -502,9 +525,10 @@
       }
     });
   };
-  const closeModal=()=>{modal.hidden=true;document.body.classList.remove('ux-modal-open');focusBefore?.focus?.()};
+  const closeModal=()=>{modal.hidden=true;document.body.classList.remove('ux-modal-open');thumbObserver?.disconnect();const restore=focusBefore?.isConnected?focusBefore:$('#ux-search-launch');focusBefore=null;restore?.focus?.()};
   const renderModal=()=>{
     if(!modal || modal.hidden)return;
+    resultBox.removeAttribute('aria-busy');
     $$('.ux-tabs button',modal).forEach(b=>b.setAttribute('aria-selected',String(b.dataset.uxTab===tab)));
     $('.ux-search-filters',modal).hidden=tab!=='search';
     $('.ux-suggestions',modal).hidden=true;
@@ -573,9 +597,11 @@
       updateTray();hydrateSearchImages();
       return;
     }
-    if(!cataloguePromise){box.textContent='検索データを読み込み中…';resultBox.innerHTML='';catalogue()}
+    if(!cataloguePromise)catalogue();
+    if(cataloguePending){box.textContent='検索データを読み込み中…';resultBox.innerHTML='';resultBox.setAttribute('aria-busy','true')}
     catalogue().then(rows=>{
       if(modal.hidden||tab!=='search')return;
+      resultBox.removeAttribute('aria-busy');
       if(catalogueFailed){box.textContent='商品データを取得できませんでした';resultBox.innerHTML='<p class="ux-empty">通信状況を確認して、もう一度お試しください。</p><button type="button" class="ux-fav-btn" data-ux-retry>再読み込み</button>';return}
       
       if(categorySelect.options.length<2)categorySelect.insertAdjacentHTML('beforeend',groupedOptions(rows));
@@ -699,7 +725,7 @@
       if(event.key==='Escape' && modal && !modal.hidden)closeModal();
       if(event.key==='Tab' && modal && !modal.hidden){
         const focusable=$$('button:not([disabled]),a[href],input:not([disabled]),textarea:not([disabled]),select:not([disabled])',modal).filter(el=>el.getClientRects().length>0);
-        if(focusable.length){const first=focusable[0],last=focusable[focusable.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}
+        if(focusable.length){const first=focusable[0],last=focusable[focusable.length-1];if(!modal.contains(document.activeElement)){event.preventDefault();(event.shiftKey?last:first).focus()}else if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}
       }
       if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'&&!event.altKey){
         event.preventDefault();openModal('search');
