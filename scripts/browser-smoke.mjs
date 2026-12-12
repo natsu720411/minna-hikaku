@@ -12,6 +12,7 @@ try {
     await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin!==base)return route.abort();if(url.pathname==='/api/product-media')return route.fulfill({status:404,contentType:'application/json',body:'{"ok":false,"error":"rakuten_no_result"}'});return route.continue()});
     const page=await context.newPage();page.setDefaultTimeout(15000);
     await page.goto(base+'/');
+    assert.equal(await page.locator('section[aria-label="用途別カテゴリ"] a').count(),31);
     await page.locator('#ux-theme-toggle').click();
     assert.equal(await page.locator('html').getAttribute('data-minna-theme'),'dark');
     assert.equal(await page.locator('#ux-theme-toggle').getAttribute('aria-pressed'),'true');
