@@ -81,6 +81,32 @@ patch('/first-apartment/',[['/appliance-size-check/','冷蔵庫・洗濯機の�
 patch('/mobile-batteries/',[['/buying-calculators/','充電回数の計算']]);
 patch('/chargers/',[['/buying-calculators/','購入前の計算ツール']]);
 
+
+// Build brand guides from the existing published specs, without new product claims.
+for(const [key,brand,slug,label,fields] of [
+ ['refrigerators','Panasonic','panasonic','パナソニック',[['容量（L）','capacity'],['幅（mm）','width'],['奥行（mm）','depth'],['高さ（mm）','height']]],
+ ['refrigerators','SHARP','sharp','シャープ',[['容量（L）','capacity'],['幅（mm）','width'],['奥行（mm）','depth'],['高さ（mm）','height']]],
+ ['televisions','Panasonic','panasonic','パナソニック',[['画面（V型）','size'],['パネル','panel'],['解像度','resolution']]],
+ ['televisions','Sony','sony','ソニー',[['画面（V型）','size'],['パネル','panel'],['解像度','resolution']]]
+]){
+ const rows=appliances[key].filter(p=>p.brand===brand),category=key==='refrigerators'?'冷蔵庫':'テレビ',u='/'+key+'/'+slug+'/';
+ if(rows.length<2)throw Error('Insufficient existing brand models '+u);
+ for(const p of rows)check(productHref(key,p));
+ const tab='<div class="table-scroll"><table><thead><tr><th>掲載モデル</th>'+fields.map(([l])=>'<th>'+esc(l)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(p=>'<tr><th>'+link(productHref(key,p),p.model)+'</th>'+fields.map(([,k])=>'<td>'+esc(p.facts[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ const advice=key==='refrigerators'?'容量・本体寸法・扉と搬入経路を確認してください。放熱スペースは別途必要です。':'画面の対角サイズと設置台の寸法、スタンドの幅、接続端子を確認してください。';
+ write(u,label+'の'+category+'比較',label+'の'+category+'、掲載済み'+rows.length+'モデルのメーカー公表仕様を比較します。','<h2>選ぶ際の確認ポイント</h2><p>'+advice+'</p><h2>掲載モデル一覧</h2>'+tab+'<h2>ほかの候補も比較</h2>'+group([['/'+key+'/',category+'全モデル'],[key==='refrigerators'?'/appliance-size-check/':'/buying-calculators/','購入前の計算ツール']]));
+ patch('/'+key+'/',[[u,label+'の'+category+'比較']]);
+}
+// Output shortlist on the existing charger category; data is already in COMPARISON_CONFIG.
+const chargerFile=file('/chargers/');let chargerHtml=fs.readFileSync(chargerFile,'utf8');
+if(!chargerHtml.includes('id="charger-fit-form"')){
+ const section='<section class="summary-box" id="charger-fit"><h2>USB充電器の出力・端子チェック</h2><p>端末のメーカーが示す必要出力と接続端子を入力し、掲載済みの充電器から最大出力・端子の候補を探します。合計出力だけでは1ポート当たりの供給電力やUSB PD・PPS対応を保証できません。</p><form class="bt-form" id="charger-fit-form"><label>端末の必要出力（W）<input name="watts" type="number" min="1" max="300" step="any" required></label><label>充電器側の端子<select name="port"><option value="USB-C">USB-C</option><option value="USB-A">USB-A</option></select></label><button type="submit">候補を探す</button><output aria-live="polite"></output></form><div id="charger-fit-results"></div><p>複数台充電時の出力配分、電圧・電流、充電規格、ケーブルの定格を各メーカーの公式仕様で必ず確認してください。</p></section>';
+ if(!chargerHtml.includes('</main>')||!chargerHtml.includes('</head>'))throw Error('Missing charger HTML anchor');
+ chargerHtml=chargerHtml.replace('</main>',section+'</main>').replace('</head>','<link rel="stylesheet" href="/buying-tools.css"></head>').replace('</body>','<script src="/buying-tools.js" defer></script></body>');
+ fs.writeFileSync(chargerFile,chargerHtml);
+}
+patch('/buying-calculators/',[['/chargers/#charger-fit','充電器の必要出力・端子チェック']]);
+
 const sm=path.join(root,'sitemap-guides.xml');let xml=fs.readFileSync(sm,'utf8');if(!xml.includes('</urlset>'))throw Error('Guide sitemap invalid');
 for(const u of urls){if(xml.includes('<loc>'+origin+u+'</loc>'))throw Error('Duplicate guide sitemap URL '+u);xml=xml.replace('</urlset>','  <url><loc>'+origin+u+'</loc></url>\n</urlset>')}
 fs.writeFileSync(sm,xml);console.log('Added '+urls.length+' distinct editorial guides using existing catalogue facts.');

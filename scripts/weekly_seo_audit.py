@@ -189,6 +189,29 @@ def render(cur,prev,whole,data,analytics=None,analytics_error=None):
     output.extend(["## 判断","このワークフローは読み取り専用です。改善候補は人が確認し、必要最小限の編集・テスト・本番確認を経て反映してください。",
        "公開GitHubリポジトリではActionsレポートが第三者に閲覧される可能性があります。個人情報やAPI認証鍵は出力しません。"])
     return "\n\n".join(output)+"\n"
+def overlap_candidates(rows):
+    # Multiple landing pages for a query are a review signal, not proof of cannibalization.
+    by_query=defaultdict(list)
+    import re
+    for keys,value in rows.items():
+        if len(keys)!=2 or value["impressions"]<15:continue
+        q,page=keys
+        u=urlsplit(page)
+        if u.scheme!="https" or u.netloc!=HOST or u.query or u.fragment or not re.fullmatch(r"/[a-zA-Z0-9/_-]*",u.path) or u.path=="/rakuten/":continue
+        by_query[q].append((u.path,value["impressions"]))
+    ranked=[]
+    for items in by_query.values():
+        distinct={}
+        for page,impressions in items:distinct[page]=max(impressions,distinct.get(page,0))
+        if len(distinct)<2:continue
+        a,b=sorted(distinct.items(),key=lambda p:-p[1])[:2]
+        if b[1]/a[1]>=0.25:ranked.append((a[0],b[0],a[1]+b[1]))
+    out=[];seen=set()
+    for a,b,_ in sorted(ranked,key=lambda x:-x[2]):
+        pair=tuple(sorted([a,b]))
+        if pair not in seen:seen.add(pair);out.append(pair)
+        if len(out)==5:break
+    return out
 def safe_report(cur,prev,data,analytics,analytics_error):
     # Actions logs and artifacts of a public repository may be publicly visible.
     # Do not print private queries or numerical search/analytics performance by default.
@@ -205,6 +228,9 @@ def safe_report(cur,prev,data,analytics,analytics_error):
             seen.add(u.path)
             output.append(f"- {u.path}：{why}。既存内容と検索意図を確認してから編集。")
     if not seen:output.append("基準を満たす公開ページ候補なし。無理な変更は不要です。")
+    output.append("## 同一検索語で複数ページが表示される確認候補（最大5組）")
+    overlaps=overlap_candidates(data["クエリ×ページ"][0])
+    output.extend([f"- {a} と {b}：検索意図・canonical・内部リンクを確認。競合の断定はしない。" for a,b in overlaps] or ["基準を満たす候補なし。"])
     output.append("GA4："+("取得成功" if analytics is not None else "未取得（設定または権限を確認）" if analytics_error else "未設定"))
     output.append("読み取り専用。直近14日以内の変更は再編集を見送り、商品情報の確認・ビルド・公開確認を経て改善します。")
     output.append("詳細レポートを公開Actionsに出すには SEO_PUBLISH_DETAILS=true を明示設定してください。検索語や数値が第三者に見える可能性があります。")
