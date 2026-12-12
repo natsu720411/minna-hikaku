@@ -41,4 +41,25 @@ for(const f of document.querySelectorAll('[data-calculator]')){
  default:return;
  }out.textContent=v});
 }
+const charger=$('charger-fit-form');
+if(charger&&window.COMPARISON_CONFIG?.categoryKey==='chargers'){
+ const list=$('charger-fit-results'),out=charger.querySelector('output');
+ charger.addEventListener('input',()=>{list.replaceChildren();out.textContent=''});
+ charger.addEventListener('submit',e=>{
+  e.preventDefault();list.replaceChildren();if(!charger.reportValidity())return;
+  const watts=Number(charger.elements.namedItem('watts').value),port=charger.elements.namedItem('port').value;
+  if(!['USB-C','USB-A'].includes(port))return;
+  const candidates=window.COMPARISON_CONFIG.products.filter(p=>{
+    const m=String(p.facts?.powerText||'').normalize('NFKC').trim().match(/^(\d+(?:\.\d+)?)\s*W$/i);
+    return m&&Number(m[1])>=watts&&String(p.facts?.portsText||'').normalize('NFKC').toUpperCase().includes(port);
+  });
+  out.textContent=candidates.length+'件の出力・端子候補（適合未確認）';
+  for(const p of candidates){
+    const item=document.createElement('article'),a=document.createElement('a'),info=document.createElement('p');
+    a.href='/chargers/products/'+encodeURIComponent(p.id)+'/';a.textContent=p.name;
+    info.textContent='掲載最大出力 '+p.facts.powerText+' ／ '+p.facts.portsText+'。単独ポート出力・充電規格は公式仕様で確認。';
+    item.append(a,info);list.append(item);
+  }
+ });
+}
 })();

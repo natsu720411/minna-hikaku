@@ -455,13 +455,14 @@ const liberty5Compatible = (title,query) => {
       chip.dataset.liveMarketPrice = '1';
       chip.textContent = `楽天参考 ${marketPriceText(result)}`;
       chip.title = (Number.isFinite(result.observedAt)?new Date(result.observedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+'確認。':'確認日時不明。')+'販売店・セール等で変動します。';
+      const stamp=document.createElement('small');stamp.className='api-price-observed';stamp.textContent=Number.isFinite(result.observedAt)?new Date(result.observedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+'確認':'確認日時不明';chip.append(stamp);
       specs.appendChild(chip);
       return;
     }
     const row = document.createElement('div');
     row.className = 'api-market-price';
     row.dataset.liveMarketPrice = '1';
-    row.innerHTML = `<span>楽天市場参考価格</span><strong>${marketPriceText(result)}</strong><small>販売店やセールで変動</small>`;
+    row.innerHTML = `<span>楽天市場参考価格</span><strong>${marketPriceText(result)}</strong><small>確認日時不明・販売店やセールで変動</small>`;
     if(Number.isFinite(result.observedAt)){row.querySelector('small').textContent=new Date(result.observedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+'取得・販売店やセールで変動';}
     const anchor = scope.querySelector?.('.product-visual, .api-detail-media, h1');
     if (anchor) anchor.insertAdjacentElement('afterend', row);
@@ -553,6 +554,25 @@ const liberty5Compatible = (title,query) => {
     else content.prepend(media);
   };
 
+  const addImageZoom=(main,visual,result,name)=>{
+    if(!visual||!result.imageUrl||main.querySelector('.ux-image-zoom-button'))return;
+    let source;try{source=new URL(result.imageUrl);if(source.protocol!=='https:')return}catch{return}
+    const img=visual.querySelector('img');if(!img)return;
+    const button=document.createElement('button');button.type='button';button.className='ux-image-zoom-button';button.textContent='商品画像を拡大';
+    const mount=()=>{if(!button.isConnected&&img.isConnected&&img.naturalWidth>0)visual.after(button)};
+    if(img.complete)mount();else img.addEventListener('load',mount,{once:true});
+    img.addEventListener('error',()=>button.remove(),{once:true});
+    button.addEventListener('click',()=>{
+      const dialog=document.createElement('dialog');dialog.className='ux-image-dialog';dialog.setAttribute('aria-label',name+'の商品画像');
+      const heading=document.createElement('strong');heading.textContent=name;
+      const close=document.createElement('button');close.type='button';close.textContent='閉じる';
+      const photo=document.createElement('img');photo.src=source.href;photo.alt=name+'の商品画像';
+      const note=document.createElement('p');note.textContent='取得済み画像を表示しています。元画像の解像度以上の詳細は確認できません。';
+      dialog.append(close,heading,photo,note);document.body.append(dialog);
+      close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{dialog.remove();button.focus()},{once:true});
+      dialog.showModal();close.focus();
+    });
+  };
   const enhanceDetailPage = async () => {
     if (!location.pathname.includes('/products/')) return;
     const main = document.querySelector('.guide-main');
@@ -573,11 +593,13 @@ const liberty5Compatible = (title,query) => {
     const existing = main.querySelector('.product-visual');
     if (existing) {
       replaceVisualSafely(existing, result, name);
+      addImageZoom(main,existing,result,name);
     } else {
       const media = imageLink(result, name, 'api-detail-media');
       const img = media.querySelector('img');
       img?.addEventListener('error', () => media.remove(), { once: true });
       heading.insertAdjacentElement('afterend', media);
+      addImageZoom(main,media,result,name);
     }
   };
 

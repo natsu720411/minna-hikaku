@@ -178,6 +178,16 @@
     if(!main||!h1)return;
     enhanceDetailContents(main,h1);
     enhanceSpecificationNotes(main);
+    if(!main.querySelector('.ux-correction-link')){
+      const report=document.createElement('details');report.className='ux-correction-link';
+      const summary=document.createElement('summary');summary.textContent='掲載内容の訂正を提案する';
+      const note=document.createElement('p');note.textContent='GitHubの公開Issueに移動します。ログインが必要です。氏名・連絡先など個人情報は記載しないでください。送信前に内容を確認できます。';
+      const a=document.createElement('a');a.textContent='訂正内容を入力する（GitHub）';a.target='_blank';a.rel='noopener noreferrer';
+      const url=new URL('https://github.com/natsu720411/minna-hikaku/issues/new');
+      url.searchParams.set('title','掲載内容の訂正提案：'+h1.textContent.trim().slice(0,120));
+      url.searchParams.set('body','対象ページ：'+location.origin+location.pathname+'\n\n訂正したい項目：\n\n現在の記載：\n\n正しい情報とメーカー公式URL：\n');
+      a.href=url.href;report.append(summary,note,a);main.append(report);
+    }
     let favSlot=main.querySelector('.ux-detail-fav');
     if(!favSlot){favSlot=document.createElement('div');favSlot.className='ux-detail-fav';h1.insertAdjacentElement('afterend',favSlot)}
     buttonFor(url,h1.textContent.trim(),favSlot);
@@ -441,7 +451,7 @@
   const ensureModal=()=>{
     if(modal)return;
     modal=document.createElement('div');modal.className='ux-modal';modal.hidden=true;
-    modal.innerHTML='<div class="ux-modal-panel" role="dialog" aria-modal="true" aria-label="商品検索とお気に入り"><div class="ux-modal-head"><strong>全商品から探す</strong><button type="button" class="ux-modal-close" aria-label="閉じる">×</button></div><div class="ux-tabs"><button type="button" data-ux-tab="search">商品を検索</button><button type="button" data-ux-tab="favorites">お気に入り</button><button type="button" data-ux-tab="history">比較履歴</button><button type="button" data-ux-tab="recent">最近見た商品</button><button type="button" data-ux-tab="guide">商品選び</button><button type="button" data-ux-tab="upgrade">買い替え比較</button></div><div class="ux-search-filters"><input type="search" id="ux-search-input" placeholder="商品名・型番・メーカーで検索" aria-label="全商品を検索"><select id="ux-category-filter" aria-label="カテゴリを絞り込む"><option value="">すべてのカテゴリ</option></select><select id="ux-brand-filter" aria-label="メーカーを絞り込む"><option value="">すべてのメーカー</option></select></div><p class="ux-search-count" aria-live="polite"></p><div class="ux-selection" hidden><span class="ux-selection-count"></span><div><button type="button" data-ux-start-compare disabled>比較する →</button><button type="button" data-ux-clear-selection>解除</button></div></div><div class="ux-results"></div><p class="ux-modal-note">商品は公開済みの詳細ページから検索します。お気に入りはこのブラウザに保存されます。</p></div>';
+    modal.innerHTML='<div class="ux-modal-panel" role="dialog" aria-modal="true" aria-label="商品検索とお気に入り"><div class="ux-modal-head"><strong>全商品から探す</strong><button type="button" class="ux-modal-close" aria-label="閉じる">×</button></div><div class="ux-tabs"><button type="button" data-ux-tab="search">商品を検索</button><button type="button" data-ux-tab="favorites">お気に入り</button><button type="button" data-ux-tab="history">比較履歴</button><button type="button" data-ux-tab="recent">最近見た商品</button><button type="button" data-ux-tab="guide">商品選び</button><button type="button" data-ux-tab="upgrade">買い替え比較</button></div><div class="ux-search-filters"><input type="search" id="ux-search-input" placeholder="商品名・型番・メーカーで検索" aria-label="全商品を検索"><select id="ux-category-filter" aria-label="カテゴリを絞り込む"><option value="">すべてのカテゴリ</option></select><select id="ux-brand-filter" aria-label="メーカーを絞り込む"><option value="">すべてのメーカー</option></select></div><div class="ux-suggestions" aria-label="商品名・型番の検索候補" hidden></div><p class="ux-search-count" aria-live="polite"></p><div class="ux-selection" hidden><span class="ux-selection-count"></span><div><button type="button" data-ux-start-compare disabled>比較する →</button><button type="button" data-ux-clear-selection>解除</button></div></div><div class="ux-results"></div><p class="ux-modal-note">商品は公開済みの詳細ページから検索します。お気に入りはこのブラウザに保存されます。</p></div>';
     document.body.append(modal);searchBox=$('#ux-search-input',modal);resultBox=$('.ux-results',modal);categorySelect=$('#ux-category-filter',modal);
     $('.ux-modal-close',modal).addEventListener('click',closeModal);
     modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
@@ -490,6 +500,7 @@
     if(!modal || modal.hidden)return;
     $$('.ux-tabs button',modal).forEach(b=>b.setAttribute('aria-selected',String(b.dataset.uxTab===tab)));
     $('.ux-search-filters',modal).hidden=tab!=='search';
+    $('.ux-suggestions',modal).hidden=true;
     const box=$('.ux-search-count',modal);updateTray();
     if(tab==='upgrade'){
       box.textContent='今の製品と購入候補を比較する';
@@ -574,6 +585,17 @@
       if(tokens.length){
         const rank=p=>{const name=compact(p.name),id=compact(p.id),q=compact(needle);return name===q||id===q?0:name.startsWith(q)||id.startsWith(q)?1:tokens.every(t=>name.includes(t)||id.includes(t))?2:3};
         match.sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name,'ja'));
+      }
+      const suggestions=$('.ux-suggestions',modal);
+      suggestions.replaceChildren();
+      if(compact(needle).length>=2&&match.length){
+        const title=document.createElement('small');title.textContent='商品名・型番の候補';suggestions.append(title);
+        for(const p of match.filter(p=>tokens.every(t=>compact(p.name+' '+p.id).includes(t))).slice(0,5)){
+          const button=document.createElement('button');button.type='button';button.textContent=p.name;
+          button.addEventListener('click',()=>{searchBox.value=p.name;resultLimit=PAGE_SIZE;resultBox.scrollTop=0;renderModal();searchBox.focus()});
+          suggestions.append(button);
+        }
+        suggestions.hidden=suggestions.children.length<2;
       }
       const shown=Math.min(resultLimit,match.length);
       const previousScroll=resultBox.scrollTop;

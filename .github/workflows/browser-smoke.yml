@@ -18,6 +18,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: node scripts/test-rakuten-exact-repair.mjs
+      - run: python -m unittest discover -s scripts/tests -p test_weekly_seo_audit.py -v
       - run: npm run build
       - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.56.1
       - run: npx playwright install --with-deps chromium

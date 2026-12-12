@@ -6,7 +6,7 @@ from datetime import date
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from weekly_seo_audit import windows, totals, indexed, candidates, ga_rows, render, api, safe_report, discover_ga4_property, event_ratio
+from weekly_seo_audit import windows, totals, indexed, candidates, ga_rows, render, api, safe_report, discover_ga4_property, event_ratio, overlap_candidates, inspect_sample
 class TestAudit(unittest.TestCase):
     def test_windows(self):
         current,previous=windows(date(2026,11,24))
@@ -72,6 +72,26 @@ class TestAudit(unittest.TestCase):
         matching=[{"webStreamData":{"defaultUri":"https://minna-hikaku.vercel.app/"}}]
         with patch("weekly_seo_audit.admin_list",side_effect=[accounts,matching,matching]):
             with self.assertRaises(RuntimeError):discover_ga4_property("secret")
+    def test_overlap_privacy(self):
+        metric=dict(clicks=0,impressions=100,ctr=0,position=9)
+        rows={("PRIVATE_QUERY","https://minna-hikaku.vercel.app/a/"):metric,("PRIVATE_QUERY","https://minna-hikaku.vercel.app/b/"):metric,("PRIVATE_QUERY","https://other.example/c/"):metric}
+        self.assertEqual(overlap_candidates(rows),[("/a/","/b/")])
+        cur,prev=windows(date(2026,11,24))
+        out=safe_report(cur,prev,{"ページ":({},{}),"クエリ×ページ":(rows,{})},None,None)
+        self.assertNotIn("PRIVATE_QUERY",out)
+        self.assertIn("/a/ と /b/",out)
+    def test_inspection_is_readonly_limited(self):
+        response={"inspectionResult":{"indexStatusResult":{"verdict":"PASS"}}}
+        with patch("weekly_seo_audit.api",return_value=response) as mock:
+            out=inspect_sample("token","https://minna-hikaku.vercel.app/")
+            self.assertEqual(mock.call_count,8)
+            self.assertIn("登録済み",out)
+            self.assertNotIn("token",out)
+        with patch("weekly_seo_audit.api",side_effect=RuntimeError("private")) as mock:
+            out=inspect_sample("token","https://minna-hikaku.vercel.app/")
+            self.assertEqual(mock.call_count,1)
+            self.assertIn("取得不可",out)
+            self.assertNotIn("private",out)
     def test_event_ratio(self):
         self.assertEqual(event_ratio({"a":2,"b":8},"a","b"),"25.0%")
         self.assertEqual(event_ratio({"a":2,"b":0},"a","b"),"—")

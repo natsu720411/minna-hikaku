@@ -12,6 +12,7 @@ try {
     await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin!==base)return route.abort();if(url.pathname==='/api/product-media')return route.fulfill({status:404,contentType:'application/json',body:'{"ok":false,"error":"rakuten_no_result"}'});return route.continue()});
     const page=await context.newPage();page.setDefaultTimeout(15000);
     await page.goto(base+'/');
+    assert.equal(await page.locator('section[aria-label="用途別カテゴリ"] a').count(),31);
     await page.locator('#ux-theme-toggle').click();
     assert.equal(await page.locator('html').getAttribute('data-minna-theme'),'dark');
     assert.equal(await page.locator('#ux-theme-toggle').getAttribute('aria-pressed'),'true');
@@ -183,6 +184,28 @@ try {
     await page.goto(base+'/refrigerators/capacity-500-plus/');assert.match(await page.locator('h1').innerText(),/500L以上/);
     await page.goto(base+'/air-conditioners/room-6/');assert.match(await page.locator('h1').innerText(),/6畳用/);
     await page.goto(base+'/televisions/size-55/');assert.match(await page.locator('h1').innerText(),/55V型/);
+    await page.goto(base+'/');
+    await page.locator('#ux-search-launch').click();
+    await page.locator('#ux-search-input').fill('NR-B18');
+    await page.locator('.ux-suggestions button').first().waitFor({state:'visible'});
+    assert.match(await page.locator('.ux-suggestions').innerText(),/NR-B18C3/);
+    await page.locator('.ux-suggestions button').first().click();
+    assert.match(await page.locator('#ux-search-input').inputValue(),/NR-B18C3/);
+    await page.goto(base+'/refrigerators/products/panasonic-nr-b18c3/');
+    await page.locator('.ux-correction-link summary').click();
+    const issue=new URL(await page.locator('.ux-correction-link a').getAttribute('href'));
+    assert.equal(issue.hostname,'github.com');assert.match(issue.searchParams.get('body'),/panasonic-nr-b18c3/);
+    await page.goto(base+'/chargers/#charger-fit');
+    await page.locator('#charger-fit-form [name=watts]').fill('65');
+    await page.locator('#charger-fit-form button').click();
+    assert.match(await page.locator('#charger-fit-form output').innerText(),/適合未確認/);
+    assert.ok(await page.locator('#charger-fit-results article').count()>0);
+    await page.locator('#charger-fit-form [name=watts]').fill('300');
+    await page.locator('#charger-fit-form button').click();
+    assert.equal(await page.locator('#charger-fit-results article').count(),0);
+    for(const u of ['/refrigerators/panasonic/','/refrigerators/sharp/','/televisions/panasonic/','/televisions/sony/']){
+      await page.goto(base+u);assert.ok(await page.locator('main table tbody tr').count()>1);
+    }
     await context.close();console.log(name+' smoke checks passed');
   }
 } finally {await browser?.close();server.kill()}
