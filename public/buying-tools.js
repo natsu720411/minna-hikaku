@@ -5,13 +5,17 @@ const form=$('fit-form');
 if(form){
  const data=JSON.parse($('fit-data').textContent),category=$('fit-category'),result=$('fit-results'),msg=$('fit-message'),compare=$('fit-compare');
  const dims=['width','depth','height'];let chosen=new Set(),validRows=[];
+ const unit=$('fit-unit');let previousUnit='mm';
+ const preset=new URLSearchParams(location.search).get('category');if(['refrigerators','washing-machines'].includes(preset))category.value=preset;
+ const setUnit=()=>{const factor=unit.value==='cm'?0.1:1,old=previousUnit==='cm'?0.1:1;for(const k of dims)for(const prefix of ['fit-','fit-margin-']){const el=$(prefix+k);if(el.value!=='')el.value=String(Math.round(Number(el.value)*factor/old*1000)/1000);el.step=unit.value==='cm'?'0.1':'1';el.max=String(10000*factor);el.min=prefix==='fit-'?String(factor):'0'}$('fit-example').textContent=unit.value==='cm'?'入力例：幅65・奥行70・高さ185 cm':'入力例：幅650・奥行700・高さ1850 mm';previousUnit=unit.value};
+ unit.addEventListener('change',setUnit);form.addEventListener('reset',()=>queueMicrotask(()=>{previousUnit='mm';setUnit()}));
  const clear=()=>{chosen.clear();validRows=[];result.replaceChildren();msg.textContent='';compare.hidden=true;compare.disabled=true};
  form.addEventListener('reset',clear);
  form.addEventListener('input',clear);
  category.addEventListener('change',clear);
  form.addEventListener('submit',e=>{
   e.preventDefault();clear();if(!form.reportValidity())return;
-  const space=dims.map(k=>Number($('fit-'+k).value)),margin=dims.map(k=>Number($('fit-margin-'+k).value)),limits=space.map((v,i)=>v-margin[i]);
+  const factor=unit.value==='cm'?10:1,space=dims.map(k=>Math.round(Number($('fit-'+k).value)*factor)),margin=dims.map(k=>Math.round(Number($('fit-margin-'+k).value)*factor)),limits=space.map((v,i)=>v-margin[i]);
   if(limits.some(v=>v<=0)){msg.textContent='余裕を差し引くと有効寸法が0以下です。入力を確認してください。';return}
   const rows=data[category.value]||[];
   validRows=rows.filter(p=>dims.every((k,i)=>Number.isFinite(p.facts[k])&&p.facts[k]<=limits[i]));

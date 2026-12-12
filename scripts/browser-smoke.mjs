@@ -206,6 +206,28 @@ try {
     for(const u of ['/refrigerators/panasonic/','/refrigerators/sharp/','/televisions/panasonic/','/televisions/sony/']){
       await page.goto(base+u);assert.ok(await page.locator('main table tbody tr').count()>1);
     }
+    await page.goto(base+'/');
+    await page.locator('.mn-search-entry').waitFor({state:'visible'});
+    assert.equal(await page.locator('#categories').count(),1);
+    assert.equal(await page.locator('#categories a').count(),31);
+    await page.locator('.mn-search-entry').click();await page.locator('#ux-search-input').waitFor({state:'visible'});await page.locator('.ux-modal-close').click();
+    await page.goto(base+'/refrigerators/');
+    assert.equal(await page.getByRole('heading',{name:'メーカー別・目的別の選び方',exact:true}).count(),1);
+    await page.locator('#searchInput').fill('パナソニック NR B18C3');assert.equal(await page.locator('#list .rank-card').count(),1);
+    await page.locator('#searchInput').fill('no-such-model-999');await page.locator('[data-reset-empty]').click();assert.equal(await page.locator('#list .rank-card').count(),30);
+    await page.getByLabel('一覧の表示').selectOption('grid');assert.equal(await page.locator('#list').getAttribute('data-view'),'grid');await page.getByLabel('一覧の表示').selectOption('list');
+    for(let i=0;i<3;i++)await page.locator('#list .compare-btn').nth(i).click();
+    await page.locator('#list .compare-btn').nth(3).click();assert.match(await page.locator('.mn-compare-status').innerText(),/最大3商品/);assert.equal(await page.locator('#compareHead th').count(),4);
+    await page.locator('.mn-selected-products button').first().click();assert.equal(await page.locator('#compareHead th').count(),3);
+    await page.getByLabel('比較項目の並び順').selectOption('幅（mm）');assert.match(await page.locator('#compareBody tr').first().innerText(),/幅/);
+    await page.getByLabel('比較商品を追加').selectOption({index:1});await page.locator('.mn-add-compare').click();assert.equal(await page.locator('#compareHead th').count(),4);
+    await page.reload();await page.locator('#compare').waitFor({state:'visible'});assert.equal(await page.locator('#compareHead th').count(),4);
+    await page.goto(base+'/refrigerators/products/panasonic-nr-b18c3/');await page.locator('.mn-detail-quick').waitFor({state:'visible'});
+    await page.goto(base+'/appliance-size-check/?category=washing-machines');assert.equal(await page.locator('#fit-category').inputValue(),'washing-machines');
+    await page.locator('#fit-unit').selectOption('cm');await page.locator('#fit-category').selectOption('refrigerators');
+    await page.locator('#fit-width').fill('49.7');await page.locator('#fit-depth').fill('59.5');await page.locator('#fit-height').fill('135');await page.locator('#fit-form button[type=submit]').click();assert.match(await page.locator('#fit-results').innerText(),/NR-B18C3/);
+    await page.locator('#fit-unit').selectOption('mm');assert.equal(await page.locator('#fit-width').inputValue(),'497');await page.locator('#fit-form button[type=submit]').click();assert.match(await page.locator('#fit-results').innerText(),/NR-B18C3/);
+    if(name==='mobile'){await page.setViewportSize({width:360,height:740});for(const u of ['/','/refrigerators/','/appliance-size-check/']){await page.goto(base+u);await page.locator('#ux-search-launch').waitFor({state:'visible'});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Horizontal page overflow '+u)}}
     await context.close();console.log(name+' smoke checks passed');
   }
 } finally {await browser?.close();server.kill()}

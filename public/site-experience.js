@@ -12,7 +12,7 @@
   const PAGE_SIZE=40;
   let resultLimit=PAGE_SIZE;
   const compact = value => clean(value).replace(/[\s\p{Pd}_]+/gu,'');
-  const brandAliases={sony:'ソニー',apple:'アップル',anker:'アンカー',samsung:'サムスン',google:'グーグル',panasonic:'パナソニック',earfun:'イヤーファン',logicool:'ロジクール',bose:'ボーズ',sharp:'シャープ',toshiba:'東芝',xiaomi:'シャオミ',asus:'エイスース',lenovo:'レノボ',roborock:'ロボロック',ecovacs:'エコバックス',switchbot:'スイッチボット'};
+  const brandAliases={elecom:'エレコム',sony:'ソニー',apple:'アップル',anker:'アンカー',samsung:'サムスン',google:'グーグル',panasonic:'パナソニック',earfun:'イヤーファン',logicool:'ロジクール',bose:'ボーズ',sharp:'シャープ',toshiba:'東芝',xiaomi:'シャオミ',asus:'エイスース',lenovo:'レノボ',roborock:'ロボロック',ecovacs:'エコバックス',switchbot:'スイッチボット'};
   const brandSearch=p=>brandAliases[compact(p.brand)]||'';
   const catalogue = () => cataloguePromise ||= fetch('/product-catalog.json').then(r=>{
     if(!r.ok) throw new Error('Catalogue unavailable');
@@ -178,6 +178,13 @@
     if(!main||!h1)return;
     enhanceDetailContents(main,h1);
     enhanceSpecificationNotes(main);
+    if(!main.querySelector('.mn-detail-quick')){
+      const quick=document.createElement('section');quick.className='mn-detail-quick';const title=document.createElement('h2');title.textContent='主な仕様';quick.append(title);
+      const dl=document.createElement('dl');
+      for(const row of [...main.querySelectorAll('table tbody tr')].filter(r=>r.cells.length===2).slice(0,4)){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=row.cells[0].textContent.trim();dd.textContent=row.cells[1].textContent.trim();dl.append(dt,dd)}
+      if(dl.children.length){quick.append(dl);const lead=main.querySelector('.lead');(lead||h1).after(quick)}
+      const category=currentCategory();if(['refrigerators','washing-machines'].includes(category)){const a=document.createElement('a');a.href='/appliance-size-check/?category='+category;a.textContent='設置場所の寸法と比較する →';quick.append(a);if(!quick.isConnected)h1.after(quick)}
+    }
     if(!main.querySelector('.ux-correction-link')){
       const report=document.createElement('details');report.className='ux-correction-link';
       const summary=document.createElement('summary');summary.textContent='掲載内容の訂正を提案する';
@@ -286,7 +293,7 @@
     let section=panel.querySelector('.ux-budget-compare');
     const names=[...(table.tHead?.rows[0]?.cells||[])].slice(1).map(c=>c.textContent.trim());
     if(names.length<2){section?.remove();return}
-    const row=[...(table.tBodies[0]?.rows||[])].find(r=>/^(公式参考価格|掲載参考価格|参考価格|価格)$/.test(r.cells[0]?.textContent.replace(/違いあり/g,'').trim()));
+    const row=[...(table.tBodies[0]?.rows||[])].find(r=>/^(公式参考価格|公式掲載価格|掲載参考価格|参考価格|価格)$/.test(r.cells[0]?.textContent.replace(/違いあり/g,'').trim()));
     const prices=names.map((_,i)=>parseReferenceYen(row?.cells[i+1]?.textContent)),signature=JSON.stringify([names,prices]);
     if(section?.dataset.signature===signature)return;
     const prior=section?.querySelector('input[type="number"]')?.value||'';
@@ -375,7 +382,7 @@
       const active=$('#priorityControls button.active');
       if(active?.dataset.key)url.searchParams.set('priority',active.dataset.key);
       const b=$('#budgetControls button.active');
-      if(b?.dataset.value && b.dataset.value!=='none')url.searchParams.set('budget',b.dataset.value);
+      if(b?.dataset.value && b.dataset.value!=='none')url.searchParams.set('budget',b.dataset.value);else url.searchParams.delete('budget');
     }else if($('#results')?.dataset.uxPriority){
       url.searchParams.set('priority',$('#results').dataset.uxPriority);
       const budget=$('#results').dataset.uxBudget;
@@ -434,11 +441,11 @@
   const ensureLauncher=()=>{
     if(launcher)return;
     const holder=document.createElement('div');holder.className='ux-launcher';holder.setAttribute('aria-label','商品検索とお気に入り');
-    holder.innerHTML='<a class="ux-mobile-home" href="/" aria-label="ホーム">⌂ ホーム</a><button type="button" id="ux-search-launch">⌕ 全商品を検索</button><button type="button" id="ux-history-launch">比較履歴</button><button type="button" id="ux-fav-launch">☆ 保存 <span class="ux-fav-count">0</span></button><button type="button" id="ux-theme-toggle" aria-label="ダークモードを切り替える" aria-pressed="false">☾</button>';
+    holder.innerHTML='<a class="ux-mobile-home" href="/" aria-label="ホーム">⌂ ホーム</a><button type="button" id="ux-search-launch">⌕ 全商品を検索</button><button type="button" id="ux-history-launch">比較</button><button type="button" id="ux-fav-launch">☆ 保存 <span class="ux-fav-count">0</span></button><button type="button" id="ux-theme-toggle" aria-label="ダークモードを切り替える" aria-pressed="false">☾</button>';
     document.body.append(holder);launcher=holder;updateCount=$('.ux-fav-count',holder);updateCounter();
     $('#ux-search-launch').addEventListener('click',()=>openModal('search'));
     $('#ux-fav-launch').addEventListener('click',()=>openModal('favorites'));
-    $('#ux-history-launch').addEventListener('click',()=>openModal('history'));
+    $('#ux-history-launch').addEventListener('click',()=>{const panel=getCompare();if(panel){panel.scrollIntoView({block:'start'});return}openModal('search')});
     applyTheme(readTheme());
     $('#ux-theme-toggle').addEventListener('click',()=>{
       const theme=document.documentElement.dataset.minnaTheme==='dark'?'light':'dark';
@@ -683,7 +690,7 @@
     window.addEventListener('minna:favorites-changed',refreshFavorites);
     window.addEventListener('storage',e=>{if(e.key===FAV_KEY||e.key===null)refreshFavorites()});
     document.addEventListener('click',event=>{
-      const quick=event.target.closest('[data-minna-finder]');if(quick){openModal(quick.dataset.minnaFinder==='guide'?'guide':'search');return}
+      const quick=event.target.closest('[data-minna-finder]');if(quick){openModal(['guide','upgrade'].includes(quick.dataset.minnaFinder)?quick.dataset.minnaFinder:'search');return}
       const fav=event.target.closest('.ux-fav-btn[data-url]');
       if(fav){toggleFav({url:fav.dataset.url,name:fav.dataset.name,categoryName:fav.dataset.categoryName});return}
       if(event.target.closest('.ux-share:not(.ux-image-save)')){compareShare();return}

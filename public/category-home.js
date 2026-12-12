@@ -98,6 +98,7 @@
     if (!hero) return false;
     const copy = hero.querySelector('.hero-copy');
     if (!copy) return false;
+    if(hero.dataset.unifiedHome==='1')return true;
 
     const badge = copy.querySelector('.update-badge');
     if (badge) badge.textContent = '2026年10月9日更新・15カテゴリのメーカー公式情報を優先';
@@ -133,6 +134,7 @@
 
   const enhanceCategoryLinks = () => {
     const section = document.getElementById('categories');
+    if(section?.dataset.unifiedHome==='1')return true;
     const grid = section?.querySelector('.home-guide-grid');
     if (!grid) return false;
     const p = section.querySelector('.home-guide-box > p:not(.eyebrow)');
@@ -165,7 +167,7 @@
     if (!quiz) return false;
     guideSections.forEach((data) => {
       if (document.querySelector(`[data-home-category-guides="${data.key}"]`)) return;
-      quiz.insertAdjacentElement('beforebegin', createGuideSection(data));
+      const host=document.getElementById('mn-guide-content');if(host)host.append(createGuideSection(data));else quiz.insertAdjacentElement('beforebegin', createGuideSection(data));
     });
     return true;
   };
@@ -179,7 +181,7 @@
     section.className = 'home-direct-compare';
     section.dataset.homeDirectComparisons = '1';
     section.innerHTML = `<div class="home-direct-compare-box"><p class="eyebrow">DIRECT COMPARISON</p><div class="home-direct-compare-head"><h2>気になる2製品を直接比べる</h2><p>候補が2つまで絞れたら、価格と主要仕様を同じ表で確認できます。</p></div><div class="home-direct-compare-grid">${directComparisons.map(([href,label,category]) => `<a class="home-direct-compare-card" href="${href}"><b>${label}</b><small>${category}の違いを見る →</small></a>`).join('')}</div><div class="home-compare-hubs"><span>カテゴリ別に12組の直接比較をすべて見る</span><div class="home-compare-hub-links">${comparisonHubs.map(([href,label]) => `<a href="${href}" data-track="compare_action">${label}</a>`).join('')}</div></div></div>`;
-    quiz.insertAdjacentElement('beforebegin', section);
+    const host=document.getElementById('mn-guide-content');if(host)host.append(section);else quiz.insertAdjacentElement('beforebegin', section);
     return true;
   };
 
