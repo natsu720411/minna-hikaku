@@ -42,6 +42,45 @@ for(const u of ['/earphones/','/earphones/noise-cancelling/','/earphones/soundco
 patch('/earphones/under-20000/',[['/earphones/20000-to-30000/','2万円超〜3万円以下の候補']]);
 patch('/rice-cookers/',[['/first-apartment/','一人暮らし・新生活の家電選び']]);
 patch('/microwaves/',[['/first-apartment/','一人暮らし・新生活の家電選び']]);
+
+const appliances=JSON.parse(fs.readFileSync(path.resolve('scripts/large-appliance-models-2026.json'),'utf8'));
+const productHref=(key,p)=>'/'+key+'/products/'+p.brand.toLowerCase()+'-'+p.model.toLowerCase()+'/';
+const fitData=Object.fromEntries(['refrigerators','washing-machines'].map(key=>[key,appliances[key].map(p=>({name:p.brand+' '+p.model,id:p.brand.toLowerCase()+'-'+p.model.toLowerCase(),url:productHref(key,p),facts:p.facts}))]));
+for(const rows of Object.values(fitData))for(const p of rows)check(p.url);
+const toolsCSS='<link rel="stylesheet" href="/buying-tools.css">';
+const fitForm='<form id="fit-form" class="bt-form"><label>商品カテゴリ<select id="fit-category"><option value="refrigerators">冷蔵庫</option><option value="washing-machines">洗濯機</option></select></label><div class="bt-fields">'+['幅','奥行','高さ'].map((label,i)=>'<label>'+label+'（mm）<input id="fit-'+['width','depth','height'][i]+'" type="number" min="1" max="10000" step="1" required placeholder="設置場所の寸法"></label>').join('')+'</div><fieldset><legend>確保したい余裕の合計（任意・mm）</legend><p>メーカー指定の放熱・配管などの必要寸法を確認し、各方向の余裕の合計を入力してください。0は追加余裕を考慮しない計算です。</p><div class="bt-fields">'+['幅','奥行','高さ'].map((label,i)=>'<label>'+label+'の余裕<input id="fit-margin-'+['width','depth','height'][i]+'" type="number" min="0" max="10000" step="1" value="0" required></label>').join('')+'</div></fieldset><button type="submit">寸法内の候補を探す</button><button type="reset" class="bt-secondary">入力をクリア</button></form><p id="fit-message" role="status" aria-live="polite"></p><div id="fit-results"></div><button type="button" id="fit-compare" hidden disabled>選択した候補を比較（最大3件）</button>';
+write('/appliance-size-check/','冷蔵庫・洗濯機の設置サイズ診断','設置場所の幅・奥行・高さと任意の余裕を入力し、掲載済み57製品の寸法を比較します。設置可能の保証ではありません。',toolsCSS+'<p class="bt-warning">この診断は掲載寸法の大小だけを計算します。搬入経路、放熱、ドア開閉、蛇口、防水パン、配管、メーカー指定の据付寸法を必ず確認してください。洗濯機の掲載寸法はホースを含む表記です。</p>'+fitForm+'<h2>測る前に確認</h2><p>床面だけでなく上部の障害物や狭い箇所も測りましょう。余裕は全方向の合計で入力します。寸法内でも設置できない場合があります。</p>'+group([['/refrigerators/','冷蔵庫比較'],['/washing-machines/','洗濯機比較']])+'<script id="fit-data" type="application/json">'+JSON.stringify(fitData).replace(/</g,'\\u003c')+'</script><script src="/buying-tools.js" defer></script>');
+const fields=(items)=>'<div class="bt-fields">'+items.map(([id,label,unit,min,max,step])=>'<label>'+label+'（'+unit+'）<input name="'+id+'" type="number" required min="'+min+'" max="'+max+'" step="'+step+'" inputmode="decimal"></label>').join('')+'</div>';
+const calc=(key,title,desc,items)=>'<section class="bt-card"><h2>'+title+'</h2><p>'+desc+'</p><form class="bt-form" data-calculator="'+key+'">'+fields(items)+'<button type="submit">計算する</button><output aria-live="polite"></output></form></section>';
+write('/buying-calculators/','家電購入前の計算ツール｜電気代・充電回数・予算・テレビ画面寸法','自分で入力した数値から購入前の費用や寸法を計算する無料ツール。個々の製品の消費電力や価格を推定しません。',toolsCSS+
+calc('electric','電気代シミュレーション','平均消費電力を入力。定格・最大消費電力を使うと実際の使用量と異なる場合があります。基本料金等は含みません。',[['watts','平均消費電力','W',0,100000,'any'],['hours','1日の使用時間','時間',0,24,'any'],['days','使用日数','日',0,366,1],['rate','電力量単価','円/kWh',0,1000,'any']])+
+calc('battery','モバイルバッテリーの充電回数（目安）','同じ電圧と仮定せず、電力量Whで計算します。バッテリーと端末の公称電力量および変換効率を入力。実際の充電回数は使用状況で変動します。',[['battery','バッテリー電力量','Wh',0.01,10000,'any'],['device','端末の電力量','Wh',0.01,10000,'any'],['efficiency','想定変換効率','%',1,100,'any']])+
+calc('budget','新生活の家電予算計算','冷蔵庫・洗濯機などの購入予定額と設置費を自分で入力してください。現在の販売価格は自動取得しません。',[['budget','総予算','円',0,100000000,1],['fridge','冷蔵庫','円',0,100000000,1],['washer','洗濯機','円',0,100000000,1],['other','その他の家電','円',0,100000000,1],['fees','送料・設置費など','円',0,100000000,1]])+
+calc('tv','テレビ画面の横幅・高さ','16:9画面の対角サイズから表示部分の理論寸法を計算します。外枠・スタンドを含む本体寸法ではありません。',[['size','対角サイズ','インチ',1,300,'any'],['distance','視聴距離','cm',1,3000,'any']])+
+'<h2>製品を比較する</h2>'+group([['/mobile-batteries/','モバイルバッテリー'],['/chargers/','USB充電器'],['/televisions/','テレビ'],['/first-apartment/','新生活ガイド'],['/appliance-size-check/','家電の寸法診断']])+'<script src="/buying-tools.js" defer></script>');
+const targeted=[
+ ['refrigerators','capacity-under-300','300L以下の冷蔵庫比較','capacity',p=>p<=300,'定格内容積だけでなく冷凍室の内訳、扉の開き方、設置スペースを確認しましょう。'],
+ ['refrigerators','capacity-301-499','301〜499Lの冷蔵庫比較','capacity',p=>p>300&&p<500,'冷凍・冷蔵の使い方と搬入経路を確認。容量が同じでも幅や奥行は異なります。'],
+ ['refrigerators','capacity-500-plus','500L以上の冷蔵庫比較','capacity',p=>p>=500,'大容量モデルは特に搬入経路・放熱スペース・ドア開閉を確認してください。'],
+ ...[6,8,10].map(n=>['air-conditioners','room-'+n,n+'畳用エアコン比較','room',p=>p===n,'冷房時のおもな適用畳数で分類。暖房能力、断熱、電源、室外機、工事条件を確認してください。']),
+ ...[43,55,65].map(n=>['televisions','size-'+n,n+'V型テレビ比較','size',p=>p===n,'画面サイズは対角線の寸法です。外枠・スタンド、設置台、接続端子、視聴距離を確認してください。'])
+];
+const guideLinks={};
+for(const [key,slug,title,field,filter,advice] of targeted){
+ const rows=appliances[key].filter(p=>filter(p.facts[field]));
+ if(rows.length<2)continue;
+ const labels=key==='refrigerators'?[['容量（L）','capacity'],['幅（mm）','width'],['奥行（mm）','depth'],['高さ（mm）','height']]:key==='televisions'?[['画面（V型）','size'],['パネル','panel'],['解像度','resolution']]:[['冷房目安畳数','room'],['シリーズ','series']];
+ const u='/'+key+'/'+slug+'/';
+ for(const p of rows)check(productHref(key,p));
+ const table='<div class="table-scroll"><table><thead><tr><th>掲載モデル</th>'+labels.map(([l])=>'<th>'+esc(l)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(p=>'<tr><th>'+link(productHref(key,p),p.brand+' '+p.model)+'</th>'+labels.map(([,k])=>'<td>'+esc(p.facts[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ write(u,title,title+'。掲載済み'+rows.length+'製品の公表仕様と購入前の確認点を整理しました。','<h2>購入前の確認</h2><p>'+esc(advice)+'</p><h2>該当する掲載モデル（'+rows.length+'製品）</h2>'+table+'<h2>条件を変えて比較</h2>'+group([['/'+key+'/','全モデルの比較'],[key==='refrigerators'?'/appliance-size-check/':'/buying-calculators/',key==='refrigerators'?'設置サイズ診断':'購入前の計算ツール']]));
+ (guideLinks[key]??=[]).push([u,title]);
+}
+for(const key of ['refrigerators','washing-machines','televisions','air-conditioners'])patch('/'+key+'/',[...(guideLinks[key]||[]),[key==='refrigerators'||key==='washing-machines'?'/appliance-size-check/':'/buying-calculators/',key==='refrigerators'||key==='washing-machines'?'設置サイズ診断':'購入前の計算ツール']]);
+patch('/first-apartment/',[['/appliance-size-check/','冷蔵庫・洗濯機の設置サイズ診断'],['/buying-calculators/','家電予算・電気代計算']]);
+patch('/mobile-batteries/',[['/buying-calculators/','充電回数の計算']]);
+patch('/chargers/',[['/buying-calculators/','購入前の計算ツール']]);
+
 const sm=path.join(root,'sitemap-guides.xml');let xml=fs.readFileSync(sm,'utf8');if(!xml.includes('</urlset>'))throw Error('Guide sitemap invalid');
 for(const u of urls){if(xml.includes('<loc>'+origin+u+'</loc>'))throw Error('Duplicate guide sitemap URL '+u);xml=xml.replace('</urlset>','  <url><loc>'+origin+u+'</loc></url>\n</urlset>')}
 fs.writeFileSync(sm,xml);console.log('Added '+urls.length+' distinct editorial guides using existing catalogue facts.');

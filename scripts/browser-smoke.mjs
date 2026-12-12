@@ -150,6 +150,39 @@ try {
       await page.goto(base+'/'+key+'/compare/');
       assert.ok(await page.locator('main a[href*="/'+key+'/compare/"]').count()>0);
     }
+    await page.goto(base+'/appliance-size-check/');
+    await page.locator('#fit-width').fill('497');await page.locator('#fit-depth').fill('595');await page.locator('#fit-height').fill('1350');
+    await page.locator('#fit-form button[type=submit]').click();
+    await page.locator('#fit-results article a').first().waitFor({state:'visible'});
+    assert.match(await page.locator('#fit-results').innerText(),/NR-B18C3/);
+    await page.locator('#fit-margin-width').fill('1');await page.locator('#fit-form button[type=submit]').click();
+    assert.ok(!(await page.locator('#fit-results').innerText()).includes('NR-B18C3'));
+    await page.locator('#fit-category').selectOption('washing-machines');
+    await page.locator('#fit-width').fill('1000');await page.locator('#fit-depth').fill('1000');await page.locator('#fit-height').fill('2000');
+    await page.locator('#fit-form button[type=submit]').click();
+    assert.equal(await page.locator('#fit-results article').count(),27);
+    await page.locator('#fit-results input').nth(0).check();await page.locator('#fit-results input').nth(1).check();
+    await Promise.all([page.waitForURL(u=>u.pathname==='/washing-machines/'&&u.searchParams.has('compare')),page.locator('#fit-compare').click()]);
+    assert.equal(await page.locator('#compareHead th').count(),3);
+    await page.locator('#searchInput').fill('NA-LX');
+    await page.getByRole('button',{name:'条件を保存',exact:true}).click();
+    await page.locator('#searchInput').fill('');
+    await page.getByRole('button',{name:'保存した条件を復元',exact:true}).click();
+    assert.equal(await page.locator('#searchInput').inputValue(),'NA-LX');
+    await page.goto(base+'/buying-calculators/');
+    const electric=page.locator('[data-calculator=electric]');
+    for(const [key,val] of [['watts','1000'],['hours','2'],['days','30'],['rate','30']])await electric.locator('[name='+key+']').fill(val);
+    await electric.locator('button').click();assert.match(await electric.locator('output').innerText(),/1,800/);
+    const battery=page.locator('[data-calculator=battery]');
+    for(const [key,val] of [['battery','40'],['device','10'],['efficiency','80']])await battery.locator('[name='+key+']').fill(val);
+    await battery.locator('button').click();assert.match(await battery.locator('output').innerText(),/3\.2/);
+    const budget=page.locator('[data-calculator=budget]');
+    for(const [key,val] of [['budget','100000'],['fridge','40000'],['washer','40000'],['other','10000'],['fees','15000']])await budget.locator('[name='+key+']').fill(val);
+    await budget.locator('button').click();assert.match(await budget.locator('output').innerText(),/予算超過 5,000/);
+    const tv=page.locator('[data-calculator=tv]');await tv.locator('[name=size]').fill('55');await tv.locator('[name=distance]').fill('200');await tv.locator('button').click();assert.match(await tv.locator('output').innerText(),/121\.76/);
+    await page.goto(base+'/refrigerators/capacity-500-plus/');assert.match(await page.locator('h1').innerText(),/500L以上/);
+    await page.goto(base+'/air-conditioners/room-6/');assert.match(await page.locator('h1').innerText(),/6畳用/);
+    await page.goto(base+'/televisions/size-55/');assert.match(await page.locator('h1').innerText(),/55V型/);
     await context.close();console.log(name+' smoke checks passed');
   }
 } finally {await browser?.close();server.kill()}

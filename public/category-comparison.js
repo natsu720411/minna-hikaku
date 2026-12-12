@@ -108,5 +108,21 @@
   sortSelect.addEventListener('change', () => { state.sort=sortSelect.value; renderList(); });
   $('#clearTools')?.addEventListener('click', () => { state.query='';state.brand='all';state.sort='match';state.budget=null;state.priority=cfg.defaultPriority || cfg.priorities[0].key;searchInput.value='';brandFilter.value='all';sortSelect.value='match';renderControls();renderList(); });
   $('#clearCompare')?.addEventListener('click', () => { state.selected=[];renderList();renderCompare(); });
+  // Save/restore explicitly; URL-provided filters always remain authoritative at load.
+  const savedKey='minna-hikaku:category-filters:v1:'+cfg.categoryKey;
+  const controls=document.createElement('div');controls.className='generic-control-row saved-filter-controls';
+  controls.innerHTML='<button type="button">条件を保存</button><button type="button">保存した条件を復元</button><button type="button">保存を削除</button><span role="status" aria-live="polite"></span>';
+  const [save,restore,remove]=controls.querySelectorAll('button'),status=controls.querySelector('span');
+  $('#sortSelect').parentElement.after(controls);
+  save.addEventListener('click',()=>{try{localStorage.setItem(savedKey,JSON.stringify({budget:state.budget,priority:state.priority,query:state.query,brand:state.brand,sort:state.sort}));status.textContent='このブラウザに保存しました'}catch{status.textContent='保存できませんでした'}});
+  restore.addEventListener('click',()=>{try{const s=JSON.parse(localStorage.getItem(savedKey)||'null');if(!s){status.textContent='保存した条件がありません';return}
+    state.budget=cfg.budgets.some(b=>b.value===s.budget)?s.budget:null;
+    state.priority=cfg.priorities.some(p=>p.key===s.priority)?s.priority:cfg.defaultPriority||cfg.priorities[0].key;
+    state.query=typeof s.query==='string'?s.query.slice(0,120):'';
+    state.brand=[...brandFilter.options].some(o=>o.value===s.brand)?s.brand:'all';
+    state.sort=[...sortSelect.options].some(o=>o.value===s.sort)?s.sort:'match';
+    searchInput.value=state.query;brandFilter.value=state.brand;sortSelect.value=state.sort;renderControls();renderList();status.textContent='保存した条件を復元しました';
+  }catch{status.textContent='保存した条件を読み込めませんでした'}});
+  remove.addEventListener('click',()=>{try{localStorage.removeItem(savedKey);status.textContent='保存した条件を削除しました'}catch{status.textContent='削除できませんでした'}});
   renderControls(); renderList(); renderCompare();
 })();
