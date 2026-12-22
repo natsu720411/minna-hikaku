@@ -7,7 +7,7 @@ const full = process.argv.includes('--all');
 const catalogPath='dist/product-catalog.json';
 if(!fs.existsSync(catalogPath))throw Error('Build first: '+catalogPath);
 const catalog=JSON.parse(fs.readFileSync(catalogPath,'utf8'));
-if(catalog.length!==430 || new Set(catalog.map(p=>p.url)).size!==430)throw Error('All 430 products must be indexed');
+if(catalog.length<700 || new Set(catalog.map(p=>p.url)).size!==catalog.length)throw Error('Expected at least 700 unique indexed products; got '+catalog.length);
 const spotlight = new Map([
  ['earphones','Soundcore Liberty 5'],
  ['smartphones','iPhone 17'],
@@ -24,7 +24,7 @@ for(const product of catalog) {
   if(!groups.has(product.category))groups.set(product.category,[]);
   groups.get(product.category).push(product);
 }
-if(groups.size!==20)throw Error('Expected 20 categories; got '+groups.size);
+if(groups.size<29)throw Error('Expected at least 29 categories; got '+groups.size);
 const candidates=full?catalog:[...groups.entries()].map(([category,rows])=>
   rows.find(p=>p.name.toLocaleLowerCase('ja')===String(spotlight.get(category)||'').toLocaleLowerCase('ja'))||rows[0]
 );
