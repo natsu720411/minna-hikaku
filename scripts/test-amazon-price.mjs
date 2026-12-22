@@ -44,7 +44,7 @@ globalThis.fetch=async(url,options)=>{
   assert.equal(options.headers['x-marketplace'],'www.amazon.co.jp');assert.equal(payload.partnerTag,'minnahikaku-22');
   assert.equal(payload.marketplace,'www.amazon.co.jp');assert.equal(payload.condition,'New');
   if(requests===2){assert.deepEqual(payload.itemIds,[ASIN]);return Response.json(fixture);}
-  assert.deepEqual(payload.itemIds,[SECOND]);return Response.json({errors:[{code:'AssociateNotEligible'}]},{status:403});
+  assert.deepEqual(payload.itemIds,[SECOND]);return Response.json({type:'AccessDeniedException',reason:'AssociateNotEligible',message:'PRIVATE_ERROR_FIXTURE'},{status:403});
 };
 const a=await response(ASIN);
 assert.equal(a.status,200);assert.equal(a.body.result.price,12345);
@@ -53,7 +53,7 @@ assert.ok(!JSON.stringify(a).includes('TEST_'));
 assert.equal((await response(ASIN)).body.result.price,12345);
 assert.equal(requests,2);
 testNow+=1150;
-const b=await response(SECOND);assert.equal(b.status,503);assert.equal(b.body.error,'amazon_access_denied');assert.equal(requests,3);
+const b=await response(SECOND);assert.equal(b.status,503);assert.equal(b.body.error,'amazon_associate_not_eligible');assert.ok(!JSON.stringify(b).includes('PRIVATE_ERROR_FIXTURE'));assert.equal(requests,3);
 const page=fs.readFileSync(new URL('../public/amazon-price/index.html',import.meta.url),'utf8');
 assert.match(page,/noindex,follow/);assert.match(page,/最安値ではありません/);assert.doesNotMatch(page,/楽天/);
 console.log('Amazon price tests: exact ASIN, featured new JPY offer, safety filters, version-specific token, cache, access denial, dedicated noindex page.');

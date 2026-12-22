@@ -80,7 +80,15 @@ async function lookup(asin){
         resources:['itemInfo.title','offersV2.listings.availability','offersV2.listings.condition','offersV2.listings.isBuyBoxWinner','offersV2.listings.price','offersV2.listings.dealDetails','offersV2.listings.type']}),
     });
     if(response.status===401){token=null;return fail(502,'amazon_authentication_failed');}
-    if(response.status===403)return fail(503,'amazon_access_denied');
+    if(response.status===403){
+      // Expose only documented, allowlisted reason codes; never Amazon's raw payload.
+      let reason;
+      try {
+        const data=await response.json();
+        reason=[data?.reason,...(Array.isArray(data?.errors)?data.errors.map(e=>e?.code):[])].find(code=>['AssociateNotEligible','AuthorizationFailed'].includes(code));
+      } catch {}
+      return fail(503,reason==='AssociateNotEligible'?'amazon_associate_not_eligible':reason==='AuthorizationFailed'?'amazon_authorization_failed':'amazon_access_denied');
+    }
     if(response.status===429){cooldown=Date.now()+60000;return fail(429,'amazon_rate_limited');}
     if(!response.ok)return fail(502,'amazon_lookup_failed');
     const data=await response.json();
