@@ -65,7 +65,7 @@ try {
     const replaceSelect=page.locator('.ux-compare-action-card select').first();
     const otherId=await replaceSelect.locator('option').nth(1).getAttribute('value');
     await replaceSelect.selectOption(otherId);
-    await Promise.all([page.waitForURL(url=>url.searchParams.get('compare')?.split(',').includes(otherId)),page.locator('.ux-compare-action-card button').first().click()]);
+    await Promise.all([page.waitForURL(url=>url.searchParams.get('compare')?.split(',').includes(otherId)),page.locator('.ux-compare-action-card [data-ux-replace]').first().click()]);
     await page.locator('#compare').waitFor({state:'visible'});
     assert.equal(await page.locator('#compare thead tr th').count(),3);
     const download=page.waitForEvent('download');await page.locator('.ux-image-save').click();assert.equal((await download).suggestedFilename(),'minna-comparison.png');

@@ -268,12 +268,12 @@
         const detail=document.createElement('a');detail.href=p.url;detail.textContent='商品詳細';
         const buy=document.createElement('a');buy.href='/rakuten/?q='+encodeURIComponent(p.name);buy.target='_blank';buy.rel='nofollow noopener noreferrer sponsored';buy.dataset.track='rakuten_click';buy.dataset.product=p.name;buy.dataset.category=category;buy.textContent='楽天のPRリンクを確認';
         const amazon=window.minnaAmazonLink?.(p.name,category,'comparison_table');
-        links.append(detail);if(amazon)links.append(amazon);links.append(buy);buy.dataset.placement='comparison_table';card.append(links);const prices=window.minnaPriceCheck?.(p.name);if(prices)card.append(prices);
+        links.append(detail);if(amazon)links.append(amazon);links.append(buy);buy.dataset.placement='comparison_table';card.append(links);
         if(candidates.length){
           const label=document.createElement('label');label.textContent='別の商品と入れ替える';
           const select=document.createElement('select');select.setAttribute('aria-label',p.name+'の入れ替え先');
           select.append(new Option('入れ替え先を選ぶ',''),...candidates.map(q=>new Option(q.name,q.id)));
-          const button=document.createElement('button');button.type='button';button.disabled=true;button.textContent='入れ替えて比較';select.addEventListener('change',()=>{button.disabled=!select.value});
+          const button=document.createElement('button');button.type='button';button.dataset.uxReplace='1';button.disabled=true;button.textContent='入れ替えて比較';select.addEventListener('change',()=>{button.disabled=!select.value});
           button.addEventListener('click',()=>{
             if(!candidates.some(q=>q.id===select.value))return;
             const next=ids.map((id,k)=>k===i?select.value:id);
@@ -284,6 +284,7 @@
           });
           label.append(select);card.append(label,button);
         }
+        const prices=window.minnaPriceCheck?.(p.name);if(prices)card.append(prices);
         grid.append(card);
       });slot.append(grid);
       const note=document.createElement('small');note.textContent='Amazon・楽天の検索結果では型番、色、仕様と最新価格を確認してください。入れ替えは新しい比較画面を開きます。';slot.append(note);
