@@ -267,7 +267,8 @@
         const links=document.createElement('div');links.className='ux-compare-action-links';
         const detail=document.createElement('a');detail.href=p.url;detail.textContent='商品詳細';
         const buy=document.createElement('a');buy.href='/rakuten/?q='+encodeURIComponent(p.name);buy.target='_blank';buy.rel='nofollow noopener noreferrer sponsored';buy.dataset.track='rakuten_click';buy.dataset.product=p.name;buy.dataset.category=category;buy.textContent='楽天のPRリンクを確認';
-        links.append(detail,buy);card.append(links);
+        const amazon=window.minnaAmazonLink?.(p.name,category,'comparison_table');
+        links.append(detail);if(amazon)links.append(amazon);links.append(buy);buy.dataset.placement='comparison_table';card.append(links);
         if(candidates.length){
           const label=document.createElement('label');label.textContent='別の商品と入れ替える';
           const select=document.createElement('select');select.setAttribute('aria-label',p.name+'の入れ替え先');
@@ -285,7 +286,7 @@
         }
         grid.append(card);
       });slot.append(grid);
-      const note=document.createElement('small');note.textContent='楽天の販売先・現在価格は照合後に確認できます。入れ替えは新しい比較画面を開きます。';slot.append(note);
+      const note=document.createElement('small');note.textContent='Amazon・楽天の検索結果では型番、色、仕様と最新価格を確認してください。入れ替えは新しい比較画面を開きます。';slot.append(note);
     });
   };
   const parseReferenceYen=v=>{const text=String(v||'').normalize('NFKC').trim();if(!/^(?:¥\s*[\d,]+|[\d,]+\s*円)$/.test(text))return null;const n=Number(text.replace(/[¥円,\s]/g,''));return Number.isSafeInteger(n)&&n>=0?n:null};
@@ -641,8 +642,10 @@
   };
   const resultMarkup=(p,withMemo=false)=>{
     const saved=favRead().some(f=>f.url===p.url);
+    const amazon=window.minnaAmazonLink?.(p.name,p.category||categoryOf(p.url),'finder_'+tab);
+    if(amazon)amazon.classList.add('ux-amazon-link');
     const memo=withMemo?'<details class="ux-note-edit"><summary>購入メモ</summary><label>自分用メモ（300文字まで）<textarea rows="2" maxlength="300">'+escapeHtml(readNotes()[p.url]||'')+'</textarea></label><button type="button" data-ux-note-save="'+escapeHtml(p.url)+'">メモを保存</button><small>このブラウザだけに保存します。</small></details>':'';
-    return '<div class="ux-result"><div class="ux-result-photo" data-rakuten-name="'+escapeHtml(p.name)+'"><span aria-hidden="true">📦</span></div><div><small>'+escapeHtml(p.categoryName||'商品')+(p.brand?' ・ '+escapeHtml(p.brand):'')+'</small><a href="'+escapeHtml(p.url)+'">'+escapeHtml(p.name)+'</a><small class="ux-result-price">楽天参考価格：未取得</small><a class="ux-rakuten-link" href="/rakuten/?q='+encodeURIComponent(p.name)+'" target="_blank" rel="nofollow noopener noreferrer" data-track="rakuten_click" data-product="'+escapeHtml(p.name)+'">楽天の販売先を確認（PR）</a>'+memo+'</div><button type="button" class="ux-select-btn" data-ux-select="'+escapeHtml(p.url)+'" data-ux-select-name="'+escapeHtml(p.name)+'" aria-pressed="false">比較</button><button type="button" data-ux-fav-url="'+escapeHtml(p.url)+'" data-ux-name="'+escapeHtml(p.name)+'" data-ux-category="'+escapeHtml(p.categoryName||'')+'" data-ux-brand="'+escapeHtml(p.brand||'')+'" aria-label="'+escapeHtml(p.name)+'のお気に入りを切り替える">'+(saved?'★':'☆')+'</button></div>';
+    return '<div class="ux-result"><div class="ux-result-photo" data-rakuten-name="'+escapeHtml(p.name)+'"><span aria-hidden="true">📦</span></div><div><small>'+escapeHtml(p.categoryName||'商品')+(p.brand?' ・ '+escapeHtml(p.brand):'')+'</small><a href="'+escapeHtml(p.url)+'">'+escapeHtml(p.name)+'</a><small class="ux-result-price">楽天参考価格：未取得</small>'+(amazon?.outerHTML||'')+'<a class="ux-rakuten-link" href="/rakuten/?q='+encodeURIComponent(p.name)+'" target="_blank" rel="nofollow noopener noreferrer" data-track="rakuten_click" data-product="'+escapeHtml(p.name)+'">楽天の販売先を確認（PR）</a>'+memo+'</div><button type="button" class="ux-select-btn" data-ux-select="'+escapeHtml(p.url)+'" data-ux-select-name="'+escapeHtml(p.name)+'" aria-pressed="false">比較</button><button type="button" data-ux-fav-url="'+escapeHtml(p.url)+'" data-ux-name="'+escapeHtml(p.name)+'" data-ux-category="'+escapeHtml(p.categoryName||'')+'" data-ux-brand="'+escapeHtml(p.brand||'')+'" aria-label="'+escapeHtml(p.name)+'のお気に入りを切り替える">'+(saved?'★':'☆')+'</button></div>';
   };
   // Lazily load Rakuten's original API images for visible search results only.
   let thumbObserver=null;

@@ -92,6 +92,20 @@ class TestAudit(unittest.TestCase):
             self.assertEqual(mock.call_count,1)
             self.assertIn("取得不可",out)
             self.assertNotIn("private",out)
+    def test_amazon_and_rakuten_report(self):
+        cur,prev=windows(date(2026,11,24))
+        metric=dict(clicks=0,impressions=0,ctr=0,position=0)
+        def response(dims, rows):
+            return {"dimensionHeaders":[{"name":d} for d in dims],"rows":[{"dimensionValues":[{"value":v} for v in values],"metricValues":[{"value":str(count)}]} for values,count in rows]}
+        events=response(["eventName"],[(["page_view"],100),(["amazon_click"],15),(["rakuten_click"],8)])
+        pages=response(["eventName","pagePath"],[(["amazon_click","/earphones/"],15),(["rakuten_click","/smartphones/"],8)])
+        analytics={"events":(events,events),"page":pages}
+        out=render(cur,prev,(metric,metric),{},analytics)
+        for value in ["Amazonクリック / ページ表示","15.0%","ページ別Amazonクリックイベント","/earphones/","ページ別楽天クリックイベント","/smartphones/"]:
+            self.assertIn(value,out)
+        public=safe_report(cur,prev,{"ページ":({},{})},analytics,None)
+        self.assertNotIn("15.0%",public)
+        self.assertNotIn("/earphones/",public)
     def test_event_ratio(self):
         self.assertEqual(event_ratio({"a":2,"b":8},"a","b"),"25.0%")
         self.assertEqual(event_ratio({"a":2,"b":0},"a","b"),"—")

@@ -25,6 +25,19 @@ try {
     await page.locator('#ux-search-launch').click();
     await page.locator('#ux-category-filter').selectOption('smartwatches');
     await page.waitForFunction(()=>document.querySelectorAll('[data-ux-select]').length>=2&&document.querySelector('[data-ux-select]').dataset.uxSelect.startsWith('/smartwatches/'));
+    const finderAmazon=page.locator('.ux-results a[data-track="amazon_click"]').first();
+    await finderAmazon.waitFor({state:'visible'});
+    const assertAmazon=async (link,placement)=>{
+      const href=new URL(await link.getAttribute('href'));
+      assert.equal(href.origin,'https://www.amazon.co.jp');
+      assert.equal(href.pathname,'/s');
+      assert.equal(href.searchParams.get('tag'),'minnahikaku-22');
+      assert.equal(href.searchParams.get('k'),await link.getAttribute('data-product'));
+      assert.match(await link.getAttribute('rel'),/\bsponsored\b/);
+      assert.equal(await link.getAttribute('data-placement'),placement);
+      assert.match(await link.innerText(),/PR/);
+    };
+    await assertAmazon(finderAmazon,'finder_search');
     const first=page.locator('[data-ux-select]').first();
     const firstUrl=await first.getAttribute('data-ux-select');
     await page.locator('[data-ux-fav-url]').first().click();
@@ -45,6 +58,9 @@ try {
     assert.equal(await page.locator('#compare thead tr th').count(),3);
     await page.locator('.ux-compare-actions a[data-track="rakuten_click"]').first().waitFor({state:'visible'});
     assert.equal(await page.locator('.ux-compare-actions a[data-track="rakuten_click"]').count(),2);
+    const amazonCompare=page.locator('.ux-compare-actions a[data-track="amazon_click"]');
+    assert.equal(await amazonCompare.count(),2);
+    for(const a of await amazonCompare.all()) await assertAmazon(a,'comparison_table');
     assert.match(await page.locator('.ux-compare-actions a[data-track="rakuten_click"]').first().getAttribute('href'),/^\/rakuten\/\?q=/);
     const replaceSelect=page.locator('.ux-compare-action-card select').first();
     const otherId=await replaceSelect.locator('option').nth(1).getAttribute('value');
@@ -54,6 +70,8 @@ try {
     assert.equal(await page.locator('#compare thead tr th').count(),3);
     const download=page.waitForEvent('download');await page.locator('.ux-image-save').click();assert.equal((await download).suggestedFilename(),'minna-comparison.png');
     await page.goto(base+firstUrl);await page.locator('.ux-detail-compare').waitFor({state:'visible'});
+    const detailAmazon=page.locator('.product-shop-box a[data-track="amazon_click"]').first();
+    await detailAmazon.waitFor({state:'visible'});await assertAmazon(detailAmazon,'product_detail');
     await page.locator('#ux-search-launch').click();await page.locator('[data-ux-tab="recent"]').click();
     await page.locator('.ux-results a[href="'+firstUrl+'"]').first().waitFor({state:'visible'});
     await page.locator('[data-ux-tab="guide"]').click();
@@ -109,6 +127,12 @@ try {
     assert.equal(await page.locator('.discovery-grid a[href*="/rice-cookers/compare/"]').count(),12);
     const catalog=await (await context.request.get(base+'/product-catalog.json')).json();
     assert.equal(catalog.length,700);
+    // Verify the actual link factory for every generated catalogue item without visiting Amazon.
+    const badAmazon=await page.evaluate(rows=>rows.filter(p=>{
+      const a=window.minnaAmazonLink(p.name,p.category,'audit'),u=new URL(a.href);
+      return u.origin!=='https://www.amazon.co.jp'||u.pathname!=='/s'||u.searchParams.get('tag')!=='minnahikaku-22'||u.searchParams.get('k')!==p.name.trim()||a.dataset.category!==p.category||!a.rel.split(' ').includes('sponsored');
+    }).map(p=>p.url),catalog);
+    assert.deepEqual(badAmazon,[]);
     assert.equal(new Set(catalog.map(p=>p.category)).size,29);
     for(const [key,count] of Object.entries({refrigerators:30,'washing-machines':27,televisions:31,'air-conditioners':27}))assert.equal(catalog.filter(p=>p.category===key).length,count);
     assert.equal(catalog.filter(p=>p.category==='mice').length,29);

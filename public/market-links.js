@@ -1,5 +1,6 @@
 (() => {
   const AMAZON_ASSOCIATE_TAG = 'minnahikaku-22';
+  const pageCategory = () => location.pathname.split('/').filter(Boolean)[0] || 'earphones';
   const GA_MEASUREMENT_ID = 'G-CZLLRFVS45';
   const amazonUrl = (name) => `https://www.amazon.co.jp/s?k=${encodeURIComponent(name)}&tag=${encodeURIComponent(AMAZON_ASSOCIATE_TAG)}`;
   // User-provided, Rakuten-generated link for A3957N11 (Midnight Black) only.
@@ -65,6 +66,17 @@
     return a;
   };
 
+  // One factory for every surface. Never invent ASINs, price or availability.
+  window.minnaAmazonLink = (name, category = '', placement = '') => {
+    const product = typeof name === 'string' ? name.trim() : '';
+    if (!product) return null;
+    const link = makeLink('Amazonで探す（PR）', amazonUrl(product), 'amazon', product);
+    link.dataset.category = category || pageCategory();
+    link.dataset.placement = placement || 'unknown';
+    link.dataset.linkKind = 'search';
+    link.setAttribute('aria-label', product + 'をAmazonで検索（PR・アフィリエイトリンク）');
+    return link;
+  };
   const syncRakutenAffiliateLinks = () => {
     document.querySelectorAll('.api-product-thumb[data-provider="rakuten"][data-product]').forEach((media) => {
       const name = media.dataset.product || '';
@@ -102,15 +114,15 @@
   };
 
   const enhanceRankingCards = () => {
-    document.querySelectorAll('.rank-card').forEach((card) => {
+    document.querySelectorAll('.rank-card,#list > article.card').forEach((card) => {
       if (card.querySelector('.market-links')) return;
-      const name = card.querySelector('.rank-main h3')?.textContent?.trim();
-      const actions = card.querySelector('.rank-actions');
+      const name = card.querySelector('h3')?.textContent?.trim();
+      const actions = card.querySelector('.rank-actions,.actions');
       if (!name || !actions) return;
       const wrap = document.createElement('div');
       wrap.className = 'market-links';
       wrap.append(
-        makeLink('Amazonで探す', amazonUrl(name), 'amazon', name),
+        window.minnaAmazonLink(name, pageCategory(), 'category_list'),
         makeLink('楽天で探す', rakutenUrl(name), 'rakuten', name),
       );
       actions.appendChild(wrap);
@@ -122,16 +134,27 @@
     const main = document.querySelector('.guide-main');
     const heading = main?.querySelector('h1');
     if (!main || !heading || main.querySelector('.product-shop-box')) return;
-    const name = heading.textContent.replace(/を比較.*$/,'').replace(/詳細.*$/,'').trim();
+    let name = '';
+    for (const script of document.querySelectorAll('script[type="application/ld+json"]')) {
+      try {
+        const data = JSON.parse(script.textContent);
+        const product = (data['@graph'] || [data]).find(item => item['@type'] === 'Product' && typeof item.name === 'string');
+        if (product?.name?.trim()) { name = product.name.trim(); break; }
+      } catch (_) {}
+    }
+    name ||= heading.textContent.replace(/を比較.*$/,'').replace(/詳細.*$/,'').trim();
+    if (!name) return;
     const summary = main.querySelector('.summary-box,.spec-table');
     const box = document.createElement('div');
     box.className = 'product-shop-box';
-    box.innerHTML = `<strong>${name}の販売先を探す</strong><p>価格は販売店やセールで変動します。購入前に最新価格を確認してください。</p>`;
+    const title = document.createElement('strong'); title.textContent = name + 'の販売先を探す';
+    const note = document.createElement('p'); note.textContent = '検索結果で型番・色・仕様と最新価格をご確認ください。';
+    box.append(title,note);
     const links = document.createElement('div');
     links.className = 'market-links market-links-wide';
-    links.append(makeLink('Amazonで探す', amazonUrl(name), 'amazon', name), makeLink('楽天で探す', rakutenUrl(name), 'rakuten', name));
+    links.append(window.minnaAmazonLink(name, pageCategory(), 'product_detail'), makeLink('楽天で探す', rakutenUrl(name), 'rakuten', name));
     box.appendChild(links);
-    if (summary) summary.insertAdjacentElement('afterend', box);
+    (summary || heading).insertAdjacentElement('afterend', box);
   };
 
   const enhanceComparePage = () => {
@@ -153,7 +176,7 @@
       label.textContent = name;
       const links = document.createElement('div');
       links.className = 'market-links';
-      links.append(makeLink('Amazon', amazonUrl(name), 'amazon', name), makeLink('楽天', rakutenUrl(name), 'rakuten', name));
+      links.append(window.minnaAmazonLink(name, pageCategory(), 'comparison_article'), makeLink('楽天', rakutenUrl(name), 'rakuten', name));
       row.append(label, links);
       box.appendChild(row);
     });
@@ -264,6 +287,8 @@
         category: el.dataset.category || '',
         path: location.pathname,
         affiliate: el.dataset.affiliate || '',
+        placement: el.dataset.placement || '',
+        link_kind: el.dataset.linkKind || '',
         link_url: el.href || '',
         link_text: el.textContent?.trim() || '',
       });
@@ -304,4 +329,7 @@
   window.addEventListener('DOMContentLoaded', scheduleRun, { once:true });
   const root = document.getElementById('root');
   if (root) new MutationObserver(scheduleRun).observe(root, { childList:true, subtree:true });
+  const list = document.getElementById('list');
+  if (list && !root?.contains(list)) new MutationObserver(scheduleRun).observe(list, { childList:true, subtree:true });
+  if (document.readyState !== 'loading') scheduleRun();
 })();

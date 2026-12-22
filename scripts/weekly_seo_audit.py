@@ -176,16 +176,18 @@ def render(cur,prev,whole,data,analytics=None,analytics_error=None):
           table(["イベント","直近28日","前28日"],[[event,nc[event],pc[event]] for event in EVENTS])])
         output.extend(["### 購入導線の参考指標（イベント数比、ユーザー転換率ではない）",
           table(["指標","直近28日","前28日"],[
+            ["Amazonクリック / ページ表示",event_ratio(nc,"amazon_click","page_view"),event_ratio(pc,"amazon_click","page_view")],
             ["楽天クリック / ページ表示",event_ratio(nc,"rakuten_click","page_view"),event_ratio(pc,"rakuten_click","page_view")],
             ["検索から比較開始 / 商品検索を開く",event_ratio(nc,"finder_compare_start","finder_open"),event_ratio(pc,"finder_compare_start","finder_open")]]),
           "同一ユーザーの行動順や購入を表す値ではなく、複数クリックで100%を超える場合があります。"])
-        by_page=defaultdict(int)
-        for item in ga_rows(analytics["page"]):
-            if item.get("eventName")=="rakuten_click":
-                by_page[item.get("pagePath","")]+=item["eventCount"]
-        output.extend(["### ページ別楽天クリックイベント（上位10件）",
-          table(["ページ","イベント数"],sorted(by_page.items(),key=lambda x:-x[1])[:10]),
-          "クリックイベントは成果報酬・購入件数ではありません。"])
+        for event,merchant in (("amazon_click","Amazon"),("rakuten_click","楽天")):
+            by_page=defaultdict(int)
+            for item in ga_rows(analytics["page"]):
+                if item.get("eventName")==event:
+                    by_page[item.get("pagePath","")]+=item["eventCount"]
+            output.extend([f"### ページ別{merchant}クリックイベント（取得行の上位10件）",
+              table(["ページ","イベント数"],sorted(by_page.items(),key=lambda x:-x[1])[:10])])
+        output.append("クリックイベントは成果報酬・購入件数ではありません。APIの取得行数制限により、ページ別の集計が一部に限られる場合があります。")
     output.extend(["## 判断","このワークフローは読み取り専用です。改善候補は人が確認し、必要最小限の編集・テスト・本番確認を経て反映してください。",
        "公開GitHubリポジトリではActionsレポートが第三者に閲覧される可能性があります。個人情報やAPI認証鍵は出力しません。"])
     return "\n\n".join(output)+"\n"
