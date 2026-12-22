@@ -109,6 +109,30 @@ try {
     await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('取得できません'));
     assert.equal(await page.locator('#offer').isVisible(),false);
     }
+    // Static purchase navigation works before JS, and hydration upgrades to exact products without duplication.
+    for(const [url,expected] of [
+      ['/over-ear-headphones/compare/soundcore-q20i-vs-soundcore-q30i/',['B0C3R4W7F7','B0DPX7W84T']],
+      ['/earphones/compare/earfun-air-pro-4-vs-soundcore-p42i/',['B0D4Z8KJXY','B0GZT5XM4R']]
+    ]){
+      const initial=await (await context.request.get(base+url)).text();
+      assert.ok(initial.includes('data-merchant-fallback="pair"'));
+      assert.ok(initial.includes('data-purchase-decision="1"'));
+      await page.goto(base+url);
+      const box=page.locator('.compare-shop-box');
+      await box.waitFor({state:'visible'});
+      assert.equal(await box.count(),1);
+      assert.equal(await page.locator('[data-merchant-fallback]').count(),0);
+      const buys=box.locator('a[data-track="amazon_click"]');
+      assert.equal(await buys.count(),2);
+      if(Date.now()<Date.parse('2027-06-21T00:00:00+09:00')){
+        assert.deepEqual((await buys.all()).length,2);
+        for(let i=0;i<expected.length;i++){
+          assert.equal(new URL(await buys.nth(i).getAttribute('href')).pathname,'/dp/'+expected[i]);
+          assert.equal(await buys.nth(i).getAttribute('data-placement'),'comparison_article');
+        }
+      }
+      for(const a of await box.locator('a[data-track="rakuten_click"]').all())assert.equal(await a.getAttribute('data-placement'),'comparison_article');
+    }
     await page.goto(base+'/earphones/products/earfun-air-pro-4/');
     await page.locator('.ux-detail-contents').waitFor({state:'visible'});
     const staticHtml=await (await context.request.get(base+'/earphones/products/earfun-air-pro-4/')).text();

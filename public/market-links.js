@@ -49,17 +49,18 @@
   };
   window.minnaTrack = track;
 
-  const makeLink = (label, href, cls, name) => {
+  const makeLink = (label, href, cls, name, placement='', category='') => {
     const a = document.createElement('a');
     a.className = `market-btn ${cls}`;
     const verified = cls === 'rakuten' ? verifiedRakutenUrl(name) : null;
     a.href = verified || href;
     a.target = '_blank';
     a.rel = cls === 'amazon' || verified ? 'nofollow noopener noreferrer sponsored' : 'nofollow noopener noreferrer';
-    a.textContent = verified ? (label === '楽天' ? '楽天（ブラック・PR）' : '楽天で見る（ブラック・PR）') : (cls === 'rakuten' ? '楽天のPRリンクを確認' : label);
+    a.textContent = verified ? (label === '楽天' ? '楽天（ブラック・PR）' : '楽天で見る（ブラック・PR）') : (cls === 'rakuten' ? '楽天で販売先を探す' : label);
     if (verified) { a.dataset.verifiedAffiliate = '1'; a.dataset.affiliate = 'rakuten'; a.dataset.affiliateVerified = '1'; }
     a.dataset.track = cls === 'amazon' ? 'amazon_click' : 'rakuten_click';
     a.dataset.product = name || '';
+    a.dataset.placement=placement||'other';a.dataset.category=category||pageCategory();
     if (cls === 'amazon') a.dataset.affiliate = 'amazon';
     if (cls === 'rakuten' && !verified) a.dataset.affiliateStatus = 'pending';
     if (name) a.setAttribute('aria-label', cls === 'amazon' ? `${name}をAmazonで見る（アフィリエイトリンク）` : `${name}を${label}`);
@@ -70,7 +71,18 @@
   // Variant (colour), present stock and current Amazon price were not verified.
   // Verified manufacturer link destinations 2026-12-23; expire after 180 days.
   const directAmazon = new Map([["soundcore liberty 5",{"asin":"B0DRVB48LJ","source":"https://www.ankerjapan.com/pages/2026-primeday"}],["soundcore sleep a30",{"asin":"B0F7RVW2QG","source":"https://www.ankerjapan.com/pages/2026-primeday"}],["soundcore p42i",{"asin":"B0GZT5XM4R","source":"https://www.ankerjapan.com/products/d1205?variant=46622331207841"}],["soundcore sport x20",{"asin":"B0CRVN23LP","source":"https://www.ankerjapan.com/products/A3968"}],["soundcore p31i",{"asin":"B0FNRS5WB2","source":"https://www.ankerjapan.com/products/d1202"}],["soundcore aerofit 2 pro",{"asin":"B0FMKFHBDY","source":"https://www.ankerjapan.com/products/a3875"}]]);
-  const directFor = (name,category) => category === 'earphones' && Date.now() < Date.parse('2027-06-21T00:00:00+09:00') ? directAmazon.get(name.trim().replace(/^Anker\s+/i,'').toLowerCase()) : null;
+  // Direct purchase links are independent of Creators API eligibility.
+  const additionalDirect = new Map([
+    ['earphones|earfun air pro 4',{asin:'B0D4Z8KJXY',source:'https://www.myearfun.com/jp/press-release/release-of-the-earfun-air-pro-4-a-truly-wireless-earphone-with-powerful-anc-and-high-resolution-audio-support-with-50db-reduction'}],
+    ['over-ear-headphones|soundcore q20i',{asin:'B0C3R4W7F7',source:'https://www.ankerjapan.com/products/a3004?variant=45005340934305'}],
+    ['over-ear-headphones|soundcore q30i',{asin:'B0DPX7W84T',source:'https://www.ankerjapan.com/products/a3028n14'}]
+  ]);
+  const priceApiAsins=new Set([...directAmazon.values()].map(x=>x.asin));
+  const directFor = (name,category) => {
+    if(Date.now()>=Date.parse('2027-06-21T00:00:00+09:00'))return null;
+    const key=String(name||'').trim().replace(/^Anker\s+/i,'').toLowerCase();
+    return additionalDirect.get(category+'|'+key)||(category==='earphones'?directAmazon.get(key):null);
+  };
   // One factory for every surface. Never invent ASINs, price or availability.
   window.minnaAmazonLink = (name, category = '', placement = '') => {
     const product = typeof name === 'string' ? name.trim() : '';
@@ -105,10 +117,10 @@
     });
     wrap.append(amazon);
     const verified=directFor(String(name||''),pageCategory());
-    if(verified){
+    if(verified&&priceApiAsins.has(verified.asin)){
       const check=document.createElement('a');check.className='merchant-link-source';
       check.href='/amazon-price/?asin='+encodeURIComponent(verified.asin);
-      check.textContent='Amazon公式APIで価格を確認（専用ページ）';
+      check.textContent='Amazon公式APIで価格を確認（利用条件により取得できない場合あり）';
       wrap.append(check);
     }
     wrap.append(rakuten,refresh);return wrap;
@@ -159,7 +171,7 @@
       wrap.className = 'market-links';
       wrap.append(
         window.minnaAmazonLink(name, pageCategory(), 'category_list'),
-        makeLink('楽天で探す', rakutenUrl(name), 'rakuten', name),
+        makeLink('楽天で探す', rakutenUrl(name), 'rakuten', name,'category_list'),
       );
       actions.appendChild(wrap);
     });
@@ -170,12 +182,13 @@
     const main = document.querySelector('.guide-main');
     const heading = main?.querySelector('h1');
     if (!main || !heading || main.querySelector('.product-shop-box')) return;
-    let name = '';
+    const fallback=main.querySelector('[data-merchant-fallback="product"]');
+    let name = fallback?.querySelector('[data-merchant-product]')?.dataset.merchantProduct||'';
     for (const script of document.querySelectorAll('script[type="application/ld+json"]')) {
       try {
         const data = JSON.parse(script.textContent);
         const product = (data['@graph'] || [data]).find(item => item['@type'] === 'Product' && typeof item.name === 'string');
-        if (product?.name?.trim()) { name = product.name.trim(); break; }
+        if (!name&&product?.name?.trim()) { name = product.name.trim(); break; }
       } catch (_) {}
     }
     name ||= heading.textContent.replace(/を比較.*$/,'').replace(/詳細.*$/,'').trim();
@@ -183,15 +196,15 @@
     const summary = main.querySelector('.summary-box,.spec-table');
     const box = document.createElement('div');
     box.className = 'product-shop-box';
-    const title = document.createElement('strong'); title.textContent = name + 'の販売先を探す';
-    const note = document.createElement('p'); note.textContent = '検索結果で型番・色・仕様と最新価格をご確認ください。';
+    const title = document.createElement('strong'); title.textContent = name + 'の最新価格・販売先を確認';
+    const note = document.createElement('p'); note.textContent = '購入先のリンクには広告が含まれます。型番・色・送料・保証・最新価格は販売ページでご確認ください。';
     box.append(title,note);
     const links = document.createElement('div');
     links.className = 'market-links market-links-wide';
-    links.append(window.minnaAmazonLink(name, pageCategory(), 'product_detail'), makeLink('楽天で探す', rakutenUrl(name), 'rakuten', name));
+    links.append(window.minnaAmazonLink(name, pageCategory(), 'product_detail'), makeLink('楽天で探す', rakutenUrl(name), 'rakuten', name,'product_detail'));
     box.append(links,window.minnaPriceCheck(name));
     const direct=directFor(name,pageCategory());if(direct){const evidence=document.createElement('a');evidence.className='merchant-link-source';evidence.href=direct.source;evidence.target='_blank';evidence.rel='noopener noreferrer';evidence.textContent='Amazonリンクの出典（メーカー公式）';box.append(evidence);}
-    (summary || heading).insertAdjacentElement('afterend', box);
+    if(fallback)fallback.replaceWith(box);else (summary || heading).insertAdjacentElement('afterend', box);
   };
 
   const enhanceComparePage = () => {
@@ -200,12 +213,13 @@
     const heading = main?.querySelector('h1');
     if (!main || !heading || main.querySelector('.compare-shop-box')) return;
     const raw = (heading.innerText || heading.textContent).replace(/を比較.*$/,'').replace(/\s+/g,' ').trim();
-    let names = raw.split(/\s+vs\s+/i).map((v) => v.trim()).filter(Boolean);
+    const fallback=main.querySelector('[data-merchant-fallback="pair"]');
+    let names=fallback?[...fallback.querySelectorAll('[data-merchant-product]')].map(el=>el.dataset.merchantProduct):raw.split(/\s+vs\s+/i).map((v) => v.trim()).filter(Boolean);
     if (names.length < 2 && raw.includes('と')) names = raw.split('と').map((v) => v.trim()).filter(Boolean);
     if (names.length < 2) return;
     const box = document.createElement('div');
     box.className = 'product-shop-box compare-shop-box';
-    box.innerHTML = '<strong>2製品の販売先を確認</strong>';
+    box.innerHTML = '<strong>2製品の最新価格・販売先を確認</strong><p>広告リンクを含みます。色・型番・送料・保証・価格は販売ページで確認してください。</p>';
     names.slice(0,2).forEach((name) => {
       const row = document.createElement('div');
       row.className = 'compare-market-row';
@@ -213,11 +227,11 @@
       label.textContent = name;
       const links = document.createElement('div');
       links.className = 'market-links';
-      links.append(window.minnaAmazonLink(name, pageCategory(), 'comparison_article'), makeLink('楽天', rakutenUrl(name), 'rakuten', name));
+      links.append(window.minnaAmazonLink(name, pageCategory(), 'comparison_article'), makeLink('楽天', rakutenUrl(name), 'rakuten', name,'comparison_article'));
       row.append(label, links, window.minnaPriceCheck(name));
       box.appendChild(row);
     });
-    (main.querySelector('.lead') || heading).insertAdjacentElement('afterend', box);
+    if(fallback)fallback.replaceWith(box);else (main.querySelector('.lead') || heading).insertAdjacentElement('afterend', box);
   };
 
   const enhanceFooter = () => {

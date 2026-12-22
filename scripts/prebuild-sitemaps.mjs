@@ -24,3 +24,4 @@ run('scripts/enhance-buying-navigation.mjs', 'public');
 run('scripts/generate-editorial-guides.mjs', 'public');
 run('scripts/enhance-merchant-guides.mjs', 'public');
 run('scripts/enable-site-experience.mjs', 'public');
+run('scripts/enhance-purchase-intent.mjs', 'public');
