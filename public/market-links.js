@@ -84,8 +84,8 @@
     link.setAttribute('aria-label', product + (exact ? 'のAmazon商品ページを確認（色・型番要確認、PR）' : 'をAmazonで検索（PR・アフィリエイトリンク）'));
     return link;
   };
-  // On-demand lookup through the existing rate-limited Rakuten client. No Amazon
-  // price is requested or inferred; no extra API request during rendering.
+  // Keep Amazon featured offers separate from cross-merchant price comparisons.
+  // The dedicated Amazon-only page fetches on demand; no extra request during rendering.
   window.minnaPriceCheck = (name) => {
     const wrap=document.createElement('div');
     wrap.className='merchant-price-check';
@@ -103,7 +103,15 @@
       }catch{rakuten.textContent='楽天：現在取得できません。販売ページで最新価格をご確認ください。';}
       finally{refresh.disabled=false;}
     });
-    wrap.append(amazon,rakuten,refresh);return wrap;
+    wrap.append(amazon);
+    const verified=directFor(String(name||''),pageCategory());
+    if(verified){
+      const check=document.createElement('a');check.className='merchant-link-source';
+      check.href='/amazon-price/?asin='+encodeURIComponent(verified.asin);
+      check.textContent='Amazon公式APIで価格を確認（専用ページ）';
+      wrap.append(check);
+    }
+    wrap.append(rakuten,refresh);return wrap;
   };
   const syncRakutenAffiliateLinks = () => {
     document.querySelectorAll('.api-product-thumb[data-provider="rakuten"][data-product]').forEach((media) => {

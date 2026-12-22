@@ -9,7 +9,7 @@ try {
   browser=await chromium.launch({headless:true});
   for(const [name,options] of [['desktop',{viewport:{width:1280,height:900}}],['mobile',devices['Pixel 7']]]){
     const context=await browser.newContext({...options,acceptDownloads:true});
-    await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin!==base)return route.abort();if(url.pathname==='/api/product-media')return route.fulfill({status:404,contentType:'application/json',body:'{"ok":false,"error":"rakuten_no_result"}'});return route.continue()});
+    await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin!==base)return route.abort();if(url.pathname==='/api/amazon-price'){const asin=url.searchParams.get('asin');return route.fulfill({status:asin==='B0DRVB48LJ'?200:503,contentType:'application/json',body:JSON.stringify(asin==='B0DRVB48LJ'?{ok:true,result:{provider:'amazon',asin,title:'Anker Soundcore Liberty 5 (テスト)',url:'https://www.amazon.co.jp/dp/'+asin+'?tag=minnahikaku-22',price:12345,currency:'JPY',kind:'featured_new_offer',observedAt:Date.now()}}:{ok:false,error:'amazon_access_denied'})})}if(url.pathname==='/api/product-media')return route.fulfill({status:404,contentType:'application/json',body:'{"ok":false,"error":"rakuten_no_result"}'});return route.continue()});
     const page=await context.newPage();page.setDefaultTimeout(15000);
     await page.goto(base+'/');
     assert.equal(await page.locator('section[aria-label="用途別カテゴリ"] a').count(),31);
@@ -94,6 +94,21 @@ try {
     assert.match(await page.locator('.ux-budget-total').innerText(),/円/);
     await page.getByLabel('比較項目の並び順').selectOption('バッテリー');
     assert.match(await page.locator('.compare-panel tbody tr').first().innerText(),/バッテリー/);
+    if(Date.now()<Date.parse('2027-06-21T00:00:00+09:00')){
+    // Amazon price page is isolated; use simulated API success and denial, never actual Amazon calls.
+    await page.goto(base+'/earphones/products/soundcore-liberty-5/');
+    const amazonPriceLink=page.locator('.merchant-price-check a[href="/amazon-price/?asin=B0DRVB48LJ"]').first();
+    await amazonPriceLink.waitFor({state:'visible'});await amazonPriceLink.click();
+    await page.locator('#refresh').click();
+    await page.locator('#offer').waitFor({state:'visible'});
+    assert.match(await page.locator('#price').innerText(),/12,345/);
+    assert.equal(await page.locator('#buy').getAttribute('href'),'https://www.amazon.co.jp/dp/B0DRVB48LJ?tag=minnahikaku-22');
+    assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex,follow');
+    assert.doesNotMatch(await page.locator('main').innerText(),/楽天/);
+    await page.goto(base+'/amazon-price/?asin=B0F7RVW2QG');await page.locator('#refresh').click();
+    await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('取得できません'));
+    assert.equal(await page.locator('#offer').isVisible(),false);
+    }
     await page.goto(base+'/earphones/products/earfun-air-pro-4/');
     await page.locator('.ux-detail-contents').waitFor({state:'visible'});
     const staticHtml=await (await context.request.get(base+'/earphones/products/earfun-air-pro-4/')).text();

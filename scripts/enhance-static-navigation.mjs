@@ -128,6 +128,8 @@ let pairSummaries = 0;
 let trustBoxes = 0;
 for (const file of walk(targetDir)) {
   const pathname = pathnameFor(file);
+  // Keep the Amazon-only featured-price utility outside comparison navigation.
+  if(pathname==='/amazon-price/')continue;
   let html = fs.readFileSync(file, 'utf8');
   const before = html;
 
