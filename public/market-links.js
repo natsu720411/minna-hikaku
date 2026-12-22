@@ -66,16 +66,44 @@
     return a;
   };
 
+  // Manufacturer Japan website explicitly links each exact model to this ASIN.
+  // Variant (colour), present stock and current Amazon price were not verified.
+  // Verified manufacturer link destinations 2026-12-23; expire after 180 days.
+  const directAmazon = new Map([["soundcore liberty 5",{"asin":"B0DRVB48LJ","source":"https://www.ankerjapan.com/pages/2026-primeday"}],["soundcore sleep a30",{"asin":"B0F7RVW2QG","source":"https://www.ankerjapan.com/pages/2026-primeday"}],["soundcore p42i",{"asin":"B0GZT5XM4R","source":"https://www.ankerjapan.com/products/d1205?variant=46622331207841"}],["soundcore sport x20",{"asin":"B0CRVN23LP","source":"https://www.ankerjapan.com/products/A3968"}],["soundcore p31i",{"asin":"B0FNRS5WB2","source":"https://www.ankerjapan.com/products/d1202"}],["soundcore aerofit 2 pro",{"asin":"B0FMKFHBDY","source":"https://www.ankerjapan.com/products/a3875"}]]);
+  const directFor = (name,category) => category === 'earphones' && Date.now() < Date.parse('2027-06-21T00:00:00+09:00') ? directAmazon.get(name.trim().replace(/^Anker\s+/i,'').toLowerCase()) : null;
   // One factory for every surface. Never invent ASINs, price or availability.
   window.minnaAmazonLink = (name, category = '', placement = '') => {
     const product = typeof name === 'string' ? name.trim() : '';
     if (!product) return null;
-    const link = makeLink('Amazonで探す（PR）', amazonUrl(product), 'amazon', product);
+    const exact = directFor(product,category || pageCategory());
+    const link = makeLink(exact ? 'Amazon商品ページ（PR）' : 'Amazonで探す（PR）', exact ? 'https://www.amazon.co.jp/dp/'+exact.asin+'?tag='+encodeURIComponent(AMAZON_ASSOCIATE_TAG) : amazonUrl(product), 'amazon', product);
     link.dataset.category = category || pageCategory();
     link.dataset.placement = placement || 'unknown';
-    link.dataset.linkKind = 'search';
-    link.setAttribute('aria-label', product + 'をAmazonで検索（PR・アフィリエイトリンク）');
+    link.dataset.linkKind = exact ? 'detail' : 'search';
+    if(exact){link.dataset.linkSource=exact.source;link.title='メーカー公式サイトに掲載された商品リンクです。色・型番・販売状況をご確認ください。';}
+    link.setAttribute('aria-label', product + (exact ? 'のAmazon商品ページを確認（色・型番要確認、PR）' : 'をAmazonで検索（PR・アフィリエイトリンク）'));
     return link;
+  };
+  // On-demand lookup through the existing rate-limited Rakuten client. No Amazon
+  // price is requested or inferred; no extra API request during rendering.
+  window.minnaPriceCheck = (name) => {
+    const wrap=document.createElement('div');
+    wrap.className='merchant-price-check';
+    const amazon=document.createElement('small');amazon.textContent='Amazon：価格は販売ページで確認';
+    const rakuten=document.createElement('small');rakuten.textContent='楽天：最新参考価格は未取得';rakuten.setAttribute('role','status');
+    const refresh=document.createElement('button');refresh.type='button';refresh.textContent='楽天の参考価格を取得';
+    refresh.addEventListener('click',async()=>{
+      if(typeof window.minnaRakutenMediaLookup!=='function'){rakuten.textContent='楽天：取得機能の準備中。少し待って再試行してください。';return;}
+      refresh.disabled=true;rakuten.textContent='楽天：確認中…';
+      try{
+        const result=await window.minnaRakutenMediaLookup(name);
+        const price=Number(result?.price),time=result?.observedAt;
+        if(result?.provider!=='rakuten'||!Number.isFinite(price)||price<=0||!Number.isFinite(time)||time>Date.now()+60000||Date.now()-time>=30*60*1000) throw Error('unavailable');
+        rakuten.textContent='楽天参考：¥'+Math.round(price).toLocaleString('ja-JP')+'（'+new Date(time).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+'取得・送料等別途確認）';
+      }catch{rakuten.textContent='楽天：現在取得できません。販売ページで最新価格をご確認ください。';}
+      finally{refresh.disabled=false;}
+    });
+    wrap.append(amazon,rakuten,refresh);return wrap;
   };
   const syncRakutenAffiliateLinks = () => {
     document.querySelectorAll('.api-product-thumb[data-provider="rakuten"][data-product]').forEach((media) => {
@@ -153,7 +181,8 @@
     const links = document.createElement('div');
     links.className = 'market-links market-links-wide';
     links.append(window.minnaAmazonLink(name, pageCategory(), 'product_detail'), makeLink('楽天で探す', rakutenUrl(name), 'rakuten', name));
-    box.appendChild(links);
+    box.append(links,window.minnaPriceCheck(name));
+    const direct=directFor(name,pageCategory());if(direct){const evidence=document.createElement('a');evidence.className='merchant-link-source';evidence.href=direct.source;evidence.target='_blank';evidence.rel='noopener noreferrer';evidence.textContent='Amazonリンクの出典（メーカー公式）';box.append(evidence);}
     (summary || heading).insertAdjacentElement('afterend', box);
   };
 
@@ -177,7 +206,7 @@
       const links = document.createElement('div');
       links.className = 'market-links';
       links.append(window.minnaAmazonLink(name, pageCategory(), 'comparison_article'), makeLink('楽天', rakutenUrl(name), 'rakuten', name));
-      row.append(label, links);
+      row.append(label, links, window.minnaPriceCheck(name));
       box.appendChild(row);
     });
     (main.querySelector('.lead') || heading).insertAdjacentElement('afterend', box);
@@ -276,12 +305,32 @@
     }
   };
 
+  // Measure one view and one first click per merchant/product/placement on this page.
+  // These are deduplicated link interactions, never sales or unique users.
+  const ctaSelector='a.market-btn[data-track="amazon_click"],a.market-btn[data-track="rakuten_click"],a.ux-rakuten-link[data-track="rakuten_click"],a[data-placement="comparison_table"][data-track="rakuten_click"]';
+  const viewedCtas=new Set(),clickedCtas=new Set(),observedCtas=new WeakSet();
+  const ctaKey=a=>{const product=a.dataset.product?.trim();if(!product||product.length>150)return null;const merchant=a.dataset.track==='amazon_click'?'amazon':'rakuten';return {merchant,product,placement:a.dataset.placement||'other',category:a.dataset.category||pageCategory(),key:JSON.stringify([merchant,product,a.dataset.placement||'other'])};};
+  const countCta=(a,click=false)=>{
+    const c=ctaKey(a);if(!c||document.visibilityState==='hidden')return;
+    const params={product:c.product,category:c.category,placement:c.placement,link_kind:a.dataset.linkKind||'other'};
+    if(!viewedCtas.has(c.key)){viewedCtas.add(c.key);track(c.merchant+'_cta_view',params);}
+    if(click&&!clickedCtas.has(c.key)){clickedCtas.add(c.key);track(c.merchant+'_cta_click',params);}
+  };
+  const observeCtas=()=>{
+    if(typeof IntersectionObserver==='undefined'||!document.body)return;
+    const observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting&&e.intersectionRatio>=0.5){countCta(e.target);observer.unobserve(e.target);}},{threshold:0.5});
+    const scan=(root)=>{if(root.nodeType!==1)return;const links=[...(root.matches?.(ctaSelector)?[root]:[]),...root.querySelectorAll(ctaSelector)];for(const a of links)if(!observedCtas.has(a)){observedCtas.add(a);observer.observe(a);}};
+    scan(document.body);
+    new MutationObserver(records=>{for(const r of records)for(const node of r.addedNodes)scan(node);}).observe(document.body,{childList:true,subtree:true});
+  };
   const bindTracking = () => {
     if (document.documentElement.dataset.trackingBound) return;
     document.documentElement.dataset.trackingBound = '1';
+    observeCtas();
     document.addEventListener('click', (event) => {
       const el = event.target.closest('[data-track],a[target="_blank"],.compare-btn,.dock-btn,.detail-link');
       if (!el) return;
+      if(el.matches(ctaSelector))countCta(el,true);
       if (el.dataset.track) track(el.dataset.track, {
         product: el.dataset.product || '',
         category: el.dataset.category || '',

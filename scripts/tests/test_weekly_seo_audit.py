@@ -6,8 +6,11 @@ from datetime import date
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from weekly_seo_audit import windows, totals, indexed, candidates, ga_rows, render, api, safe_report, discover_ga4_property, event_ratio, overlap_candidates, inspect_sample
+from weekly_seo_audit import windows, totals, indexed, candidates, ga_rows, render, api, safe_report, discover_ga4_property, event_ratio, overlap_candidates, inspect_sample, product_demand
 class TestAudit(unittest.TestCase):
+    def test_product_demand(self):
+        rows={("https://minna-hikaku.vercel.app/earphones/products/test/",):{"impressions":35},("https://other.example/earphones/products/test/",):{"impressions":500},("https://minna-hikaku.vercel.app/earphones/products/test/?q=private",):{"impressions":500}}
+        self.assertEqual(product_demand(rows),[("/earphones/products/test/",35)])
     def test_windows(self):
         current,previous=windows(date(2026,11,24))
         self.assertEqual(tuple(map(str,current)),("2026-10-25","2026-11-21"))
@@ -97,12 +100,14 @@ class TestAudit(unittest.TestCase):
         metric=dict(clicks=0,impressions=0,ctr=0,position=0)
         def response(dims, rows):
             return {"dimensionHeaders":[{"name":d} for d in dims],"rows":[{"dimensionValues":[{"value":v} for v in values],"metricValues":[{"value":str(count)}]} for values,count in rows]}
-        events=response(["eventName"],[(["page_view"],100),(["amazon_click"],15),(["rakuten_click"],8)])
+        events=response(["eventName"],[(["page_view"],100),(["amazon_click"],15),(["rakuten_click"],8),(["amazon_cta_view"],10),(["amazon_cta_click"],2)])
         pages=response(["eventName","pagePath"],[(["amazon_click","/earphones/"],15),(["rakuten_click","/smartphones/"],8)])
         analytics={"events":(events,events),"page":pages}
         out=render(cur,prev,(metric,metric),{},analytics)
         for value in ["Amazonクリック / ページ表示","15.0%","ページ別Amazonクリックイベント","/earphones/","ページ別楽天クリックイベント","/smartphones/"]:
             self.assertIn(value,out)
+        self.assertIn("Amazon CTA初回クリック / CTA表示",out)
+        self.assertIn("20.0%",out)
         public=safe_report(cur,prev,{"ページ":({},{})},analytics,None)
         self.assertNotIn("15.0%",public)
         self.assertNotIn("/earphones/",public)

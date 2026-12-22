@@ -153,3 +153,6 @@ html[data-minna-theme="dark"] :is(button,a,input,select,textarea,summary):focus-
 .ux-result .ux-amazon-link{display:inline-flex;align-items:center;min-height:36px;max-width:100%;margin:5px 5px 0 0;padding:5px 8px;border:1px solid #deb985;background:#fff8ec;color:#684409;border-radius:7px;font-size:11px;line-height:1.4;white-space:normal;text-decoration:none}
 .ux-compare-action-links a[data-track="amazon_click"]{color:#684409;background:#fff8ec;border-color:#deb985;font-size:12px;min-height:40px}
 html[data-minna-theme="dark"] .ux-result .ux-amazon-link,html[data-minna-theme="dark"] .ux-compare-action-links a[data-track="amazon_click"]{background:#48351f!important;color:#ffe0ac!important;border-color:#84633a!important}
+
+/* Merchant prices: two independent sources, no implied live Amazon price. */
+.merchant-price-check{display:grid;gap:5px;min-width:0;margin:9px 0;color:inherit;grid-column:1/-1}.merchant-price-check small{display:block;font-size:12px;overflow-wrap:anywhere;line-height:1.5}.merchant-price-check button{justify-self:start;max-width:100%;min-height:36px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;padding:5px 10px;cursor:pointer;font:inherit;font-size:12px}.merchant-price-check button:disabled{opacity:.6;cursor:wait}.merchant-link-source{display:inline-block;font-size:12px;margin-top:5px}

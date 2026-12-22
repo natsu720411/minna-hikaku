@@ -30,9 +30,9 @@ try {
     const assertAmazon=async (link,placement)=>{
       const href=new URL(await link.getAttribute('href'));
       assert.equal(href.origin,'https://www.amazon.co.jp');
-      assert.equal(href.pathname,'/s');
       assert.equal(href.searchParams.get('tag'),'minnahikaku-22');
-      assert.equal(href.searchParams.get('k'),await link.getAttribute('data-product'));
+      if((await link.getAttribute('data-link-kind'))==='detail'){assert.match(href.pathname,/^\/dp\/[A-Z0-9]{10}$/);assert.match(await link.getAttribute('data-link-source'),/^https:\/\/www\.ankerjapan\.com\//);}
+      else {assert.equal(href.pathname,'/s');assert.equal(href.searchParams.get('k'),await link.getAttribute('data-product'));}
       assert.match(await link.getAttribute('rel'),/\bsponsored\b/);
       assert.equal(await link.getAttribute('data-placement'),placement);
       assert.match(await link.innerText(),/PR/);
@@ -72,6 +72,13 @@ try {
     await page.goto(base+firstUrl);await page.locator('.ux-detail-compare').waitFor({state:'visible'});
     const detailAmazon=page.locator('.product-shop-box a[data-track="amazon_click"]').first();
     await detailAmazon.waitFor({state:'visible'});await assertAmazon(detailAmazon,'product_detail');
+    const priceBox=page.locator('.product-shop-box .merchant-price-check').first();
+    await priceBox.waitFor({state:'visible'});
+    assert.match(await priceBox.innerText(),/Amazon：価格は販売ページで確認/);
+    await page.waitForFunction(()=>typeof window.minnaRakutenMediaLookup==='function');
+    await priceBox.locator('button').click();
+    await page.waitForFunction(()=>document.querySelector('.product-shop-box .merchant-price-check [role=status]')?.textContent.includes('取得できません'));
+    assert.ok(await priceBox.locator('button').isEnabled());
     await page.locator('#ux-search-launch').click();await page.locator('[data-ux-tab="recent"]').click();
     await page.locator('.ux-results a[href="'+firstUrl+'"]').first().waitFor({state:'visible'});
     await page.locator('[data-ux-tab="guide"]').click();
@@ -130,7 +137,7 @@ try {
     // Verify the actual link factory for every generated catalogue item without visiting Amazon.
     const badAmazon=await page.evaluate(rows=>rows.filter(p=>{
       const a=window.minnaAmazonLink(p.name,p.category,'audit'),u=new URL(a.href);
-      return u.origin!=='https://www.amazon.co.jp'||u.pathname!=='/s'||u.searchParams.get('tag')!=='minnahikaku-22'||u.searchParams.get('k')!==p.name.trim()||a.dataset.category!==p.category||!a.rel.split(' ').includes('sponsored');
+      return u.origin!=='https://www.amazon.co.jp'||u.searchParams.get('tag')!=='minnahikaku-22'||(a.dataset.linkKind==='detail'?!/^\/dp\/[A-Z0-9]{10}$/.test(u.pathname):u.pathname!=='/s'||u.searchParams.get('k')!==p.name.trim())||a.dataset.category!==p.category||!a.rel.split(' ').includes('sponsored');
     }).map(p=>p.url),catalog);
     assert.deepEqual(badAmazon,[]);
     assert.equal(new Set(catalog.map(p=>p.category)).size,29);

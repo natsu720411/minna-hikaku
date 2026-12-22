@@ -22,4 +22,5 @@ run('scripts/enhance-product-seo.mjs', 'public');
 run('scripts/build-product-catalog.mjs', 'public');
 run('scripts/enhance-buying-navigation.mjs', 'public');
 run('scripts/generate-editorial-guides.mjs', 'public');
+run('scripts/enhance-merchant-guides.mjs', 'public');
 run('scripts/enable-site-experience.mjs', 'public');

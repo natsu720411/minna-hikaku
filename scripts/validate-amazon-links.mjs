@@ -21,9 +21,15 @@ function verify(name,category){
   const a=window.minnaAmazonLink(name,category,'audit');
   const u=new URL(a.href);
   assert.equal(u.origin,'https://www.amazon.co.jp');
-  assert.equal(u.pathname,'/s');
-  assert.deepEqual([...u.searchParams.keys()],['k','tag']);
-  assert.equal(u.searchParams.get('k'),name.trim());
+  if(a.dataset.linkKind==='detail'){
+    assert.equal(category,'earphones');assert.match(u.pathname,/^\/dp\/[A-Z0-9]{10}$/);
+    assert.deepEqual([...u.searchParams.keys()],['tag']);assert.match(a.dataset.linkSource,/^https:\/\/www\.ankerjapan\.com\//);
+  }else{
+    assert.equal(a.dataset.linkKind,'search');
+    assert.equal(u.pathname,'/s');
+    assert.deepEqual([...u.searchParams.keys()],['k','tag']);
+    assert.equal(u.searchParams.get('k'),name.trim());
+  }
   assert.equal(u.searchParams.get('tag'),'minnahikaku-22');
   assert.equal(a.dataset.track,'amazon_click');
   assert.equal(a.dataset.affiliate,'amazon');
@@ -33,7 +39,19 @@ function verify(name,category){
   assert.ok(a.rel.split(' ').includes('sponsored'));
   assert.match(a.textContent,/PR/);
 }
-for(const p of catalog)verify(p.name,p.category);
+const expected=new Map([["Soundcore Liberty 5","B0DRVB48LJ"],["Soundcore Sleep A30","B0F7RVW2QG"],["Soundcore P42i","B0GZT5XM4R"],["Soundcore Sport X20","B0CRVN23LP"],["Soundcore P31i","B0FNRS5WB2"],["Soundcore AeroFit 2 Pro","B0FMKFHBDY"]]);
+let directCount=0;
+for(const p of catalog){verify(p.name,p.category);const a=window.minnaAmazonLink(p.name,p.category,'audit');if(a.dataset.linkKind==='detail'){directCount++;assert.equal(new URL(a.href).pathname,'/dp/'+expected.get(p.name.replace(/^Anker\s+/i,'')));}}
+if(Date.now()<Date.parse('2027-06-21T00:00:00+09:00')){
+  for(const [name,asin] of expected){const a=window.minnaAmazonLink(name,'earphones','audit');assert.equal(new URL(a.href).pathname,'/dp/'+asin);}
+  assert.ok(directCount>=6,'Expected all six manufacturer-linked catalogue models');
+}
+for(const [name,category] of [['Soundcore Liberty 5 Pro','earphones'],['Soundcore Liberty 5 ブラック','earphones'],['Soundcore Liberty 5','smartphones']])assert.equal(window.minnaAmazonLink(name,category,'audit').dataset.linkKind,'search');
 verify('型番 A+B & C/2 #1?','test');
 verify('日本語（限定色）','test');
-console.log('Amazon link audit: '+catalog.length+' catalogue products, approved tag, destination, encoding and PR labels verified offline.');
+for(const guide of ['purchase-price-check','popular-products','earphones/soundcore-previous-models']){
+  const html=fs.readFileSync(path.join(dir,guide,'index.html'),'utf8');
+  assert.ok(html.includes('data-merchant-guide="1"'));assert.ok(html.includes('https://minna-hikaku.vercel.app/'+guide+'/'));
+  assert.ok(fs.readFileSync(path.join(dir,'sitemap-guides.xml'),'utf8').includes('<loc>https://minna-hikaku.vercel.app/'+guide+'/</loc>'));
+}
+console.log('Amazon link audit: '+catalog.length+' catalogue products; '+directCount+' manufacturer-linked models; approved tag, destination, encoding, PR labels, buyer guides and sitemap verified offline.');

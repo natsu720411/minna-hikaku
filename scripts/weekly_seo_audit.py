@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 SITE="https://minna-hikaku.vercel.app/"
 HOST="minna-hikaku.vercel.app"
-EVENTS=("page_view","finder_open","finder_filter","finder_compare_start","finder_guide_start","finder_upgrade_start","comparison_image_save","compare_action","detail_click","rakuten_click","amazon_click","category_click","catalog_filter")
+EVENTS=("page_view","finder_open","finder_filter","finder_compare_start","finder_guide_start","finder_upgrade_start","comparison_image_save","compare_action","detail_click","rakuten_click","amazon_click","amazon_cta_view","amazon_cta_click","rakuten_cta_view","rakuten_cta_click","category_click","catalog_filter")
 def windows(today=None):
     today=today or datetime.now(ZoneInfo("Asia/Tokyo")).date()
     end=today-timedelta(days=3)
@@ -176,6 +176,8 @@ def render(cur,prev,whole,data,analytics=None,analytics_error=None):
           table(["イベント","直近28日","前28日"],[[event,nc[event],pc[event]] for event in EVENTS])])
         output.extend(["### 購入導線の参考指標（イベント数比、ユーザー転換率ではない）",
           table(["指標","直近28日","前28日"],[
+            ["Amazon CTA初回クリック / CTA表示",event_ratio(nc,"amazon_cta_click","amazon_cta_view"),event_ratio(pc,"amazon_cta_click","amazon_cta_view")],
+            ["楽天 CTA初回クリック / CTA表示",event_ratio(nc,"rakuten_cta_click","rakuten_cta_view"),event_ratio(pc,"rakuten_cta_click","rakuten_cta_view")],
             ["Amazonクリック / ページ表示",event_ratio(nc,"amazon_click","page_view"),event_ratio(pc,"amazon_click","page_view")],
             ["楽天クリック / ページ表示",event_ratio(nc,"rakuten_click","page_view"),event_ratio(pc,"rakuten_click","page_view")],
             ["検索から比較開始 / 商品検索を開く",event_ratio(nc,"finder_compare_start","finder_open"),event_ratio(pc,"finder_compare_start","finder_open")]]),
@@ -187,6 +189,7 @@ def render(cur,prev,whole,data,analytics=None,analytics_error=None):
                     by_page[item.get("pagePath","")]+=item["eventCount"]
             output.extend([f"### ページ別{merchant}クリックイベント（取得行の上位10件）",
               table(["ページ","イベント数"],sorted(by_page.items(),key=lambda x:-x[1])[:10])])
+        output.append("CTA表示・初回クリックはブラウザ内のページ・商品・掲載場所単位で重複排除した参考指標です。導入前の期間は比較できません。")
         output.append("クリックイベントは成果報酬・購入件数ではありません。APIの取得行数制限により、ページ別の集計が一部に限られる場合があります。")
     output.extend(["## 判断","このワークフローは読み取り専用です。改善候補は人が確認し、必要最小限の編集・テスト・本番確認を経て反映してください。",
        "公開GitHubリポジトリではActionsレポートが第三者に閲覧される可能性があります。個人情報やAPI認証鍵は出力しません。"])
@@ -214,6 +217,16 @@ def overlap_candidates(rows):
         if pair not in seen:seen.add(pair);out.append(pair)
         if len(out)==5:break
     return out
+def product_demand(rows):
+    # Ranked by page impressions, not sales or total market demand.
+    import re
+    valid=[]
+    for keys,metrics in rows.items():
+        if len(keys)!=1 or metrics["impressions"]<30:continue
+        u=urlsplit(keys[0])
+        if u.scheme=="https" and u.netloc==HOST and not u.query and not u.fragment and re.fullmatch(r"/[a-zA-Z0-9_-]+/products/[a-zA-Z0-9_-]+/",u.path):
+            valid.append((u.path,metrics["impressions"]))
+    return sorted(valid,key=lambda v:(-v[1],v[0]))[:10]
 def safe_report(cur,prev,data,analytics,analytics_error):
     # Actions logs and artifacts of a public repository may be publicly visible.
     # Do not print private queries or numerical search/analytics performance by default.
@@ -233,6 +246,10 @@ def safe_report(cur,prev,data,analytics,analytics_error):
     output.append("## 同一検索語で複数ページが表示される確認候補（最大5組）")
     overlaps=overlap_candidates(data.get("クエリ×ページ",({},{}))[0])
     output.extend([f"- {a} と {b}：検索意図・canonical・内部リンクを確認。競合の断定はしない。" for a,b in overlaps] or ["基準を満たす候補なし。"])
+    output.append("## 商品情報の拡充・更新を優先する掲載商品（表示30回以上、表示順、最大10件）")
+    demand=product_demand(data["ページ"][0])
+    output.extend([f"- {page}：型番・後継機・販売先を公式情報で確認。" for page,_ in demand] or ["基準を満たす掲載商品なし。"])
+    output.append("検索表示は販売数や市場全体の人気ではありません。新規掲載前にメーカー情報を確認します。")
     output.append("GA4："+("取得成功" if analytics is not None else "未取得（設定または権限を確認）" if analytics_error else "未設定"))
     output.append("読み取り専用。直近14日以内の変更は再編集を見送り、商品情報の確認・ビルド・公開確認を経て改善します。")
     output.append("詳細レポートを公開Actionsに出すには SEO_PUBLISH_DETAILS=true を明示設定してください。検索語や数値が第三者に見える可能性があります。")
