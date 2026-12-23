@@ -139,6 +139,20 @@ const ensureSitemapEntry = () => {
 };
 
 if (!fs.existsSync(targetDir)) throw new Error(`Target directory not found: ${targetDir}`);
+const catalogue=JSON.parse(fs.readFileSync(path.join(targetDir,'product-catalog.json'),'utf8'));
+const categoryCount=new Set(catalogue.map(p=>p.category)).size;
+if(categoryCount<29||catalogue.length<700)throw Error('Catalogue regression');
+const editorialLinks={
+ '/earphones/compare/earfun-air-pro-4-vs-soundcore-p42i/':[['/earphones/compare/soundcore-p31i-vs-soundcore-p42i/','P31iとP42i'],['/earphones/compare/earfun-air-pro-4-vs-wf-1000xm6/','Air Pro 4とWF-1000XM6']],
+ '/earphones/compare/soundcore-liberty-5-vs-earfun-air-pro-4/':[['/earphones/compare/earfun-air-pro-4-vs-wf-1000xm6/','ソニーとAir Pro 4の違い']],
+ '/over-ear-headphones/compare/soundcore-q20i-vs-soundcore-q30i/':[['/over-ear-headphones/compare/soundcore-q30i-vs-soundcore-space-q45/','Q30iとSpace Q45の違い']],
+ '/air-purifiers/':[['/dehumidifiers/','部屋干し・湿気対策には除湿機を比較']],
+ '/washing-machines/':[['/dehumidifiers/','洗濯後の部屋干しに使う除湿機を比較'],['/dehumidifiers/laundry/','衣類乾燥時間と電気代']],
+ '/air-conditioners/':[['/dehumidifiers/','除湿機を方式別に比較']],
+ '/air-purifiers/compare/sharp-fp-u70-vs-panasonic-f-px70c/':[['/dehumidifiers/','湿気を減らしたいときは除湿機を比較']],
+ '/over-ear-headphones/products/wh-1000xm5/':[['/over-ear-headphones/compare/wh-1000xm6-vs-wh-1000xm5/','販売終了・在庫切れ時にXM6と比較']],
+ '/dehumidifiers/products/cv-t71/':[['/dehumidifiers/cv-u71-vs-cv-t71/','在庫がないときは新旧モデルを比較']]
+};
 let changed = 0;
 let pairSummaries = 0;
 let trustBoxes = 0;
@@ -168,6 +182,19 @@ for (const file of walk(targetDir)) {
     }
   }
 
+  html=html.replace(/>\d+カテゴリ一覧</g,'>'+categoryCount+'カテゴリ一覧<')
+    .replace(/>📊 \d+カテゴリの比較一覧</g,'>📊 '+categoryCount+'カテゴリの比較一覧<');
+  if(html.includes('data-ctr-guide="1"'))html=html.replace(/<span class="update-pill">\d{4}年\d+月更新<\/span>/g,'<span class="update-pill">選び方を2026年12月24日に更新</span>');
+  if(editorialLinks[pathname]){
+    html=html.replace(/<nav data-related-choice="1"[\s\S]*?<\/nav>/g,'');
+    const main=html.split('<section class="site-category-nav"')[0];
+    const links=editorialLinks[pathname].filter(([url])=>!main.includes('href="'+url+'"')&&fs.existsSync(path.join(targetDir,url.slice(1),'index.html')));
+    if(links.length){
+      const nav='<nav data-related-choice="1" class="related" aria-label="関連する比較">'+links.map(([url,label])=>'<a href="'+url+'">'+safeText(label)+'</a>').join('')+'</nav>';
+      html=html.replace(html.includes('<p class="lead">')?/<p class="lead">[\s\S]*?<\/p>/:/<\/h1>/,m=>m+nav);
+    }
+  }
+  if(/>15カテゴリ一覧</.test(html))throw Error('Legacy category count '+pathname);
   if (html !== before) {
     fs.writeFileSync(file, html);
     changed += 1;

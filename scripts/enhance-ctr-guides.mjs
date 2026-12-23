@@ -9,9 +9,9 @@ const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&g
 const entries=[
   {
     "url": "/laptops/student/",
-    "title": "大学生向けノートパソコンの選び方｜Windows・Mac・重さ・予算",
+    "title": "大学生のノートPCはWindowsとMacどっち？学部別の選び方と予算",
     "h1": "大学生向けノートパソコンの選び方",
-    "lead": "入学後のレポート、オンライン授業、通学に使うノートPCを比較。まず大学指定のOS・ソフト・必要メモリを確認し、持ち運びや予算に合う機種から絞り込みます。",
+    "lead": "大学指定ソフトが動くかを最初に確認し、次に持ち運ぶ重さと保証込みの予算で選びます。MacBook Air・Surface・ThinkPadを例に、理工系とレポート中心の授業で確認する条件を整理しました。",
     "heading": "学部・授業の使い方から候補を選ぶ",
     "body": "<ul><li><b>レポート・資料閲覧：</b>13〜14型を出発点に、毎日の携帯重量と文書作成環境を確認。大学推奨がmacOSならMacBook Air 13 M4、WindowsならSurface Laptop 13も比較候補。</li><li><b>理工系・専門ソフト：</b>CAD・解析ソフト・実験機器の対応OSとCPUを先に確認。Windows指定でもArm版Windowsで必須ソフトが動くか要確認。x86系PCの候補としてThinkPad X1 Carbon Gen 13も比較できます。</li><li><b>予算：</b>仮に総額15万円、周辺機器1万円・保証1万円を確保するなら本体上限は13万円。学割や大学生協の保証条件も比較し、現時点の販売価格を確認します。</li></ul><p>機種例は掲載済みモデルの比較用で、学部指定を満たすことや現在の価格を保証しません。</p>",
     "links": [
@@ -34,14 +34,18 @@ const entries=[
       [
         "/laptops/lightweight/",
         "軽量ノートPC"
+      ],
+      [
+        "/tablets/student/",
+        "講義ノートが中心ならタブレットも比較"
       ]
     ]
   },
   {
     "url": "/laptops/lightweight/",
-    "title": "軽量ノートパソコン比較｜1kg前後・13〜14型の持ち運びやすさ",
+    "title": "軽量ノートPC比較｜1kg前後の13・14型を充電器込みで選ぶ",
     "h1": "軽量ノートパソコンを比較｜1kg前後と持ち運び",
-    "lead": "本体の重さだけでなく、ACアダプターやUSB-C充電器を含めた通学・通勤時の総重量で選びましょう。掲載モデルから13〜14型の候補を比べられます。",
+    "lead": "本体が軽くても、充電器や変換アダプターで荷物は増えます。持ち歩く日の総重量を計算し、画面の広さと必要な端子も比べましょう。",
     "heading": "1kg台の差は荷物全体で考える",
     "body": "<div class=\"table-scroll\"><table><thead><tr><th>モデル例</th><th>本体公称重量</th><th>メーカー仕様</th></tr></thead><tbody><tr><th><a href=\"/laptops/products/thinkpad-x1-carbon-gen13/\">ThinkPad X1 Carbon Gen 13 Aura Edition</a></th><td>1kg未満の構成</td><td><a href=\"https://www.lenovo.com/jp/ja/article/tieup/thinkpad-x1-carbon-gen13/\">Lenovo</a></td></tr><tr><th><a href=\"/laptops/products/surface-laptop-13/\">Surface Laptop 13（第1世代）</a></th><td>1.22kg</td><td><a href=\"https://www.microsoft.com/ja-jp/store/configure/surface-laptop-13-inch/8mzbmmcjzqv3\">Microsoft</a></td></tr><tr><th><a href=\"/laptops/products/macbook-air-13-m4/\">MacBook Air 13 M4</a></th><td>1.24kg</td><td><a href=\"https://support.apple.com/ja-jp/122209\">Apple</a></td></tr></tbody></table></div><p>例：本体1.24kg、充電器とケーブル合計250g、ケース150gなら、持ち運ぶ合計は1.64kg。充電器を持たずに済むかも含めて選ぶと、重量だけの比較より実用的です。構成で重量が異なる場合は販売仕様をご確認ください。</p>",
     "links": [
@@ -57,15 +61,15 @@ const entries=[
   },
   {
     "url": "/laptops/battery/",
-    "title": "バッテリーが長持ちするノートパソコンの選び方｜駆動時間・充電",
+    "title": "大学の授業4コマに必要な電池持ちは？ノートPCの駆動時間比較",
     "h1": "バッテリーが長持ちするノートパソコンの選び方",
-    "lead": "ノートPCの駆動時間は試験条件によって変わります。授業・外出先・出張で使う時間と、充電できる場所を基準に比較します。",
+    "lead": "90分授業が4コマなら授業だけで6時間です。動画再生時とアイドル時の公称値を分け、充電できない日の余裕とUSB-C給電の条件を確認できます。",
     "heading": "公称時間と自分の使用時間を分ける",
     "body": "<ul><li><b>測定条件：</b>JEITA 3.0は動画再生時とアイドル時の結果を別々に表示します。別のメーカー独自試験やオンライン会議の実使用時間と単純比較しないでください。</li><li><b>使う時間：</b>90分の授業4コマなら計6時間。休憩中の作業も見込んで、必要な使用時間に余裕を持たせましょう。</li><li><b>容量の見方：</b>仮に50Whのバッテリーから平均8Wを消費するなら理論上6.25時間、平均12Wなら約4.2時間。実際は電力変動・劣化などで変わります。</li></ul><p>測定法の確認：<a href=\"https://home.jeita.or.jp/pc_tablet/guideline/battery3.html\">JEITA バッテリ動作時間測定法</a>。掲載モデルを比較する際も同じ測定条件を優先しましょう。</p>",
     "links": [
       [
         "/mobile-batteries/laptop/",
-        "ノートPC向けモバイルバッテリー"
+        "外出先でのUSB-C給電を確認"
       ],
       [
         "/laptops/lightweight/",
@@ -97,9 +101,9 @@ const entries=[
   },
   {
     "url": "/earphones/20000-to-30000/",
-    "title": "2万円台のワイヤレスイヤホン比較｜ノイキャン・装着感・電池持ち",
+    "title": "2万円台のイヤホン比較｜ノイキャンと耳をふさがないタイプ、どっち？",
     "h1": "2万円台のワイヤレスイヤホン比較（2万円超〜3万円以下）",
-    "lead": "2万円前後から3万円までの予算で迷う方へ。表は掲載参考価格2万円超〜3万円以下のモデルを比較し、2万円以下も別ガイドから探せます。",
+    "lead": "通勤で騒音を抑えたい人は密閉型、周囲の声を聞きたい人は開放型から候補を絞れます。掲載参考価格が2万円超〜3万円以下の機種と、2万円以下の候補を分けて紹介します。",
     "heading": "2万円台で迷ったら装着形状から選ぶ",
     "body": "<ul><li><b>電車や集中作業：</b>密閉型で ANC を重視する場合は、Beats Studio Buds +やLinkBuds Fitの仕様を確認。ANCを使う場合と使わない場合の駆動時間を区別します。</li><li><b>耳をふさぎたくない：</b>LinkBuds OpenやHUAWEI FreeClip 2など、開放型の装着感も比較。周囲の音が聞こえやすい一方、静かな環境と騒がしい環境では聴こえ方が変わります。</li><li><b>上限2万円の場合：</b>この表だけに限定せず、2万円以下のモデルを確認。実売価格・送料・対応端末の条件を販売ページで確認してください。</li></ul><p>装着感・ノイズ低減の実測順位ではなく、形状と機能による候補の絞り込みです。</p>",
     "links": [
@@ -193,9 +197,9 @@ const entries=[
   },
   {
     "url": "/refrigerators/",
-    "title": "冷蔵庫30製品の比較｜容量・幅・設置サイズで選ぶ",
+    "title": "冷蔵庫の幅と容量を30製品で比較｜300L・500L前後の選び方",
     "h1": "冷蔵庫30製品を容量・設置サイズで比較",
-    "lead": "パナソニック・シャープの掲載30製品を、内容積・幅・奥行・高さで比較。冷凍食品の利用頻度や搬入経路、放熱スペースを確認して絞り込めます。",
+    "lead": "設置場所の幅から放熱スペースを引いて、置ける本体幅を確認。300L以下・301〜499L・500L以上で絞り、扉を開けた奥行きや搬入経路も確認できます。",
     "heading": "容量を決める前に、置ける冷蔵庫を絞る",
     "body": "<ol><li><b>食品の買い方：</b>毎日買うか、週末にまとめ買いするか。冷凍食品や作り置きが多い場合は、総容量だけでなく冷凍室の内容積も確認します。</li><li><b>設置位置：</b>仮に幅650mmの設置場所に幅600mmの本体を置くと左右合計50mmの隙間です。ただし背面・側面・上部の必要放熱スペースとドアの開閉条件が機種ごとに異なるため、この計算だけで設置可能とは判断しないでください。</li><li><b>搬入と総額：</b>玄関、廊下、曲がり角、エレベーター等を測り、販売店に搬入可否・設置料金・旧冷蔵庫の引き取り費用を確認しましょう。</li></ol><p>以下の容量別ガイドと設置サイズ診断から探せます。掲載品には旧型も含まれます。</p>",
     "links": [
@@ -219,9 +223,9 @@ const entries=[
   },
   {
     "url": "/televisions/sony/",
-    "title": "ソニー ブラビア11モデル比較｜BRAVIA 9 II・5・X83Lの違い",
+    "title": "ソニーのテレビ11機種比較｜ブラビア9 II・5・X83Lの違い",
     "h1": "ソニーの4Kテレビ比較｜BRAVIA 9 II・5・X83L",
-    "lead": "掲載しているソニーのブラビア11機種を、シリーズ・画面サイズ・バックライト方式から整理。65V型など同じサイズで機種の違いを確認できます。",
+    "lead": "ソニーのブラビアをバックライト方式と画面サイズで比較。シリーズ名だけでは判断しにくい違いを、65インチの型番例や設置条件から確認できます。",
     "heading": "BRAVIA 9 II・BRAVIA 5・X83Lの方式の違い",
     "body": "<div class=\"table-scroll\"><table><thead><tr><th>掲載シリーズ</th><th>バックライト（公式仕様）</th><th>比較例</th></tr></thead><tbody><tr><th>BRAVIA 9 II（XR90M2）</th><td>RGB Mini LED</td><td><a href=\"/televisions/products/sony-k-65xr90m2/\">K-65XR90M2</a></td></tr><tr><th>BRAVIA 5（XR50）</th><td>Mini LED</td><td><a href=\"/televisions/products/sony-k-65xr50/\">K-65XR50</a></td></tr><tr><th>X83L</th><td>LED</td><td><a href=\"/televisions/products/sony-kj-65x83l/\">KJ-65X83L</a></td></tr></tbody></table></div><p>方式の違いだけで画質を断定できません。明るい部屋での反射、ゲーム機接続時のHDMI機能、スタンド寸法なども購入前に確認しましょう。出典：<a href=\"https://www.sony.jp/bravia/products/K-XR90M2/spec.html\">XR90M2</a>、<a href=\"https://www.sony.jp/bravia/products/K-XR50/spec.html\">XR50</a>、<a href=\"https://www.sony.jp/bravia/products/KJ-X83L/spec.html\">X83L</a>。</p>",
     "links": [
@@ -484,6 +488,82 @@ const entries=[
       [
         "/electric-toothbrushes/",
         "全機種一覧"
+      ]
+    ]
+  },
+  {
+    "url": "/earphones/compare/soundcore-p31i-vs-soundcore-p42i/",
+    "title": "Anker Soundcore P31iとP42iの違い｜再生時間と価格を比較",
+    "h1": "Soundcore P31iとP42iの違い",
+    "lead": "長時間の移動で選ぶなら、充電ケースを使わずに聴ける時間がポイントです。P31iとP42iの本体再生時間と掲載価格を比較します。",
+    "heading": "片道の長さより、充電できない時間で比べる",
+    "body": "<p>往復で2時間、仕事中に6時間使う日は合計8時間。途中でケースに戻せるなら連続使用は短くなります。ノイズキャンセリングのオン・オフをそろえて下の表を確認してください。</p>",
+    "links": [
+      [
+        "/earphones/compare/earfun-air-pro-4-vs-soundcore-p42i/",
+        "P42iとAir Pro 4の比較"
+      ],
+      [
+        "/earphones/under-20000/",
+        "2万円以下から探す"
+      ]
+    ]
+  },
+  {
+    "url": "/earphones/compare/earfun-air-pro-4-vs-wf-1000xm6/",
+    "title": "EarFun Air Pro 4とソニー WF-1000XM6の違い｜価格・防水・再生時間",
+    "h1": "Air Pro 4とWF-1000XM6を比較",
+    "lead": "移動中のノイズ対策や雨天の利用を想定し、掲載価格、防塵・防水表示、バッテリーの違いを比較します。",
+    "heading": "価格差を払う前に確認したいこと",
+    "body": "<p>IP表記のXはその項目の保護等級が示されていないという意味です。雨への耐性は末尾の数字で確認しましょう。ノイズ低減の体感は装着状態でも変わるので、長時間使うならイヤーピースの相性も確認してください。</p>",
+    "links": [
+      [
+        "/earphones/compare/soundcore-liberty-5-vs-earfun-air-pro-4/",
+        "Air Pro 4とLiberty 5の比較"
+      ],
+      [
+        "/earphones/compare/wf-1000xm6-vs-liberty-5/",
+        "ソニーとLiberty 5の比較"
+      ]
+    ]
+  },
+  {
+    "url": "/over-ear-headphones/compare/wh-1000xm6-vs-wh-1000xm5/",
+    "title": "ソニー WH-1000XM6とXM5の違い｜買い替え前に比較する項目",
+    "h1": "WH-1000XM6とWH-1000XM5の新旧比較",
+    "lead": "買い替えで重視するのが通勤中の使い勝手か、長時間の装着かで、注目する項目が変わります。手持ちのXM5と新しいXM6の仕様を並べました。",
+    "heading": "買い替える理由を一つに絞る",
+    "body": "<p>今の不満が電池の劣化なら、まず修理見積もりと買い替え費用を比べます。持ち歩きにくさなら収納時の寸法、装着疲れなら重量と側圧を店頭で確認すると判断しやすくなります。</p>",
+    "links": [
+      [
+        "/over-ear-headphones/compare/wh-1000xm6-vs-wh-ch720n/",
+        "XM6とCH720Nを比較"
+      ],
+      [
+        "/over-ear-headphones/compare/",
+        "他のヘッドホンも比較"
+      ]
+    ]
+  },
+  {
+    "url": "/robot-vacuums/compare/",
+    "title": "ロボット掃除機の機種別比較｜ルンバ・Roborock・DEEBOTの違い",
+    "h1": "ロボット掃除機を型番で比較",
+    "lead": "機種を絞ったら、家具下に入る高さ、ドックの設置場所、水拭き後の手入れを2台ずつ比較できます。",
+    "heading": "設置場所から候補を減らす",
+    "body": "<p>家具の下は一番低い場所で測ります。ドックは本体の幅と奥行きに加え、上からタンクを外す空間や正面の出入りにも余裕が必要です。</p>",
+    "links": [
+      [
+        "/robot-vacuums/compare/roborock-saros-10r-vs-roborock-saros-10/",
+        "Saros 10Rと10の違い"
+      ],
+      [
+        "/robot-vacuums/compare/roomba-max-775-combo-vs-deebot-t90-omni/",
+        "ルンバとDEEBOTを比較"
+      ],
+      [
+        "/robot-vacuums/",
+        "条件を指定して全機種から選ぶ"
       ]
     ]
   }

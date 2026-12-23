@@ -34,7 +34,7 @@ const BRAND_ALIAS_GROUPS = [
   ['ecovacs','エコバックス','deebot'],['eufy','ユーフィー'],['daikin','ダイキン'],['zojirushi','象印'],['tiger','タイガー']
 ];
 const ACCESSORY_TERMS = [
-  'PDA工房','パームレスト用','パームレスト保護','OverLay Eye Protector','OverLay 9H','キーボードケース','S10専用 外付水タンク','W3211800-WGSX','W3211800-GT','ローラーモップ×2','ローラーモップ2個','保護フィルム','液晶保護','保護シート','保護ガラス','強化ガラス','ガラスフィルム','カメラフィルム','レンズ保護',
+  '替刃','替え刃','交換刃','ブラウン用','フォリオケース','folioケース','ミヤビックス','ラスタバナナ','トラックパッド用','パームレストフィルム','PDA工房','パームレスト用','パームレスト保護','OverLay Eye Protector','OverLay 9H','キーボードケース','S10専用 外付水タンク','W3211800-WGSX','W3211800-GT','ローラーモップ×2','ローラーモップ2個','保護フィルム','液晶保護','保護シート','保護ガラス','強化ガラス','ガラスフィルム','カメラフィルム','レンズ保護',
   'ケース用','充電ケース用','収納ケース','保護ケース','ケースカバー','シリコンケース','クリアケース','レザーケース',
   'ハードケース','ソフトケース','イヤホンケース','キャリングケース','専用ケース','スキンシール','ステッカー',
   'イヤーピース','イヤーチップ','交換用イヤー','ストラップ','ホルダー','バンパー','保護カバー',
@@ -114,6 +114,30 @@ const beatsBudsCompatible = (title,query) => {
 };
 const repairKey = q => beatsBudsVariants(q).join(',')==='plus' && normalizeComparable(q).match(/^beatsstudiobuds(?:plus|プラス)?$/) ? 'beatsstudiobudsplus' : normalizeComparable(q);
 const VERIFIED_REPAIR_ITEMS = {
+  "belkinboostchargepro65wdualusbcgan": {"name":"Belkin BoostCharge Pro 65W Dual USB-C GaN","model":"WCH013DQWH","kind":"GaN","brand":["belkin"],"productOnly":true,"preferProduct":true,"productKeyword":"WCH013dqWH","expectedProductCode":"0745883840618"},
+  "cionovaportslimduoii45w2c": {"name":"CIO NovaPort SLIM DUO II 45W2C","model":"CIO-G45W2C-N2-S-BK","kind":"45W","brand":["cio"],"productOnly":true,"preferProduct":true,"productKeyword":"CIO-G45W2C-N2-S","expectedProductCode":"4570188385337"},
+  "ブラウンシリーズ770n1200s": {"name":"ブラウン シリーズ7 70-N1200s","model":"70-N1200s","kind":"シェーバー","brand":["ブラウン"],"code":"rugia:4210201290087","keyword":"70-N1200s"},
+  "philipssonicare9900prestige": {"name":"Philips Sonicare 9900 Prestige","model":"HX9992/21","kind":"電動歯ブラシ","brand":["sonicare"],"productOnly":true,"preferProduct":true,"productKeyword":"HX9992 21","expectedProductCode":"8710103968597"},
+  "macbookair15インチm4": {"name":"MacBook Air 15インチ M4","model":"MC7A4J/A","kind":"MacBook Air","brand":["apple"],"productOnly":true,"preferProduct":true,"productKeyword":"MC7A4J","expectedProductCode":"4549995550689"},
+  "macbookpro14インチm5": {"name":"MacBook Pro 14インチ M5","model":"MDE04J/A","kind":"MacBook Pro","brand":["apple"],"productOnly":true,"preferProduct":true,"productKeyword":"MDE04J","expectedProductCode":"4549995628166"},
+  "logicoolmxanywhere3sformac": {"name":"Logicool MX Anywhere 3S for Mac","model":"MX1800MSG","kind":"マウス","brand":["logicool"],"productOnly":true,"preferProduct":true,"productKeyword":"MX1800MSG","expectedProductCode":"4943765062127"},
+  "belkinboostchargepowerbank10kwithdisplay": {"name":"Belkin BoostCharge Power Bank 10K with Display","model":"BPB027FQPK","kind":"BELKIN","brand":["belkin"],"productOnly":true,"preferProduct":true,"productKeyword":"BPB027fqPK","expectedProductCode":"0745883916122"},
+  "belkinboostchargepowerbank10kwithintegratedcable": {"name":"Belkin BoostCharge Power Bank 10K with Integrated Cable","model":"BPB021FQBL","kind":"BELKIN","brand":["belkin"],"productOnly":true,"preferProduct":true,"productKeyword":"BPB021fqBL","expectedProductCode":"0745883896370"},
+  "belkinslimqi2対応マグネット式モバイルバッテリー10k": {"name":"Belkin Slim Qi2対応マグネット式モバイルバッテリー 10K","model":"BPD016","kind":"Slim","brand":["belkin"],"terms":["10000mAh","Qi2"],"code":"belkin-shop:bpd016fq","keyword":"BPD016"},
+  "belkinultrachargepro10kqi225w": {"name":"Belkin UltraCharge Pro 10K Qi2 25W","model":"BPD014","kind":"UltraCharge Pro","brand":["belkin"],"terms":["10000mAh","25W"],"code":"belkin-shop:bpd014","keyword":"BPD014"},
+  "elecomストラップ型ケーブル付きモバイルバッテリー10000mah30w": {"name":"ELECOM ストラップ型ケーブル付きモバイルバッテリー 10000mAh 30W","model":"DE-C88-10000BK","kind":"モバイルバッテリー","brand":["エレコム"],"code":"ksdenki:4549550421140","keyword":"DE-C88-10000BK"},
+  "smartcobytrio35wss20000mah": {"name":"SMARTCOBY TRIO 35W SS 20000mAh","model":"SMARTCOBY TRIO 35W SS","kind":"モバイルバッテリー","brand":["cio"],"terms":["20000mAh"],"code":"machinoomise:cio-mb35w2c1a-ssa20000","keyword":"SMARTCOBY TRIO 35W"},
+  "smartcobytrio67wss20000mah": {"name":"SMARTCOBY TRIO 67W SS 20000mAh","model":"CIO-MB67W2C1A-SSA20000-EE-BK","kind":"モバイルバッテリー","brand":["cio"],"terms":["20000mAh"],"code":"ksdenki:4570188386242","keyword":"CIO-MB67W2C1A-SSA20000"},
+  "11インチipadprom5256gbwifi": {"name":"11インチiPad Pro（M5）256GB Wi‑Fi","model":"IPAD PRO 11","kind":"256GB","brand":["apple"],"terms":["WI-FI","2025"],"productOnly":true,"preferProduct":true,"productKeyword":"MDWK4J","expectedProductCode":"4549995616606"},
+  "11インチipada16128gbwifi": {"name":"11インチiPad（A16）128GB Wi‑Fi","model":"IPAD WI-FI","kind":"128GB","brand":["apple"],"terms":["2025"],"productOnly":true,"preferProduct":true,"productKeyword":"MD3Y4J","expectedProductCode":"4549995560077"},
+  "13インチipadprom5256gbwifi": {"name":"13インチiPad Pro（M5）256GB Wi‑Fi","model":"IPAD PRO 13","kind":"256GB","brand":["apple"],"terms":["WI-FI","2025"],"productOnly":true,"preferProduct":true,"productKeyword":"MDYJ4J","expectedProductCode":"4549995616729"},
+  "galaxytabs10fe128gb": {"name":"Galaxy Tab S10 FE 128GB","model":"SM-X520NZAAXJP","kind":"GALAXY Tab","brand":["samsung"],"productOnly":true,"preferProduct":true,"productKeyword":"SM-X520NZAAXJP","expectedProductCode":"4986773253682"},
+  "ipadminia17pro128gbwifi": {"name":"iPad mini（A17 Pro）128GB Wi‑Fi","model":"MXN63J/A","kind":"iPad mini","brand":["apple"],"terms":["128GB","Wi-Fi"],"productOnly":true,"preferProduct":true,"productKeyword":"MXN63J","expectedProductCode":"4549995526486"},
+  "アイリスオーヤマkeot201b": {"name":"アイリスオーヤマ KEOT-201-B","model":"KEOT-201-B","kind":"トースター","brand":["アイリスオーヤマ"],"code":"denkichiweb:4967576779364","keyword":"KEOT-201"},
+  "elgatofacecamneo": {"name":"Elgato Facecam Neo","model":"10WAE9901","kind":"Facecam Neo","brand":["elgato"],"code":"cuticle:0840006673477","keyword":"10WAE9901"},
+  "11インチipadair128gbwifi": {"name":"11インチiPad Air 128GB Wi‑Fi","model":"MH304J/A","kind":"iPad Air","brand":["apple"],"terms":["128GB","Wi-Fi","11インチ"],"productOnly":true,"preferProduct":true,"productKeyword":"MH304J","expectedProductCode":"4549995661996"},
+  "13インチipadair128gbwifi": {"name":"13インチiPad Air 128GB Wi‑Fi","model":"MH5N4J/A","kind":"iPad Air","brand":["apple"],"terms":["128GB","Wi-Fi","13インチ"],"productOnly":true,"preferProduct":true,"productKeyword":"MH5N4J","expectedProductCode":"4549995663075"},
+
   "ankernanopowerbank5000mah225wusbc端子内蔵": {"name":"Anker Nano Power Bank (5000mAh, 22.5W, USB-C端子内蔵)","model":"A1653N11","kind":"モバイルバッテリー","brand":["anker","アンカー"],"productOnly":true,"preferProduct":true,"productKeyword":"Anker A1653N11","expectedProductCode":"4571411227615","source":"https://www.ankerjapan.com/products/a1653"},
   "philipssonicare7100series": {"name":"Philips Sonicare 7100 Series","code":"united-shop01:un0fmknn6b7","model":"HX7421/11","kind":"電動歯ブラシ","brand":["philips","フィリップス"],"terms":["7100"],"keyword":"HX7421 11","source":"https://item.rakuten.co.jp/united-shop01/un0fmknn6b7/"},
   "toshibatorneovcclx73": {"name":"TOSHIBA TORNEO VC-CLX73","model":"VC-CLX73(C)","kind":"コードレスクリーナ","brand":["toshiba","東芝"],"productOnly":true,"preferProduct":true,"productKeyword":"TOSHIBA VC-CLX73","expectedProductCode":"4904530128448"},
@@ -127,7 +151,6 @@ const VERIFIED_REPAIR_ITEMS = {
   "cionovaportslimduoii65w2c": {"name":"CIO NovaPort SLIM DUO II 65W2C","model":"CIO-G65W2C-N2-S-BK","kind":"65W","brand":["cio","シーアイオー"],"productOnly":true,"preferProduct":true,"productKeyword":"CIO CIO-G65W2C-N2-S","expectedProductCode":"4570188385351","source":"https://item.rakuten.co.jp/machinoomise/cio-g65w2c-n2-s/"},
   "cionovaporttrioii140w3c": {"name":"CIO NovaPort TRIO II 140W3C","model":"CIO-G140W3C-N2-WH","kind":"140W3C","brand":["cio","シーアイオー"],"productOnly":true,"preferProduct":true,"productKeyword":"CIO CIO-G140W3C-N2","expectedProductCode":"4570188382169"},
   "redmipad211インチ": {"name":"REDMI Pad 2 11インチ","code":"etre:1294871","model":"VHU5650JP","kind":"Redmi Pad 2","brand":["xiaomi","シャオミ"],"terms":["6G","128G"],"keyword":"VHU5650JP","source":"https://item.rakuten.co.jp/etre/1294871/"},
-  "smartcobytrio67wss20000mah": {"name":"SMARTCOBY TRIO 67W SS 20000mAh","code":"machinoomise:cio-mb67w2c1a-ssa20000","model":"SMARTCOBY TRIO 67W SS","kind":"モバイルバッテリー","brand":["cio","シーアイオー"],"terms":["20000mAh"],"keyword":"SMARTCOBY TRIO 67W SS","source":"https://item.rakuten.co.jp/machinoomise/cio-mb67w2c1a-ssa20000/"},
   "aladdinグラファイトトースターcatg8a": {"name":"Aladdin グラファイトトースター CAT-G8A","code":"cococo-corona:cat-g8a","model":"CAT-G8A","kind":"トースター","brand":["aladdin","アラジン"],"terms":["1枚"],"keyword":"CAT-G8A","source":"https://item.rakuten.co.jp/cococo-corona/cat-g8a/"},
   "dellultrasharp274kthunderbolthubu2725qe": {"name":"Dell UltraSharp 27 4K Thunderbolt Hub U2725QE","model":"U2725QE","kind":"液晶ディスプレイ","brand":["dell","デル"],"productOnly":true,"preferProduct":true,"productKeyword":"Dell U2725QE","expectedProductCode":"4582724745680"},
   "lgultrafine27uq850v": {"name":"LG UltraFine 27UQ850V","model":"27UQ850V-W","kind":"液晶ディスプレイ","brand":["lg"],"productOnly":true,"preferProduct":true,"productKeyword":"LG 27UQ850V","expectedProductCode":"4989027026292"},
@@ -542,7 +565,9 @@ async function searchRakutenProduct(query, applicationId, accessKey, affiliateId
 
   const best = ranked[0];
   if (!best || best.score < 80) return null;
-  const item = best.item;
+  // Prefer a photo only within an identical code and matching score, never trade away a tracked URL.
+  const item = ranked.find(x=>x.score===best.score && best.item.productCode && x.item.productCode===best.item.productCode &&
+    (x.item.mediumImageUrl||x.item.smallImageUrl) && safeAffiliateUrl(x.item.affiliateUrl,affiliateId))?.item||best.item;
   const affiliateUrl = safeAffiliateUrl(item.affiliateUrl, affiliateId);
   return {
     provider: 'rakuten',
@@ -605,7 +630,9 @@ async function searchRakutenItem(query, applicationId, accessKey, affiliateId, o
     .filter((item) => {
       if (!item || (!rakutenItemImage(item) && !safeAffiliateUrl(item.affiliateUrl, affiliateId))) return false;
       const title = item.itemName || '';
-      if (isAccessory(title)) return false;
+      // Only this exact SKU includes a strap as part of the battery itself.
+      const checkedTitle=repair?.code==='ksdenki:4549550421140'?title.replace('ストラップ型ケーブル付き',''):title;
+      if (isAccessory(checkedTitle)) return false;
       // Verified official item code plus exact URL, brand, model and product type; no broad fallback.
       if(repair)return verifiedRepairTitle(title,repair)&&verifiedRepairDestination(item.itemUrl,repair)&&(!item.affiliateUrl||verifiedRepairDestination(item.affiliateUrl,repair));
       if (!brandIsCompatible({ itemName: title }, query)) return false;

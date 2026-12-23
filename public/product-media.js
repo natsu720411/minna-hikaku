@@ -8,7 +8,7 @@
   let lastApiRequestAt = 0;
   const MIN_API_INTERVAL_MS = 1200;
   const MEDIA_API_VERSION = '20261224-rakuten-exact-v3';
-  const SESSION_CACHE_PREFIX = 'minna-media:';
+  const SESSION_CACHE_PREFIX = 'minna-media:v2:';
   const SESSION_CACHE_TTL = 30 * 60 * 1000;
   const loadCachedLookup = (key) => {
     try {
@@ -31,7 +31,7 @@
   };
 
   const ACCESSORY_TERMS = [
-    'PDA工房','パームレスト用','パームレスト保護','OverLay Eye Protector','OverLay 9H','S10専用 外付水タンク','W3211800-WGSX','W3211800-GT','ローラーモップ×2','ローラーモップ2個','保護フィルム','液晶保護','保護シート','保護ガラス','強化ガラス','ガラスフィルム','カメラフィルム','レンズ保護',
+    '替刃','替え刃','交換刃','ブラウン用','フォリオケース','folioケース','ミヤビックス','ラスタバナナ','トラックパッド用','パームレストフィルム','PDA工房','パームレスト用','パームレスト保護','OverLay Eye Protector','OverLay 9H','S10専用 外付水タンク','W3211800-WGSX','W3211800-GT','ローラーモップ×2','ローラーモップ2個','保護フィルム','液晶保護','保護シート','保護ガラス','強化ガラス','ガラスフィルム','カメラフィルム','レンズ保護',
     'ケース単品','ケースのみ','カバーのみ','収納ケース','保護ケース','シリコンケース','クリアケース','レザーケース','ハードケース','ソフトケース','キャリングケース','専用ケース',
     'バンド単品','バンドのみ','交換バンド','ウォッチバンド単品','交換ベルト','交換用ストラップ','専用ホルダー','スマホスタンド','充電台','充電スタンド','ドック',
     'イヤーピース','イヤーチップ','交換用','スキンシール','ステッカー','バンパー','専用ポーチ','交換パーツ','ダストプラグ','防塵シール',
@@ -113,6 +113,30 @@ const beatsBudsCompatible = (title,query) => {
 };
   const repairKey = q => beatsBudsVariants(q).join(',')==='plus' && normalize(q).match(/^beatsstudiobuds(?:plus|プラス)?$/) ? 'beatsstudiobudsplus' : normalize(q);
   const VERIFIED_REPAIR_ITEMS = {
+  "belkinboostchargepro65wdualusbcgan": {"model":"WCH013DQWH","kind":"GaN","brand":["belkin"]},
+  "cionovaportslimduoii45w2c": {"model":"CIO-G45W2C-N2-S-BK","kind":"45W","brand":["cio"]},
+  "ブラウンシリーズ770n1200s": {"model":"70-N1200s","kind":"シェーバー","brand":["ブラウン"]},
+  "philipssonicare9900prestige": {"model":"HX9992/21","kind":"電動歯ブラシ","brand":["sonicare"]},
+  "macbookair15インチm4": {"model":"MC7A4J/A","kind":"MacBook Air","brand":["apple"]},
+  "macbookpro14インチm5": {"model":"MDE04J/A","kind":"MacBook Pro","brand":["apple"]},
+  "logicoolmxanywhere3sformac": {"model":"MX1800MSG","kind":"マウス","brand":["logicool"]},
+  "belkinboostchargepowerbank10kwithdisplay": {"model":"BPB027FQPK","kind":"BELKIN","brand":["belkin"]},
+  "belkinboostchargepowerbank10kwithintegratedcable": {"model":"BPB021FQBL","kind":"BELKIN","brand":["belkin"]},
+  "belkinslimqi2対応マグネット式モバイルバッテリー10k": {"model":"BPD016","kind":"Slim","brand":["belkin"],"terms":["10000mAh","Qi2"]},
+  "belkinultrachargepro10kqi225w": {"model":"BPD014","kind":"UltraCharge Pro","brand":["belkin"],"terms":["10000mAh","25W"]},
+  "elecomストラップ型ケーブル付きモバイルバッテリー10000mah30w": {"model":"DE-C88-10000BK","kind":"モバイルバッテリー","brand":["エレコム"]},
+  "smartcobytrio35wss20000mah": {"model":"SMARTCOBY TRIO 35W SS","kind":"モバイルバッテリー","brand":["cio"],"terms":["20000mAh"]},
+  "smartcobytrio67wss20000mah": {"model":"CIO-MB67W2C1A-SSA20000-EE-BK","kind":"モバイルバッテリー","brand":["cio"],"terms":["20000mAh"]},
+  "11インチipadprom5256gbwifi": {"model":"IPAD PRO 11","kind":"256GB","brand":["apple"],"terms":["WI-FI","2025"]},
+  "11インチipada16128gbwifi": {"model":"IPAD WI-FI","kind":"128GB","brand":["apple"],"terms":["2025"]},
+  "13インチipadprom5256gbwifi": {"model":"IPAD PRO 13","kind":"256GB","brand":["apple"],"terms":["WI-FI","2025"]},
+  "galaxytabs10fe128gb": {"model":"SM-X520NZAAXJP","kind":"GALAXY Tab","brand":["samsung"]},
+  "ipadminia17pro128gbwifi": {"model":"MXN63J/A","kind":"iPad mini","brand":["apple"],"terms":["128GB","Wi-Fi"]},
+  "アイリスオーヤマkeot201b": {"model":"KEOT-201-B","kind":"トースター","brand":["アイリスオーヤマ"]},
+  "elgatofacecamneo": {"model":"10WAE9901","kind":"Facecam Neo","brand":["elgato"]},
+  "11インチipadair128gbwifi": {"model":"MH304J/A","kind":"iPad Air","brand":["apple"],"terms":["128GB","Wi-Fi","11インチ"]},
+  "13インチipadair128gbwifi": {"model":"MH5N4J/A","kind":"iPad Air","brand":["apple"],"terms":["128GB","Wi-Fi","13インチ"]},
+
   "ankernanopowerbank5000mah225wusbc端子内蔵": {"brand":["anker","アンカー"],"model":"A1653N11","kind":"モバイルバッテリー"},
   "philipssonicare7100series": {"brand":["philips","フィリップス"],"model":"HX7421/11","kind":"電動歯ブラシ","terms":["7100"]},
   "toshibatorneovcclx73": {"brand":["toshiba","東芝"],"model":"VC-CLX73(C)","kind":"コードレスクリーナ"},
@@ -126,7 +150,6 @@ const beatsBudsCompatible = (title,query) => {
   "cionovaportslimduoii65w2c": {"brand":["cio","シーアイオー"],"model":"CIO-G65W2C-N2-S-BK","kind":"65W"},
   "cionovaporttrioii140w3c": {"brand":["cio","シーアイオー"],"model":"CIO-G140W3C-N2-WH","kind":"140W3C"},
   "redmipad211インチ": {"brand":["xiaomi","シャオミ"],"model":"VHU5650JP","kind":"Redmi Pad 2","terms":["6G","128G"]},
-  "smartcobytrio67wss20000mah": {"brand":["cio","シーアイオー"],"model":"SMARTCOBY TRIO 67W SS","kind":"モバイルバッテリー","terms":["20000mAh"]},
   "aladdinグラファイトトースターcatg8a": {"brand":["aladdin","アラジン"],"model":"CAT-G8A","kind":"トースター","terms":["1枚"]},
   "dellultrasharp274kthunderbolthubu2725qe": {"brand":["dell","デル"],"model":"U2725QE","kind":"液晶ディスプレイ"},
   "lgultrafine27uq850v": {"brand":["lg"],"model":"27UQ850V-W","kind":"液晶ディスプレイ"},
@@ -470,12 +493,14 @@ const beatsBudsCompatible = (title,query) => {
     if (verified) link.dataset.affiliate = 'rakuten';
     link.setAttribute('aria-label', verified ? `${name}を楽天のPRリンクで見る` : `${name}の楽天PRリンクを確認する`);
     const img = document.createElement('img');
-    img.src = result.imageUrl;
+
     img.alt = `${name} 商品画像`;
-    img.loading = 'lazy';
+    img.loading = extraClass==='api-detail-media'?'eager':'lazy';
     img.decoding = 'async';
     if (result.width) img.width = result.width;
     if (result.height) img.height = result.height;
+    img.fetchPriority = extraClass==='api-detail-media'?'high':'low';
+    img.src = result.imageUrl;
     link.appendChild(img);
     affiliateDisclosure(result.provider);
     return link;
@@ -520,6 +545,7 @@ const beatsBudsCompatible = (title,query) => {
     const fallback = visual.innerHTML;
     const link = imageLink(result, name);
     const img = link.querySelector('img');
+    if(img&&location.pathname.includes("/products/")){img.loading="eager";img.fetchPriority="high"}
     img?.addEventListener('error', () => {
       visual.classList.remove('api-media-ready');
       visual.innerHTML = fallback;

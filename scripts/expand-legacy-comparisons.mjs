@@ -164,7 +164,14 @@ const selectPairs = (products, meta) => {
     }
     if (selected.length >= targetPairs) break;
   }
-  return selected.slice(0,targetPairs);
+  // Preserve every existing pair and URL before appending editorial requests.
+  if(meta===metas.earphones){
+    for(const [a,b] of [['soundcore-p31i','soundcore-p42i'],['earfun-air-pro-4','wf-1000xm6']]){
+      if(!byId.has(a)||!byId.has(b))throw Error('Missing pair source '+a+' / '+b);
+      add(byId.get(a),byId.get(b));
+    }
+  }
+  return selected;
 };
 
 const hasDetail = (key,id) => fs.existsSync(path.join(targetDir,key,'products',id,'index.html'));

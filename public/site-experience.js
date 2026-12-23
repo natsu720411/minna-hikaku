@@ -11,9 +11,10 @@
   let cataloguePromise=null, catalogueFailed=false, cataloguePending=false;
   const PAGE_SIZE=40;
   let resultLimit=PAGE_SIZE;
-  const compact = value => clean(value).replace(/[\s\p{Pd}_]+/gu,'');
-  const brandAliases={elecom:'エレコム',sony:'ソニー',apple:'アップル',anker:'アンカー',samsung:'サムスン',google:'グーグル',panasonic:'パナソニック',earfun:'イヤーファン',logicool:'ロジクール',bose:'ボーズ',sharp:'シャープ',toshiba:'東芝',xiaomi:'シャオミ',asus:'エイスース',lenovo:'レノボ',roborock:'ロボロック',ecovacs:'エコバックス',switchbot:'スイッチボット'};
-  const brandSearch=p=>brandAliases[compact(p.brand)]||'';
+  const compact = value => clean(value).replace(/[\s\p{Pd}_・.／/]+/gu,'').replace(/([a-z0-9])ー(?=[a-z0-9])/g,'$1');
+  const brandAliases={belkin:'ベルキン',soundcore:'サウンドコア',philips:'フィリップス',tiger:'タイガー',zojirushi:'象印',daikin:'ダイキン',irobot:'アイロボット',elecom:'エレコム',sony:'ソニー',apple:'アップル',anker:'アンカー',samsung:'サムスン',google:'グーグル',panasonic:'パナソニック',earfun:'イヤーファン',logicool:'ロジクール',bose:'ボーズ',sharp:'シャープ',toshiba:'東芝',xiaomi:'シャオミ',asus:'エイスース',lenovo:'レノボ',roborock:'ロボロック',ecovacs:'エコバックス',switchbot:'スイッチボット'};
+  const aliases=Object.entries(brandAliases);
+  const brandSearch=p=>{const brand=compact(p.brand),name=compact(p.name);return aliases.filter(([en,ja])=>brand===en||brand===ja||name.includes(en)||name.includes(ja)).flat().join(' ')};
   const catalogue = () => cataloguePromise ||= (cataloguePending=true, fetch('/product-catalog.json').then(r=>{
     if(!r.ok) throw new Error('Catalogue unavailable');
     return r.json();
@@ -207,12 +208,14 @@
       const candidates=rows.filter(p=>p.category===current.category && p.url!==url);
       const terms=p=>new Set(clean(p.description).split(/[\s、。・／,.:：()（）]+/).filter(t=>t.length>=3));
       const base=terms(current);
-      const score=p=>Number(!!current.brand && p.brand===current.brand)*3+[...terms(p)].filter(t=>base.has(t)).length;
+      const features=p=>new Set(clean(p.description).match(/\d+(?:\.\d+)?\s*(?:mah|kg|gb|tb|wh|インチ|畳|時間|型|枚|合|w|l|g)(?![a-z])/g)?.map(compact)||[]);
+      const needed=features(current);
+      const score=p=>[...features(p)].filter(v=>needed.has(v)).length*5+Number(!!current.brand && p.brand===current.brand)*2+[...terms(p)].filter(t=>base.has(t)).length;
       const siblings=[...candidates].sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name,'ja')).slice(0,4);
       if(!siblings.length)return;
       const section=document.createElement('section');
       section.className='ux-related';
-      section.innerHTML='<h2>同じカテゴリの類似候補も比較</h2><p>同じカテゴリの商品から、メーカーと掲載説明の共通点を参考に表示しています。性能が近いことを保証するものではありません。</p><div class="ux-related-grid">'+siblings.map(p=>'<a href="'+escapeHtml(p.url)+'"><b>'+escapeHtml(p.name)+'</b><small>'+escapeHtml(p.brand||p.categoryName)+'　詳細を見る →</small></a>').join('')+'</div>';
+      section.innerHTML='<h2>同じカテゴリの類似候補も比較</h2><p>同じカテゴリの商品から、容量・サイズなど掲載値の一致と、メーカーや説明の共通点から選んでいます。性能が近いことを保証するものではありません。</p><div class="ux-related-grid">'+siblings.map(p=>'<a href="'+escapeHtml(p.url)+'"><b>'+escapeHtml(p.name)+'</b><small>'+escapeHtml(p.brand||p.categoryName)+'　詳細を見る →</small></a>').join('')+'</div>';
       const chooser=document.createElement('div');chooser.className='ux-detail-compare';
       chooser.innerHTML='<h2>この商品と直接比較する</h2><label>比較相手を選択<select><option value="">商品を選ぶ</option>'+candidates.sort((a,b)=>a.name.localeCompare(b.name,'ja')).map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+'</option>').join('')+'</select></label><button type="button" class="ux-fav-btn" disabled>2商品を比較 →</button>';
       const select=$('select',chooser), button=$('button',chooser);
@@ -236,12 +239,17 @@
       if(values.some(unknown))incomplete.push(key);
       else if(new Set(values).size>1)differences.push([key,...values]);
     }
+    const priceRow=differences.find(([key])=>/^(公式参考価格|公式掲載価格|掲載参考価格|掲載価格|参考価格|価格)$/.test(key));
+    const prices=priceRow?.slice(1).map(parseReferenceYen)||[];
+    const gap=prices.length===2&&prices.every(v=>v>0)?Math.abs(prices[0]-prices[1]):0;
+    const decisive=differences.filter(([k])=>!/(?:価格|商品名|メーカー|画像|購入先|リンク|型番|公式サイト)/.test(k));
+    const verdict=gap&&decisive.length?'掲載価格差は'+gap.toLocaleString('ja-JP')+'円。'+decisive.slice(0,2).map(([key])=>key).join('・')+'の違いが使い方に影響するかを確認しましょう。':'';
     const signature=JSON.stringify([differences,incomplete]);
     if(section?.dataset.signature===signature)return;
     if(!section){section=document.createElement('section');section.className='ux-compare-summary';const anchor=table.closest('.table-scroll')||table;anchor.before(section)}
     section.dataset.signature=signature;
     const rows=differences.slice(0,3).map(([key,...values])=>'<li><b>'+escapeHtml(key)+'</b>：'+values.map(escapeHtml).join(' ／ ')+'</li>').join('');
-    section.innerHTML='<h3>比較結果の要点</h3><p>掲載表で異なる項目：'+differences.length+'件（未確認の項目は除く）</p>'+(rows?'<ul>'+rows+'</ul>':'<p>表示中の仕様では違いを判断できません。</p>')+(incomplete.length?'<p>要確認：'+incomplete.map(escapeHtml).join('、')+'</p>':'')+'<small>掲載値の比較であり、実機性能の優劣や購入の推奨を示すものではありません。</small>';
+    section.innerHTML='<h3>比較結果の要点</h3>'+(verdict?'<p><b>'+escapeHtml(verdict)+'</b></p>':'')+'<p>掲載表で異なる項目：'+differences.length+'件（未確認の項目は除く）</p>'+(rows?'<ul>'+rows+'</ul>':'<p>表示中の仕様では違いを判断できません。</p>')+(incomplete.length?'<p>要確認：'+incomplete.map(escapeHtml).join('、')+'</p>':'')+'<small>掲載値の比較であり、実機性能の優劣や購入の推奨を示すものではありません。</small>';
   };
   // Only catalogue-matched names can create purchase or replacement links.
   const enhanceCompareActions=(panel,table)=>{
@@ -330,6 +338,21 @@
     const table=panel?.querySelector('table');
     if(!table)return;
     const scroll=table.closest('.table-scroll');
+    if(scroll&&!scroll.previousElementSibling?.classList.contains("ux-column-controls")&&!scroll.dataset.columnControls){
+      scroll.dataset.columnControls='1';
+      const controls=document.createElement('div');controls.className='ux-column-controls';
+      for(const [label,direction] of [['← 前の商品',-1],['次の商品 →',1]]){
+        const b=document.createElement('button');b.type='button';b.textContent=label;
+        b.style.cssText='min-height:44px;margin:4px;padding:6px 12px;border:1px solid #ccd9e7;border-radius:10px;background:white;color:#185598';
+        b.onclick=()=>scroll.scrollBy({left:direction*(table.tHead?.rows[0]?.cells[1]?.offsetWidth||180),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+        controls.append(b);
+      }
+      scroll.before(controls);
+      const refresh=()=>{controls.hidden=scroll.scrollWidth<=scroll.clientWidth+1;controls.firstChild.disabled=scroll.scrollLeft<1;controls.lastChild.disabled=scroll.scrollLeft+scroll.clientWidth>=scroll.scrollWidth-1};
+      scroll.addEventListener('scroll',refresh,{passive:true});
+      if(window.ResizeObserver){const ro=new ResizeObserver(refresh);ro.observe(scroll);ro.observe(table)}
+      refresh();
+    }
     if(scroll){scroll.setAttribute('tabindex','0');scroll.setAttribute('role','region');scroll.setAttribute('aria-label','商品比較表（横・縦にスクロールできます）')}
     $$('thead th',table).forEach(cell=>cell.setAttribute('scope','col'));
     summarizeComparison(panel,table);

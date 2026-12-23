@@ -35,6 +35,8 @@ md+='| カテゴリ | 商品数 | リンク取得 | 画像取得 | 一致なし 
 for(const [name,row] of Object.entries(categories))md+='| '+name+' | '+row.total+' | '+row.tracked+' | '+row.image+' | '+row.no_match+' | '+row.errors+' |\n';
 md+='\n## 未取得商品（商品名 / 状態）\n\n';
 for(const item of entries.filter(r=>!r.hasAffiliate))md+='- '+item.category+'：'+item.name+' — '+item.state+'\n';
+md+='\n## リンク確認済み・画像未取得（同じ型番の画像のみ再確認）\n\n';
+for(const item of entries.filter(r=>r.hasAffiliate&&!r.hasImage))md+='- '+item.category+'：'+item.name+'\n';
 fs.writeFileSync('rakuten-full-audit.md',md);
 console.log(JSON.stringify(summary,null,2));
 const step=process.env.GITHUB_STEP_SUMMARY;

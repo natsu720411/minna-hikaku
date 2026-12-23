@@ -8,7 +8,7 @@ const serverCode=section(server,'const normalizeComparable =','const cleanTokens
 const f=vm.runInNewContext(serverCode+';({verifiedRepairItem,verifiedRepairTitle,verifiedRepairDestination,VERIFIED_REPAIR_ITEMS})',{URL});
 const frontend=section(front,'  const normalize =','  const enqueueApiRequest');
 const match=vm.runInNewContext(section(front,'  const ACCESSORY_TERMS = [','  const GENERIC_TOKENS')+'const BRAND_TOKENS=[];const BRAND_ALIAS_GROUPS=[];const GENERIC_TOKENS=new Set();'+frontend+';isLikelyProductMatch');
-assert.equal(Object.keys(f.VERIFIED_REPAIR_ITEMS).length,44);
+assert.equal(Object.keys(f.VERIFIED_REPAIR_ITEMS).length,66);
 for(const [key,r] of Object.entries(f.VERIFIED_REPAIR_ITEMS)){
   if(r.productOnly)continue;
   const title=(r.brand?.[0]||(r.code.startsWith('logicool:')?'ロジクール':r.code.startsWith('anker:')?'Anker':'パナソニック'))+' '+r.model+' '+r.kind+' '+(r.terms||[]).join(' ');
@@ -28,7 +28,7 @@ for(const [key,r] of Object.entries(f.VERIFIED_REPAIR_ITEMS)){
   assert.equal(match({title,provider:'rakuten'},r.name),false);
   assert.equal(match({title:title+' 保護ケース',provider:'rakuten',verifiedCatalogModel:key},r.name),false);
 }
-assert.equal(f.verifiedRepairItem('Logicool MX Anywhere 3S for Mac'),null);
+assert.equal(f.verifiedRepairItem('Logicool MX Anywhere 3S for Mac').model,'MX1800MSG');
 // Exercise the actual API search function with a mocked official response. No network or credentials.
 let requests=[],reply,mode='lower',productReply=null;
 const search=vm.runInNewContext(server.replace('export default async function handler','async function handler')+';searchRakuten',{
@@ -78,6 +78,7 @@ assert.equal(match({title:'Beats Studio Buds ワイヤレスイヤホン',provid
 assert.equal(match({title:'Beats Studio Buds + ワイヤレスイヤホン',provider:'rakuten'},'Beats Studio Buds'),false);
 // Product-only aliases: exact manufacturer model + product code; no unverified item fallback.
 const productFixtures={"Dell UltraSharp 27 4K Thunderbolt Hub U2725QE":"dell 液晶ディスプレイ U2725QE","LG UltraFine 27UQ850V":"lg 液晶ディスプレイ 27UQ850V-W","SwitchBot お掃除ロボット S10":"switchbot ロボット掃除機 S10","Xiaomi Gaming Monitor G Pro 27i":"Xiaomi G Pro 27i ゲーミングモニター 27インチ","Panasonic nanocare EH-NA0K":"panasonic ヘアードライヤー EH-NA0K-H","Logicool Signature Slim Keyboard K950":"logicool キーボード K950GR","Acer Nitro XV275K P3":"acer ゲーミング液晶ディスプレイ XV275KP3BIIPRUZX","Panasonic nanocare EH-NA2K":"Panasonic ヘアードライヤー ナノケア EH-NA2K-W","Shark EVOPOWER SYSTEM NEO II+ LC551J":"Shark スティッククリーナー LC551JBK","Panasonic Bistro SR-V10BB":"Panasonic 可変圧力IHジャー炊飯器 SR-V10BB-H","CIO NovaPort DUO II 120W2C":"CIO CIO-G120W2C-N2-BK","CIO NovaPort SLIM DUO II 65W2C":"CIO｜シーアイオー NovaPort SLIM DUOII 65W ブラック CIO-G65W2C-N2-S-BK PD65W /USB-C×2 /2ポート","CIO NovaPort TRIO II 140W3C":"CIO CIO-G140W3C-N2-WH","TOSHIBA TORNEO VC-CLX73":"TOSHIBA コードレスクリーナ VC-CLX73(C)","Panasonic nanocare EH-NA7M":"Panasonic ヘアードライヤー ナノケア モイストグレー EH-NA7M-H","Dell 27 Plus 4K USB-C S2725QC":"DELL 液晶ディスプレイ S2725QC-R","Anker Nano Power Bank (5000mAh, 22.5W, USB-C端子内蔵)":"ANKER Nano Power Bank モバイルバッテリー ブラック A1653N11"};
+Object.assign(productFixtures,{"Belkin BoostCharge Pro 65W Dual USB-C GaN":"BELKIN BOOST CHARGE PRO 小型GaN急速充電器 WCH013DQWH","CIO NovaPort SLIM DUO II 45W2C":"CIO｜シーアイオー NovaPort SLIM DUOII 45W ブラック CIO-G45W2C-N2-S-BK PD45W /USB-C×2 /2ポート","Philips Sonicare 9900 Prestige":"Sonicare 電動歯ブラシ HX9992/21","MacBook Air 15インチ M4":"APPLE MacBook Air MACBOOK AIR MC7A4J/A","MacBook Pro 14インチ M5":"APPLE MacBook Pro MACBOOK PRO MDE04J/A","Logicool MX Anywhere 3S for Mac":"Logicool マウス MX1800MSG","Belkin BoostCharge Power Bank 10K with Display":"BELKIN BPB027FQPK","Belkin BoostCharge Power Bank 10K with Integrated Cable":"BELKIN BPB021FQBL","11インチiPad Pro（M5）256GB Wi‑Fi":"APPLE IPAD PRO 11 WI-FI 256GB 2025 B","11インチiPad（A16）128GB Wi‑Fi":"APPLE iPad IPAD WI-FI 128GB 2025 SL","13インチiPad Pro（M5）256GB Wi‑Fi":"APPLE iPad Pro IPAD PRO 13 WI-FI 256GB 2025 B","Galaxy Tab S10 FE 128GB":"SAMSUNG GALAXY Tab SM-X520NZAAXJP","iPad mini（A17 Pro）128GB Wi‑Fi":"APPLE アップル MXN63J/A iPad mini iPadOS 18 8.3型 インチ 128GB Wi-Fiモデル グレー系","11インチiPad Air 128GB Wi‑Fi":"APPLE アップル / iPad Air 11インチ Wi-Fi 128GB 2026年春モデル MH304J/A スペースグレイ","13インチiPad Air 128GB Wi‑Fi":"APPLE アップル iPad Air 13インチ M4 Wi-Fi 2026年春モデル 128GB MH5N4J/A スペースグレイ"});
 mode='empty';
 for(const [key,r] of Object.entries(f.VERIFIED_REPAIR_ITEMS)){
   if(!r.productOnly)continue;
@@ -121,4 +122,22 @@ assert.equal(match({title:productReply.productName,provider:'rakuten'},'MacBook 
 productReply={productName:'エルガト Elgato Facecam MK.2 10WAC9901',productCode:'0840006669227',affiliateUrl};
 await assert.rejects(search('Elgato Facecam（初代）'),/rakuten_no_result/);
 assert.equal(match({title:productReply.productName,provider:'rakuten'},'Elgato Facecam（初代）'),false);
-console.log('44 exact-model repairs passed destination, variant and API-response tests.');
+console.log('66 exact-model repairs passed destination, variant and API-response tests.');
+
+for(const title of ['ブラウン シェーバー 70-N1200s 替刃','ミヤビックス OverLay Plus Premium for Galaxy Tab S10 FE','iPad A16 フォリオケース']){
+ assert.equal(match({provider:'rakuten',title},title),false);
+}
+// Keep the existing browser code as the source of truth for search and comparison tests.
+const ux=fs.readFileSync('public/site-experience.js','utf8');
+const lines=ux.split('\n').filter(s=>/^  const (clean |compact |brandAliases=|aliases=|brandSearch=|parseReferenceYen=)/.test(s)).join('\n');
+const ui=vm.runInNewContext(lines+'\n'+section(ux,'  const summarizeComparison=','  // Only catalogue-matched')+';({compact,brandSearch,summarizeComparison})',{escapeHtml:String});
+assert.equal(ui.compact('ＷＨー１０００ＸＭ５'),ui.compact('WH-1000XM5'));
+assert.equal(ui.compact('MX / 1800・S'),ui.compact('MX1800S'));
+assert.notEqual(ui.compact('Air Pro 4+'),ui.compact('Air Pro 4'));
+assert.ok(ui.brandSearch({brand:'ベルキン',name:'充電器'}).includes('belkin'));
+const box={dataset:{}},panel={querySelector:()=>box};
+const row=(...s)=>({cells:s.map(textContent=>({textContent}))});
+const compare=(price)=>ui.summarizeComparison(panel,{tHead:{rows:[row('比較','A','B')]},tBodies:[{rows:[row('価格','10,000円',price),row('重さ','50g','60g')]}]});
+compare('13,000円');assert.match(box.innerHTML,/3,000円/);
+compare('未確認');assert.doesNotMatch(box.innerHTML,/掲載価格差/);
+console.log('Search aliases, price gaps and missing-value handling passed');
