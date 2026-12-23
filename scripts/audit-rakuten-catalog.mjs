@@ -59,7 +59,7 @@ for(let j=0;j<items.length;j++){
     item.state=result.state;
     // Store only a whitelisted machine code, never upstream response text.
     const code=String(data?.error||'').split(':')[0];
-    if(!response.ok)item.error=/^rakuten_(?:(?:item|product)_\d{3}|no_result|no_safe_result|rate_limited|not_configured)$/.test(code)?code:'unclassified_http_error';
+    if(!response.ok)item.error=/^rakuten_(?:(?:item|product)_\d{3}|no_result|no_safe_result|rate_limited|not_configured|item_invalid_response)$/.test(code)?code:'unclassified_http_error';
     // Deliberately do not save merchant URLs or API tracking IDs.
     item.hasImage=result.image;item.hasAffiliate=result.affiliate;
   }catch(e){

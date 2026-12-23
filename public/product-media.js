@@ -7,7 +7,7 @@
   let queueTail = Promise.resolve();
   let lastApiRequestAt = 0;
   const MIN_API_INTERVAL_MS = 1200;
-  const MEDIA_API_VERSION = '20261224-rakuten-exact-v2';
+  const MEDIA_API_VERSION = '20261224-rakuten-exact-v3';
   const SESSION_CACHE_PREFIX = 'minna-media:';
   const SESSION_CACHE_TTL = 30 * 60 * 1000;
   const loadCachedLookup = (key) => {
@@ -101,7 +101,7 @@ const beatsBudsCompatible = (title,query) => {
   const repairKey = q => beatsBudsVariants(q).join(',')==='plus' && normalize(q).match(/^beatsstudiobuds(?:plus|プラス)?$/) ? 'beatsstudiobudsplus' : normalize(q);
   const VERIFIED_REPAIR_ITEMS = {
   "ankerpowerbank25000mahbuiltin巻取り式usbc": {"brand":["anker","アンカー"],"model":"Power Bank","kind":"165W","terms":["25000mAh","165W","巻取り式USB-C"]},
-  "roomba105comboautoempty": {"brand":["roomba","ルンバ","irobot","アイロボット"],"model":"105 Combo","kind":"ロボット掃除機","terms":["AutoEmpty"]},
+  "roomba105comboautoempty": {"brand":["roomba","ルンバ","irobot","アイロボット"],"modelAliases":["105 コンボ"],"model":"105 Combo","kind":"ロボット掃除機","terms":["AutoEmpty"]},
   "beatsstudiobudsplus": {"brand":["beats","ビーツ"],"model":"Studio Buds +","kind":"イヤホン"},
   "earfunairpro4i": {"brand":["earfun","イヤーファン"],"model":"Air Pro 4i","kind":"イヤホン"},
   "sharpcvr180": {"brand":["sharp","シャープ"],"model":"CV-R180-W","kind":"除湿機"},
@@ -265,7 +265,7 @@ const beatsBudsCompatible = (title,query) => {
     const q = repairKey(query);
     const t = normalize(title);
     const repair=Object.hasOwn(VERIFIED_REPAIR_ITEMS,q)?VERIFIED_REPAIR_ITEMS[q]:null;
-    if(repair)return result.provider==='rakuten'&&result.verifiedCatalogModel===q&&repair.brand.some(b=>t.includes(normalize(b)))&&t.includes(normalize(repair.model))&&t.includes(normalize(repair.kind))&&(repair.terms||[]).every(term=>t.includes(normalize(term)));
+    if(repair)return result.provider==='rakuten'&&result.verifiedCatalogModel===q&&repair.brand.some(b=>t.includes(normalize(b)))&&[repair.model,...(repair.modelAliases||[])].some(m=>t.includes(normalize(m)))&&t.includes(normalize(repair.kind))&&(repair.terms||[]).every(term=>t.includes(normalize(term)));
     if (q && t.includes(q)) return true;
 
     const brandAliases = expectedBrandAliases(query);

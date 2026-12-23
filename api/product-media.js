@@ -115,8 +115,8 @@ const beatsBudsCompatible = (title,query) => {
 const repairKey = q => beatsBudsVariants(q).join(',')==='plus' && normalizeComparable(q).match(/^beatsstudiobuds(?:plus|プラス)?$/) ? 'beatsstudiobudsplus' : normalizeComparable(q);
 const VERIFIED_REPAIR_ITEMS = {
   "ankerpowerbank25000mahbuiltin巻取り式usbc": {"name":"Anker Power Bank (25000mAh, Built-In & 巻取り式USB-C)","code":"anker:a1695","model":"Power Bank","kind":"165W","terms":["25000mAh","165W","巻取り式USB-C"],"brand":["anker","アンカー"],"keyword":"25000mAh","source":"https://item.rakuten.co.jp/anker/a1695/"},
-  "roomba105comboautoempty": {"name":"Roomba 105 Combo + AutoEmpty","code":"irobotstore:y35","model":"105 Combo","kind":"ロボット掃除機","terms":["AutoEmpty"],"brand":["roomba","ルンバ","irobot","アイロボット"],"keyword":"105 Combo","source":"https://item.rakuten.co.jp/irobotstore/y35/"},
-  "beatsstudiobudsplus": {"name":"Beats Studio Buds +","code":"zononetshop:4549995379150","model":"Studio Buds +","kind":"イヤホン","brand":["beats","ビーツ"],"keyword":"4549995379150","source":"https://item.rakuten.co.jp/zononetshop/4549995379150/"},
+  "roomba105comboautoempty": {"name":"Roomba 105 Combo + AutoEmpty","code":"irobotstore:y35","model":"105 Combo","kind":"ロボット掃除機","terms":["AutoEmpty"],"modelAliases":["105 コンボ"],"productKeyword":"iRobot 105 Combo AutoEmpty","expectedProductCode":"0885155046369","productIdentifier":"Y351060","brand":["roomba","ルンバ","irobot","アイロボット"],"keyword":"105 Combo","source":"https://item.rakuten.co.jp/irobotstore/y35/"},
+  "beatsstudiobudsplus": {"name":"Beats Studio Buds +","code":"zononetshop:4549995379150","model":"Studio Buds +","kind":"イヤホン","brand":["beats","ビーツ"],"keyword":"4549995379150","productKeyword":"Beats MQLK3PA","expectedProductCode":"4549995379150","source":"https://item.rakuten.co.jp/zononetshop/4549995379150/"},
   "earfunairpro4i": {"name":"EarFun Air Pro 4i","code":"earfun:ra-tw230","model":"Air Pro 4i","kind":"イヤホン","brand":["earfun","イヤーファン"],"keyword":"Air Pro 4i","source":"https://item.rakuten.co.jp/earfun/ra-tw230/"},
   "sharpcvr180": {"name":"SHARP CV-R180","code":"lcs-live:10014243","model":"CV-R180-W","kind":"除湿機","brand":["sharp","シャープ"],"keyword":"CV-R180","source":"https://item.rakuten.co.jp/lcs-live/10014243/"},
   "logicoolaltokeysk98m": {
@@ -241,7 +241,7 @@ const verifiedRepairTitle=(title,record)=>{
   const t=normalizeComparable(title);
   const brand=record.brand || (record.code.startsWith('logicool:')?['logicool','ロジクール']:record.code.startsWith('anker:')?['anker','アンカー']:['panasonic','パナソニック']);
   if(!beatsBudsCompatible(title,record.name)||!airPro4Compatible(title,record.name))return false;
-  return brand.some(b=>t.includes(normalizeComparable(b)))&&t.includes(normalizeComparable(record.model))&&t.includes(normalizeComparable(record.kind))&&(record.terms||[]).every(term=>t.includes(normalizeComparable(term)));
+  return brand.some(b=>t.includes(normalizeComparable(b)))&&[record.model,...(record.modelAliases||[])].some(m=>t.includes(normalizeComparable(m)))&&t.includes(normalizeComparable(record.kind))&&(record.terms||[]).every(term=>t.includes(normalizeComparable(term)));
 };
 const verifiedRepairDestination=(itemUrl,record)=>{
   try{
@@ -452,6 +452,7 @@ const scoreItem = (item, query) => {
 };
 
 async function searchRakutenProduct(query, applicationId, accessKey, affiliateId, options = {}) {
+  const repair=options.verifiedRepair||null;
   const keyword = options.keyword || buildProductKeyword(query);
   const productCode = options.productCode || '';
   if (!keyword && !productCode) return null;
@@ -494,11 +495,12 @@ async function searchRakutenProduct(query, applicationId, accessKey, affiliateId
       if (!item?.mediumImageUrl && !item?.smallImageUrl && !safeAffiliateUrl(item?.affiliateUrl, affiliateId)) return false;
       const text = `${item.productName || ''} ${item.productNo || ''} ${item.brandName || ''}`;
       if (isAccessory(text)) return false;
+      if(repair)return verifiedRepairTitle(item.productName,repair)&&(!repair.expectedProductCode||String(item.productCode)===repair.expectedProductCode)&&(!repair.productIdentifier||normalizeComparable(text).includes(normalizeComparable(repair.productIdentifier)));
       if (!brandIsCompatible(item, query)) return false;
       if (!modelIsCompatible(text, query)) return false;
       return true;
     })
-    .map((item) => ({ item, score: productCode ? 999 : scoreProduct(item, query) }))
+    .map((item) => ({ item, score: repair || productCode ? 999 : scoreProduct(item, query) }))
     .sort((a, b) => b.score - a.score);
 
   const best = ranked[0];
@@ -557,9 +559,12 @@ async function searchRakutenItem(query, applicationId, accessKey, affiliateId, o
   }
 
   const data = await response.json();
-  const items = Array.isArray(data?.items) ? data.items : [];
-  const ranked = items
-    .map((entry) => entry?.item || entry)
+  // Rakuten's formatVersion=2 commonly uses 'Items'; accept both case variants
+  // and the wrapped formatVersion=1 without treating unknown responses as no matches.
+  const items = Array.isArray(data?.Items) ? data.Items : Array.isArray(data?.items) ? data.items : null;
+  if(!items && data?.count!==0)throw new Error('rakuten_item_invalid_response');
+  const ranked = (items||[])
+    .map((entry) => entry?.Item || entry?.item || entry)
     .filter((item) => {
       if (!item || (!rakutenItemImage(item) && !safeAffiliateUrl(item.affiliateUrl, affiliateId))) return false;
       const title = item.itemName || '';
@@ -569,6 +574,11 @@ async function searchRakutenItem(query, applicationId, accessKey, affiliateId, o
       if (!brandIsCompatible({ itemName: title }, query)) return false;
       if (!modelIsCompatible(title, query)) return false;
       if (!matchesRequiredTerms(title, options.requiredTerms || [])) return false;
+      // A brand name or a single wattage is insufficient for a generic merchant result.
+      // Require full model wording (including single-letter variants) in the title.
+      const tokens=cleanTokens(query);
+      const model=normalizeComparable(KNOWN_BRANDS.has((tokens[0]||'').toLowerCase())?tokens.slice(1).join(' '):query);
+      if(!options.requiredTerms?.length&&(model.length<4||!normalizeComparable(title).includes(model)))return false;
       return true;
     })
     .map((item) => ({ item, score: repair ? 999 : scoreItem(item, query) }))
@@ -618,6 +628,13 @@ async function searchRakuten(query) {
     const shopCode=repair.code.split(':')[0];
     const exact=await searchRakutenItem(query,applicationId,accessKey,affiliateId,{shopCode,keyword:repair.keyword||repair.model,verifiedRepair:repair});
     if(exact)return {...exact,verifiedCatalogModel:repairKey(query)};
+    // These two verified models are also available through Product Search under
+    // manufacturer identifiers / alternate spellings; revalidate returned title.
+    if(repair.productKeyword){
+      await sleep(1300);
+      const product=await searchRakutenProductSafely(query,applicationId,accessKey,affiliateId,{keyword:repair.productKeyword,verifiedRepair:repair});
+      if(product)return {...product,verifiedCatalogModel:repairKey(query)};
+    }
     throw new Error('rakuten_no_safe_result');
   }
   const override = getSearchOverride(query);
