@@ -110,6 +110,13 @@ if(!chargerHtml.includes('id="charger-fit-form"')){
 }
 patch('/buying-calculators/',[['/chargers/#charger-fit','充電器の必要出力・端子チェック']]);
 
+const generations='/dehumidifiers/cv-u71-vs-cv-t71/';
+write(generations,'シャープ CV-U71とCV-T71の違い｜新旧モデルの除湿量・乾燥時間・電気代','CV-U71とCV-T71は、定格除湿能力、衣類2kgの乾燥時間、1回の電気代の公表値が同じです。買い替え前に確認したい条件を整理しました。',
+'<h2>どちらを選ぶ？</h2><p>乾燥時間の短縮を目的にCV-T71からCV-U71へ買い替える場合、下記の試験値には差がありません。新規購入では送料込み価格と保証期間、旧型の在庫状態を確認しましょう。その他の仕様や付属品まで同一とは限りません。</p><div class="table-scroll"><table><thead><tr><th>比較項目</th><th>CV-U71</th><th>CV-T71</th></tr></thead><tbody><tr><th>定格除湿能力（50/60Hz）</th><td>6.3 / 7.1L/日</td><td>6.3 / 7.1L/日</td></tr><tr><th>衣類乾燥</th><td>約167分</td><td>約167分</td></tr><tr><th>1回の電気代</th><td>約17円</td><td>約17円</td></tr></tbody></table></div><p>定格値は27℃・湿度60%。乾燥は衣類2kg、60Hz、20℃・湿度70%での公表値です。週3回を4週間なら約204円。冬場や厚手の衣類では変わります。</p><h2>型番を確認する</h2><p>本体ラベルの「U」「T」を確認してから取扱説明書や消耗品を探してください。商品画像は楽天から取得できた場合に表示します。画像リンクには広告を含みます。</p>'+
+['u','t'].map(k=>'<div class="related" data-model-photo="SHARP CV-'+k.toUpperCase()+'71">'+link('/dehumidifiers/products/cv-'+k+'71/','CV-'+k.toUpperCase()+'71の詳細')+link('https://jp.sharp/joshitsu/products/cv-'+k+'71/spec/','シャープ公式仕様')+'</div>').join('')+
+group([['/dehumidifiers/','除湿機20製品の比較'],['/dehumidifiers/winter/','冬の部屋干し'],['/dehumidifiers/laundry/','機種別の電気代']]));
+const generationFile=file(generations);
+fs.writeFileSync(generationFile,fs.readFileSync(generationFile,'utf8').replace('</body>','<script src="/market-links.js" defer></script></body>'));
 const sm=path.join(root,'sitemap-guides.xml');let xml=fs.readFileSync(sm,'utf8');if(!xml.includes('</urlset>'))throw Error('Guide sitemap invalid');
 for(const u of urls){if(xml.includes('<loc>'+origin+u+'</loc>'))throw Error('Duplicate guide sitemap URL '+u);xml=xml.replace('</urlset>','  <url><loc>'+origin+u+'</loc></url>\n</urlset>')}
 fs.writeFileSync(sm,xml);console.log('Added '+urls.length+' distinct editorial guides using existing catalogue facts.');

@@ -715,6 +715,21 @@ const liberty5Compatible = (title,query) => {
     enhanceDetailPage();
     enhanceCompareGallery();
     enhanceEarphoneHub();
+    document.querySelectorAll('[data-model-photo]').forEach(holder=>{
+      const name=holder.dataset.modelPhoto;
+      if(!name||holder.dataset.photoStarted)return;
+      holder.dataset.photoStarted='1';
+      const render=async()=>{
+        const result=await lookup(name);
+        if(!result?.imageUrl||!holder.isConnected)return;
+        const photo=imageLink(result,name);
+        photo.querySelector('img')?.addEventListener('error',()=>photo.remove(),{once:true});
+        holder.prepend(photo);
+      };
+      if(!window.IntersectionObserver){render();return;}
+      const io=new IntersectionObserver(rows=>{if(rows.some(r=>r.isIntersecting)){io.disconnect();render();}});
+      io.observe(holder);
+    });
     observeCards();
   };
 
