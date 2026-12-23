@@ -64,6 +64,12 @@ for (const file of htmlFiles) {
   }
 
   if (/\/products\/[^/]+\/index\.html$/.test(`/${rel}`)) {
+    // Large-appliance catalogue registration date is explicitly separated from build date.
+    if (html.includes('data-large-appliance="1"')) {
+      const registration=html.match(/<time datetime="(20\d{2}-\d{2}-\d{2})" data-spec-date="registered">([^<]+)<\/time>/);
+      if (!registration || !html.includes('メーカー公表仕様の初回登録日') || !html.includes('再確認日は未記録')) errors.push(`${rel}: missing explicit source-data registration provenance`);
+      else if (!Number.isFinite(Date.parse(registration[1])) || Date.parse(registration[1])>Date.now()) errors.push(`${rel}: invalid source-data registration date`);
+    }
     const dateMatches = [...html.matchAll(/(20\d{2})年(\d{1,2})月(?:(\d{1,2})日)?/g)];
     if (!dateMatches.length) warnings.push(`${rel}: no visible verification/update date found`);
     else {

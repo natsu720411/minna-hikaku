@@ -308,6 +308,184 @@ const entries=[
         "PV-BL3Mの詳細"
       ]
     ]
+  },
+  {
+    "url": "/rice-cookers/compare/zojirushi-nw-nc10-vs-tiger-jri-s100/",
+    "title": "象印 NW-NC10とタイガー JRI-S100の違い｜炎舞炊き・ご泡火炊き",
+    "h1": "象印 NW-NC10とタイガー JRI-S100の違い",
+    "lead": "どちらも5.5合の圧力IH。炎舞炊きの加熱方式、ご泡火炊きの内釜、毎日の洗い物を比較して選びます。",
+    "heading": "同じ5.5合でも加熱方式と日々のお手入れが違う",
+    "body": "<ul><li><b>NW-NC10：</b>4つの底IHヒーターを切り替えるローテーションIH方式と豪炎かまど釜を採用。炊き分けや保温モードを重視する場合に確認したい機種です。</li><li><b>JRI-S100：</b>遠赤5層土鍋蓄熱コート釜を採用。通常のお手入れは内釜とフラット内ぶたの2点とメーカーが案内しています。</li><li>どちらも圧力IHですが、本物の土鍋を採用する別シリーズや上位機種と混同しないよう型番を確認してください。炊き上がりの好みは実機や試食で判断しましょう。</li></ul><p>出典：<a href=\"https://www.zojirushi.co.jp/syohin/rice/ricecooker/nw-nc/spec.html\">象印公式仕様</a>、<a href=\"https://www.tiger-corporation.com/ja/jpn/product/rice-cooker/jri-sc/\">タイガー公式</a>。</p>",
+    "links": [
+      [
+        "/rice-cookers/compare/",
+        "ほかの炊飯器と直接比較"
+      ],
+      [
+        "/rice-cookers/",
+        "全炊飯器から探す"
+      ]
+    ]
+  },
+  {
+    "url": "/routers/compare/tplink-archer-ax80-vs-iodata-wn-dax5400qr/",
+    "title": "Archer AX80とWN-DAX5400QRの違い｜Wi-Fi 6・2.5GbE比較",
+    "h1": "Archer AX80とWN-DAX5400QRの違い",
+    "lead": "TP-Linkとアイ・オー・データのWi-Fi 6ルーターを、周波数帯ごとの規格速度・2.5GbEポート・回線条件で比較します。",
+    "heading": "2.5GbEの使い方と2.4GHzの規格値を確認",
+    "body": "<div class=\"table-scroll\"><table><thead><tr><th>公式仕様</th><th>Archer AX80</th><th>WN-DAX5400QR</th></tr></thead><tbody><tr><th>5GHz最大規格値</th><td>4804Mbps</td><td>4804Mbps</td></tr><tr><th>2.4GHz最大規格値</th><td>1148Mbps</td><td>574Mbps</td></tr><tr><th>2.5GbEポート</th><td>WAN/LAN切替×1</td><td>インターネット用×1</td></tr></tbody></table></div><p>2.5GbEでNASやPCをつなぎたい場合はLAN側の接続条件を確認します。AX6000・AX5400は周波数帯別の理論値を合わせた分類で、1台の端末で常にその速度が出るわけではありません。契約回線・IPv4 over IPv6サービス・端末の対応を確認しましょう。</p><p>出典：<a href=\"https://www.tp-link.com/jp/home-networking/wifi-router/archer-ax80/\">TP-Link公式</a>、<a href=\"https://www.iodata.jp/product/network/wnlan/wn-dax5400qr/spec.htm\">I-O DATA公式仕様</a>。</p>",
+    "links": [
+      [
+        "/routers/compare/",
+        "ルーター比較一覧"
+      ],
+      [
+        "/routers/",
+        "条件からルーターを探す"
+      ]
+    ]
+  },
+  {
+    "url": "/air-conditioners/room-10/",
+    "title": "10畳用エアコン4機種比較｜エオリア X・EX・GX・Jの違い",
+    "h1": "10畳用エアコン4機種を比較",
+    "lead": "掲載中の2026年パナソニック エオリア4機種を比較。冷房10畳の目安、機能、工事前に確認するポイントを整理しました。",
+    "heading": "10畳用でも部屋の条件とシリーズで選び方が変わる",
+    "body": "<ul><li><b>Xシリーズ：</b>冷暖房機能を重視する方向けの上位シリーズ。</li><li><b>EX・GXシリーズ：</b>フィルター自動お掃除機能を搭載するシリーズ。EXは奥行き、GXは高さのコンパクトさを確認します。</li><li><b>Jシリーズ：</b>基本機能を重視する場合の候補。</li></ul><p>10畳用という表示は冷房の目安です。暖房時の適用畳数、木造・鉄筋、日当たり、窓、専用コンセント・電圧、配管条件を販売店や施工業者に確認してください。メーカー比較表は容量クラスによって仕様が変わるため、必ず10畳用の掲載型番を確認しましょう（<a href=\"https://panasonic.jp/aircon/comparison.html\">パナソニック公式比較表</a>）。</p>",
+    "links": [
+      [
+        "/air-conditioners/",
+        "エアコン27機種比較"
+      ],
+      [
+        "/air-conditioners/compare/",
+        "型番同士を直接比較"
+      ],
+      [
+        "/air-conditioners/room-8/",
+        "8畳用を比較"
+      ]
+    ]
+  },
+  {
+    "url": "/air-purifiers/compare/panasonic-f-px55d-vs-panasonic-f-px60c/",
+    "title": "F-PX55DとF-PX60Cの違い｜新旧畳数基準・サイズ・清浄時間",
+    "h1": "パナソニック F-PX55DとF-PX60Cの違い",
+    "lead": "2026年の畳数基準変更に注意し、設置幅、8畳の清浄時間、メーカー公表値を同じ条件で比較します。",
+    "heading": "新基準15畳と旧基準27畳をそのまま比べない",
+    "body": "<div class=\"table-scroll\"><table><thead><tr><th>メーカー公表項目</th><th>F-PX55D</th><th>F-PX60C</th></tr></thead><tbody><tr><th>旧基準適用床面積</th><td>25畳</td><td>27畳</td></tr><tr><th>新基準適用床面積</th><td>15畳</td><td>未掲載</td></tr><tr><th>8畳の清浄時間</th><td>約12分</td><td>約11分</td></tr><tr><th>幅×奥行×高さ</th><td>125×380×500mm</td><td>340×208×550mm</td></tr></tbody></table></div><p>2026年のJEM1467は旧基準と評価方法が異なります。新旧の畳数を直接比較せず、同じ旧基準の数値や設置寸法を見てください。新基準の数値が未掲載の機種は推定換算していません。</p><p>出典：<a href=\"https://panasonic.jp/airrich/products/F-PX55D/spec.html\">F-PX55D</a>、<a href=\"https://panasonic.jp/airrich/products/F-PX60C/spec.html\">F-PX60C</a>、<a href=\"https://panasonic.jp/airrich/comparison.html\">基準の説明</a>。</p>",
+    "links": [
+      [
+        "/air-purifiers/compare/panasonic-f-px55d-vs-sharp-fu-u40/",
+        "F-PX55Dとシャープ製品の比較"
+      ],
+      [
+        "/air-purifiers/",
+        "空気清浄機を条件で比較"
+      ]
+    ]
+  },
+  {
+    "url": "/air-purifiers/compare/panasonic-f-px55d-vs-sharp-fu-u40/",
+    "title": "F-PX55Dとシャープ FU-U40の違い｜寸法・脱臭・フィルター",
+    "h1": "パナソニック F-PX55Dとシャープ FU-U40の違い",
+    "lead": "狭い場所に置くなら横幅だけでなく奥行きを確認。集じん、脱臭フィルター、8畳の清浄時間と畳数基準を比較します。",
+    "heading": "設置寸法と脱臭フィルターの有無で比較",
+    "body": "<ul><li><b>F-PX55D：</b>幅125×奥行380×高さ500mm、8畳の清浄時間約12分。集じん用静電HEPAを搭載し専用脱臭フィルターはありません。</li><li><b>FU-U40：</b>幅235×奥行235×高さ372mm、8畳15分。集じんと脱臭の一体型フィルターを備えます。</li><li>両機種の適用畳数は基準や測定条件が異なる場合があるため、表示畳数だけで優劣を断定しません。イオン発生機能の適用面積と空気清浄の適用面積も別です。</li></ul><p>出典：<a href=\"https://panasonic.jp/airrich/products/F-PX55D/spec.html\">F-PX55D公式仕様</a>、<a href=\"https://jp.sharp/kuusei/products/fuu40/spec/\">FU-U40公式仕様</a>。</p>",
+    "links": [
+      [
+        "/air-purifiers/compare/panasonic-f-px55d-vs-panasonic-f-px60c/",
+        "F-PX55DとF-PX60Cの比較"
+      ],
+      [
+        "/air-purifiers/",
+        "空気清浄機一覧"
+      ]
+    ]
+  },
+  {
+    "url": "/cordless-vacuums/compare/",
+    "title": "コードレス掃除機の違いを12組比較｜ダイソン・日立・シャーク",
+    "h1": "コードレス掃除機の違いを12組で比較",
+    "lead": "ダイソン、日立、シャークなど掲載済み機種の直接比較です。重さ・運転時間・ゴミ収集方法を確認し、候補を2製品まで絞れます。",
+    "heading": "使う場所に応じて、まず見る比較を選ぶ",
+    "body": "<ul><li><b>階段や棚の掃除：</b>ヘッド、パイプ、電池を含む標準使用時の重量とハンディ時の取り回しを確認。</li><li><b>長時間の掃除：</b>最長駆動時間はヘッドや運転モードで変わります。使用する床面に合うモードと充電時間も確認。</li><li><b>ゴミ捨てを減らしたい：</b>自動ゴミ収集モデルの設置面積、消耗品、集じん容量を確認しましょう。</li></ul><p>直接比較の一覧にない組み合わせもカテゴリページで2製品を選んで比較できます。掲載スコアは実測吸引力ではありません。</p>",
+    "links": [
+      [
+        "/cordless-vacuums/",
+        "20製品から比較する"
+      ],
+      [
+        "/cordless-vacuums/lightweight/",
+        "軽量モデル"
+      ],
+      [
+        "/cordless-vacuums/auto-empty/",
+        "自動収集モデル"
+      ]
+    ]
+  },
+  {
+    "url": "/televisions/",
+    "title": "テレビ31製品の比較｜サイズ・有機EL・Mini LED・液晶で選ぶ",
+    "h1": "テレビ31製品をサイズ・パネルで比較",
+    "lead": "画面サイズ、解像度、パネル方式をメーカー公表仕様から比較。設置寸法、部屋の明るさ、ゲームや録画の条件で候補を絞ります。",
+    "heading": "テレビを置く場所と使い方から選ぶ",
+    "body": "<ul><li><b>サイズ：</b>画面の対角線と本体外寸は違います。テレビ台の幅・奥行、スタンド脚の間隔、耐荷重を先に確認。</li><li><b>画面方式：</b>液晶はバックライト方式も確認し、有機ELは画素自体が発光する方式です。方式だけで明るさや反射、画質の優劣は決まりません。</li><li><b>外部機器：</b>ゲーム機の4K/120HzやVRR、サウンドバーのeARC、録画用USBなどは対応する端子と条件まで確認しましょう。</li></ul><p>表示サイズ別・メーカー別の既存比較から、実際の設置条件と必要機能を満たす機種を選べます。</p>",
+    "links": [
+      [
+        "/televisions/size-65/",
+        "65インチテレビ"
+      ],
+      [
+        "/televisions/sony/",
+        "ソニー ブラビア比較"
+      ],
+      [
+        "/televisions/compare/",
+        "直接比較を探す"
+      ]
+    ]
+  },
+  {
+    "url": "/laptops/compare/thinkpad-x1-carbon-gen13-vs-vaio-sx14-r/",
+    "title": "ThinkPad X1 Carbon Gen 13とVAIO SX14-Rの違い｜軽さ・端子・構成",
+    "h1": "ThinkPad X1 Carbon Gen 13とVAIO SX14-Rの違い",
+    "lead": "14型のモバイルノート2機種を比較。最軽量構成の重量、ディスプレイ、キーボード、持ち運び時の使い方を整理します。",
+    "heading": "最軽量値だけで決めず、買う構成で比較する",
+    "body": "<ul><li><b>ThinkPad X1 Carbon Gen 13：</b>メーカーのモデル紹介では約986gから（最小構成）。TrackPoint、USB-C Thunderbolt 4などを備え、液晶の種類によって構成が変わります。</li><li><b>VAIO SX14-R：</b>最軽量構成は約999gと公表。選択する画面やCPUなどに応じて重量が変わるほか、新旧世代があるので型番を確認してください。</li><li>授業や出張に持ち運ぶ場合は本体・充電器の合計重量、必要な端子、キーボード配列、バッテリーの測定条件、保証をチェックします。</li></ul><p>出典：<a href=\"https://www.lenovo.com/jp/ja/p/laptops/thinkpad/thinkpadx1/thinkpad-x1-carbon-gen-13-aura-edition-14-inch-intel/len101t0108\">Lenovo公式</a>、<a href=\"https://store.vaio.com/shop/pages/sx14r1.aspx\">VAIO旧世代公式ページ</a>。構成差があるため一律の性能順位は示しません。</p>",
+    "links": [
+      [
+        "/laptops/lightweight/",
+        "軽量ノートPC比較"
+      ],
+      [
+        "/laptops/battery/",
+        "電池持ち重視の比較"
+      ],
+      [
+        "/laptops/",
+        "全ノートPC比較"
+      ]
+    ]
+  },
+  {
+    "url": "/electric-toothbrushes/compare/oralb-io5-vs-oralb-io4/",
+    "title": "オーラルB iO5とiO4の違い｜モード・圧センサー・替えブラシ",
+    "h1": "オーラルB iO5とiO4の違い",
+    "lead": "iOシリーズの2機種を、ブラッシングモード、圧センサー、アプリ、替えブラシを中心に比較します。",
+    "heading": "ブラッシングの機能と維持費で比較",
+    "body": "<ul><li>掲載仕様ではiO5は5モード、iO4は4モード。使いたいモード名を購入前にメーカーのモデル別仕様で確認してください。</li><li>両機種とも圧センサーとアプリ連携があるため、機能の有無だけでなくアプリで確認できる内容と機種別のセット品も選ぶ際のポイントです。</li><li>本体代だけでなく対応するiO専用替えブラシの価格や入手性、充電器・ケースの付属有無を確認しましょう。iOシリーズ以外の替えブラシとの互換性には注意してください。</li></ul><p>出典：<a href=\"https://www.oralb.braun.co.jp/ja-jp/products/electric-toothbrushes/oral-b-io-series-5\">iO5メーカー公式</a>、<a href=\"https://www.oralb.braun.co.jp/ja-jp/product-collections/electric-toothbrushes/io\">iOシリーズ公式</a>。機能の比較であり、歯科的な効果の優劣は判断していません。</p>",
+    "links": [
+      [
+        "/electric-toothbrushes/compare/",
+        "電動歯ブラシの直接比較"
+      ],
+      [
+        "/electric-toothbrushes/",
+        "全機種一覧"
+      ]
+    ]
   }
 ];
 for(const e of entries){
@@ -332,4 +510,23 @@ for(const e of entries){
  assert.ok(html.includes('content="'+esc(e.lead)+'"'),e.url+' description');
  assert.ok(html.includes(block),e.url+' content');
 }
-console.log('Search-intent guide checks: '+entries.length+' pages passed.');
+// These specific editorial changes were published on 2026-12-24 JST.
+// Do not refresh other sitemap dates merely because a deployment was rebuilt.
+const changeDate='2026-12-24';
+const changedUrls=new Set(entries.map(e=>'https://minna-hikaku.vercel.app'+e.url));
+const found=new Set();
+for(const name of fs.readdirSync(root).filter(n=>/^sitemap(?:-[a-z-]+)?\.xml$/.test(n))){
+ const p=path.join(root,name);
+ const xml=fs.readFileSync(p,'utf8');
+ const next=xml.replace(/<url>[\s\S]*?<\/url>/g,block=>{
+  const loc=block.match(/<loc>([^<]+)<\/loc>/)?.[1];
+  if(!changedUrls.has(loc))return block;
+  found.add(loc);
+  const updated=block.replace(/<lastmod>[^<]*<\/lastmod>/g,'').replace('</loc>','</loc><lastmod>'+changeDate+'</lastmod>');
+  if(check)assert.ok(block.includes('<lastmod>'+changeDate+'</lastmod>'),loc+' lastmod');
+  return updated;
+ });
+ if(!check&&next!==xml)fs.writeFileSync(p,next);
+}
+assert.equal(found.size,changedUrls.size,'All updated guide URLs must be in a sitemap');
+console.log('Search-intent guide checks: '+entries.length+' pages and sitemap dates passed.');

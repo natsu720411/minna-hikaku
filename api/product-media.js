@@ -34,7 +34,7 @@ const BRAND_ALIAS_GROUPS = [
   ['ecovacs','エコバックス','deebot'],['eufy','ユーフィー'],['daikin','ダイキン'],['zojirushi','象印'],['tiger','タイガー']
 ];
 const ACCESSORY_TERMS = [
-  'S10専用 外付水タンク','W3211800-WGSX','W3211800-GT','ローラーモップ×2','ローラーモップ2個','保護フィルム','液晶保護','保護シート','保護ガラス','強化ガラス','ガラスフィルム','カメラフィルム','レンズ保護',
+  'PDA工房','パームレスト用','パームレスト保護','OverLay Eye Protector','OverLay 9H','キーボードケース','S10専用 外付水タンク','W3211800-WGSX','W3211800-GT','ローラーモップ×2','ローラーモップ2個','保護フィルム','液晶保護','保護シート','保護ガラス','強化ガラス','ガラスフィルム','カメラフィルム','レンズ保護',
   'ケース用','充電ケース用','収納ケース','保護ケース','ケースカバー','シリコンケース','クリアケース','レザーケース',
   'ハードケース','ソフトケース','イヤホンケース','キャリングケース','専用ケース','スキンシール','ステッカー',
   'イヤーピース','イヤーチップ','交換用イヤー','ストラップ','ホルダー','バンパー','保護カバー',
@@ -114,6 +114,21 @@ const beatsBudsCompatible = (title,query) => {
 };
 const repairKey = q => beatsBudsVariants(q).join(',')==='plus' && normalizeComparable(q).match(/^beatsstudiobuds(?:plus|プラス)?$/) ? 'beatsstudiobudsplus' : normalizeComparable(q);
 const VERIFIED_REPAIR_ITEMS = {
+  "ankernanopowerbank5000mah225wusbc端子内蔵": {"name":"Anker Nano Power Bank (5000mAh, 22.5W, USB-C端子内蔵)","model":"A1653N11","kind":"モバイルバッテリー","brand":["anker","アンカー"],"productOnly":true,"preferProduct":true,"productKeyword":"Anker A1653N11","expectedProductCode":"4571411227615","source":"https://www.ankerjapan.com/products/a1653"},
+  "philipssonicare7100series": {"name":"Philips Sonicare 7100 Series","code":"united-shop01:un0fmknn6b7","model":"HX7421/11","kind":"電動歯ブラシ","brand":["philips","フィリップス"],"terms":["7100"],"keyword":"HX7421 11","source":"https://item.rakuten.co.jp/united-shop01/un0fmknn6b7/"},
+  "toshibatorneovcclx73": {"name":"TOSHIBA TORNEO VC-CLX73","model":"VC-CLX73(C)","kind":"コードレスクリーナ","brand":["toshiba","東芝"],"productOnly":true,"preferProduct":true,"productKeyword":"TOSHIBA VC-CLX73","expectedProductCode":"4904530128448"},
+  "panasonicnanocareehna7m": {"name":"Panasonic nanocare EH-NA7M","model":"EH-NA7M-H","kind":"ヘアードライヤー","brand":["panasonic","パナソニック"],"productOnly":true,"preferProduct":true,"productKeyword":"Panasonic EH-NA7M","expectedProductCode":"4549980857779","source":"https://panasonic.jp/hair/products/EH-NA7M/spec.html"},
+  "dell27plus4kusbcs2725qc": {"name":"Dell 27 Plus 4K USB-C S2725QC","model":"S2725QC-R","kind":"液晶ディスプレイ","brand":["dell","デル"],"productOnly":true,"preferProduct":true,"productKeyword":"Dell S2725QC","expectedProductCode":"4582724747370","source":"https://biccamera.rakuten.co.jp/item/4582724747370"},
+  "acernitroxv275kp3": {"name":"Acer Nitro XV275K P3","model":"XV275KP3BIIPRUZX","kind":"液晶ディスプレイ","brand":["acer","エイサー"],"productOnly":true,"preferProduct":true,"productKeyword":"Acer XV275K P3","expectedProductCode":"4515777610261","source":"https://www.acer.com/jp-ja/monitors/gaming/nitro-xv5/pdp/UM.HXXSJ.302"},
+  "panasonicnanocareehna2k": {"name":"Panasonic nanocare EH-NA2K","model":"EH-NA2K-W","kind":"ヘアードライヤー","brand":["panasonic","パナソニック"],"productOnly":true,"preferProduct":true,"productKeyword":"Panasonic EH-NA2K","expectedProductCode":"4549980735978","source":"https://panasonic.jp/hair/products/EH-NA2K/spec.html"},
+  "sharkevopowersystemneoiilc551j": {"name":"Shark EVOPOWER SYSTEM NEO II+ LC551J","model":"LC551JBK","kind":"スティッククリーナー","brand":["shark","シャーク"],"productOnly":true,"preferProduct":true,"productKeyword":"Shark LC551J","expectedProductCode":"0622356295604"},
+  "panasonicbistrosrv10bb": {"name":"Panasonic Bistro SR-V10BB","model":"SR-V10BB-H","kind":"炊飯器","brand":["panasonic","パナソニック"],"productOnly":true,"preferProduct":true,"productKeyword":"Panasonic SR-V10BB","expectedProductCode":"4549980783955"},
+  "cionovaportduoii120w2c": {"name":"CIO NovaPort DUO II 120W2C","model":"CIO-G120W2C-N2-BK","kind":"120W2C","brand":["cio","シーアイオー"],"productOnly":true,"preferProduct":true,"productKeyword":"CIO CIO-G120W2C-N2","expectedProductCode":"4570188382848","source":"https://connectinternationalone.co.jp/cioproduct/adapter/novaport/cio-g120w2c-n2/"},
+  "cionovaportslimduoii65w2c": {"name":"CIO NovaPort SLIM DUO II 65W2C","model":"CIO-G65W2C-N2-S-BK","kind":"65W","brand":["cio","シーアイオー"],"productOnly":true,"preferProduct":true,"productKeyword":"CIO CIO-G65W2C-N2-S","expectedProductCode":"4570188385351","source":"https://item.rakuten.co.jp/machinoomise/cio-g65w2c-n2-s/"},
+  "cionovaporttrioii140w3c": {"name":"CIO NovaPort TRIO II 140W3C","model":"CIO-G140W3C-N2-WH","kind":"140W3C","brand":["cio","シーアイオー"],"productOnly":true,"preferProduct":true,"productKeyword":"CIO CIO-G140W3C-N2","expectedProductCode":"4570188382169"},
+  "redmipad211インチ": {"name":"REDMI Pad 2 11インチ","code":"etre:1294871","model":"VHU5650JP","kind":"Redmi Pad 2","brand":["xiaomi","シャオミ"],"terms":["6G","128G"],"keyword":"VHU5650JP","source":"https://item.rakuten.co.jp/etre/1294871/"},
+  "smartcobytrio67wss20000mah": {"name":"SMARTCOBY TRIO 67W SS 20000mAh","code":"machinoomise:cio-mb67w2c1a-ssa20000","model":"SMARTCOBY TRIO 67W SS","kind":"モバイルバッテリー","brand":["cio","シーアイオー"],"terms":["20000mAh"],"keyword":"SMARTCOBY TRIO 67W SS","source":"https://item.rakuten.co.jp/machinoomise/cio-mb67w2c1a-ssa20000/"},
+  "aladdinグラファイトトースターcatg8a": {"name":"Aladdin グラファイトトースター CAT-G8A","code":"cococo-corona:cat-g8a","model":"CAT-G8A","kind":"トースター","brand":["aladdin","アラジン"],"terms":["1枚"],"keyword":"CAT-G8A","source":"https://item.rakuten.co.jp/cococo-corona/cat-g8a/"},
   "dellultrasharp274kthunderbolthubu2725qe": {"name":"Dell UltraSharp 27 4K Thunderbolt Hub U2725QE","model":"U2725QE","kind":"液晶ディスプレイ","brand":["dell","デル"],"productOnly":true,"preferProduct":true,"productKeyword":"Dell U2725QE","expectedProductCode":"4582724745680"},
   "lgultrafine27uq850v": {"name":"LG UltraFine 27UQ850V","model":"27UQ850V-W","kind":"液晶ディスプレイ","brand":["lg"],"productOnly":true,"preferProduct":true,"productKeyword":"LG 27UQ850V","expectedProductCode":"4989027026292"},
   "switchbotお掃除ロボットs10": {"name":"SwitchBot お掃除ロボット S10","model":"S10","kind":"ロボット掃除機","brand":["switchbot","スイッチボット"],"productOnly":true,"preferProduct":true,"productKeyword":"SwitchBot W3211805","expectedProductCode":"0810150540697","source":"https://item.rakuten.co.jp/switchbot/1000010908/"},
@@ -249,7 +264,7 @@ const verifiedRepairItem=(query)=>Object.hasOwn(VERIFIED_REPAIR_ITEMS,repairKey(
 const verifiedRepairTitle=(title,record)=>{
   const t=normalizeComparable(title);
   const brand=record.brand || (record.code.startsWith('logicool:')?['logicool','ロジクール']:record.code.startsWith('anker:')?['anker','アンカー']:['panasonic','パナソニック']);
-  if(!beatsBudsCompatible(title,record.name)||!airPro4Compatible(title,record.name))return false;
+  if(!beatsBudsCompatible(title,record.name)||!airPro4Compatible(title,record.name)||!redmiPad2Compatible(title,record.name))return false;
   return brand.some(b=>t.includes(normalizeComparable(b)))&&[record.model,...(record.modelAliases||[])].some(m=>t.includes(normalizeComparable(m)))&&t.includes(normalizeComparable(record.kind))&&(record.terms||[]).every(term=>t.includes(normalizeComparable(term)));
 };
 const verifiedRepairDestination=(itemUrl,record)=>{
@@ -309,6 +324,19 @@ const airPro4Compatible = (title,query) => {
   const found=airPro4Variants(title);
   return wanted.length===1&&found.length===1&&wanted[0]===found[0];
 };
+const redmiPad2Variants=value=>[...new Set([...String(value||'').normalize('NFKC').matchAll(/redmi[\s_-]*pad[\s_-]*2(?!\d)(?:[\s_-]*(pro|4g))?/gi)].map(m=>(m[1]||'standard').toLowerCase()))];
+const redmiPad2Compatible=(title,query)=>{
+  const wanted=redmiPad2Variants(query);
+  if(!wanted.length)return true;
+  const found=redmiPad2Variants(title);
+  return wanted.length===1&&found.length===1&&wanted[0]===found[0];
+};
+const initialFacecamCompatible=(title,query)=>{
+ const wanted=String(query||'').normalize('NFKC').toLowerCase();
+ if(!wanted.includes('facecam')||!wanted.includes('初代'))return true;
+ const found=String(title||'').normalize('NFKC').toLowerCase();
+ return /10waa9901/.test(found)&&!/facecam\s*(?:mk\.?\s*2|neo|pro|4k)/i.test(found);
+};
 const liberty5Variants = value => [...new Set([...String(value||'').normalize('NFKC').matchAll(/liberty[\s_-]*5(?!\d)(?:[\s_-]*(pro(?:[\s_-]*max)?|プロ(?:[\s_-]*マックス)?))?/gi)].map(m=>{const suffix=(m[1]||'').toLowerCase();return /max|マックス/.test(suffix)?'5-pro-max':suffix?'5-pro':'5'}))];
 const liberty5Compatible = (title,query) => {
   const wanted=liberty5Variants(query);
@@ -317,7 +345,7 @@ const liberty5Compatible = (title,query) => {
   return wanted.length===1&&found.length===1&&wanted[0]===found[0];
 };
 const modelIsCompatible = (text, query) => {
-  if(!airPro4Compatible(text,query)||!liberty5Compatible(text,query)||!beatsBudsCompatible(text,query))return false;
+  if(!airPro4Compatible(text,query)||!liberty5Compatible(text,query)||!beatsBudsCompatible(text,query)||!redmiPad2Compatible(text,query)||!initialFacecamCompatible(text,query))return false;
   const haystack = normalizeComparable(text);
   const tokens = requiredModelTokens(query);
   return !tokens.length || tokens.every((token) => haystack.includes(token));

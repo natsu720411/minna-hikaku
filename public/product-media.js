@@ -31,7 +31,7 @@
   };
 
   const ACCESSORY_TERMS = [
-    'S10専用 外付水タンク','W3211800-WGSX','W3211800-GT','ローラーモップ×2','ローラーモップ2個','保護フィルム','液晶保護','保護シート','保護ガラス','強化ガラス','ガラスフィルム','カメラフィルム','レンズ保護',
+    'PDA工房','パームレスト用','パームレスト保護','OverLay Eye Protector','OverLay 9H','S10専用 外付水タンク','W3211800-WGSX','W3211800-GT','ローラーモップ×2','ローラーモップ2個','保護フィルム','液晶保護','保護シート','保護ガラス','強化ガラス','ガラスフィルム','カメラフィルム','レンズ保護',
     'ケース単品','ケースのみ','カバーのみ','収納ケース','保護ケース','シリコンケース','クリアケース','レザーケース','ハードケース','ソフトケース','キャリングケース','専用ケース',
     'バンド単品','バンドのみ','交換バンド','ウォッチバンド単品','交換ベルト','交換用ストラップ','専用ホルダー','スマホスタンド','充電台','充電スタンド','ドック',
     'イヤーピース','イヤーチップ','交換用','スキンシール','ステッカー','バンパー','専用ポーチ','交換パーツ','ダストプラグ','防塵シール',
@@ -84,6 +84,19 @@
     const found=airPro4Variants(title);
     return wanted.length===1&&found.length===1&&wanted[0]===found[0];
   };
+const redmiPad2Variants=value=>[...new Set([...String(value||'').normalize('NFKC').matchAll(/redmi[\s_-]*pad[\s_-]*2(?!\d)(?:[\s_-]*(pro|4g))?/gi)].map(m=>(m[1]||'standard').toLowerCase()))];
+const redmiPad2Compatible=(title,query)=>{
+  const wanted=redmiPad2Variants(query);
+  if(!wanted.length)return true;
+  const found=redmiPad2Variants(title);
+  return wanted.length===1&&found.length===1&&wanted[0]===found[0];
+};
+const initialFacecamCompatible=(title,query)=>{
+ const wanted=String(query||'').normalize('NFKC').toLowerCase();
+ if(!wanted.includes('facecam')||!wanted.includes('初代'))return true;
+ const found=String(title||'').normalize('NFKC').toLowerCase();
+ return /10waa9901/.test(found)&&!/facecam\s*(?:mk\.?\s*2|neo|pro|4k)/i.test(found);
+};
 const liberty5Variants = value => [...new Set([...String(value||'').normalize('NFKC').matchAll(/liberty[\s_-]*5(?!\d)(?:[\s_-]*(pro(?:[\s_-]*max)?|プロ(?:[\s_-]*マックス)?))?/gi)].map(m=>{const suffix=(m[1]||'').toLowerCase();return /max|マックス/.test(suffix)?'5-pro-max':suffix?'5-pro':'5'}))];
 const liberty5Compatible = (title,query) => {
   const wanted=liberty5Variants(query);
@@ -100,6 +113,21 @@ const beatsBudsCompatible = (title,query) => {
 };
   const repairKey = q => beatsBudsVariants(q).join(',')==='plus' && normalize(q).match(/^beatsstudiobuds(?:plus|プラス)?$/) ? 'beatsstudiobudsplus' : normalize(q);
   const VERIFIED_REPAIR_ITEMS = {
+  "ankernanopowerbank5000mah225wusbc端子内蔵": {"brand":["anker","アンカー"],"model":"A1653N11","kind":"モバイルバッテリー"},
+  "philipssonicare7100series": {"brand":["philips","フィリップス"],"model":"HX7421/11","kind":"電動歯ブラシ","terms":["7100"]},
+  "toshibatorneovcclx73": {"brand":["toshiba","東芝"],"model":"VC-CLX73(C)","kind":"コードレスクリーナ"},
+  "panasonicnanocareehna7m": {"brand":["panasonic","パナソニック"],"model":"EH-NA7M-H","kind":"ヘアードライヤー"},
+  "dell27plus4kusbcs2725qc": {"brand":["dell","デル"],"model":"S2725QC-R","kind":"液晶ディスプレイ"},
+  "acernitroxv275kp3": {"brand":["acer","エイサー"],"model":"XV275KP3BIIPRUZX","kind":"液晶ディスプレイ"},
+  "panasonicnanocareehna2k": {"brand":["panasonic","パナソニック"],"model":"EH-NA2K-W","kind":"ヘアードライヤー"},
+  "sharkevopowersystemneoiilc551j": {"brand":["shark","シャーク"],"model":"LC551JBK","kind":"スティッククリーナー"},
+  "panasonicbistrosrv10bb": {"brand":["panasonic","パナソニック"],"model":"SR-V10BB-H","kind":"炊飯器"},
+  "cionovaportduoii120w2c": {"brand":["cio","シーアイオー"],"model":"CIO-G120W2C-N2-BK","kind":"120W2C"},
+  "cionovaportslimduoii65w2c": {"brand":["cio","シーアイオー"],"model":"CIO-G65W2C-N2-S-BK","kind":"65W"},
+  "cionovaporttrioii140w3c": {"brand":["cio","シーアイオー"],"model":"CIO-G140W3C-N2-WH","kind":"140W3C"},
+  "redmipad211インチ": {"brand":["xiaomi","シャオミ"],"model":"VHU5650JP","kind":"Redmi Pad 2","terms":["6G","128G"]},
+  "smartcobytrio67wss20000mah": {"brand":["cio","シーアイオー"],"model":"SMARTCOBY TRIO 67W SS","kind":"モバイルバッテリー","terms":["20000mAh"]},
+  "aladdinグラファイトトースターcatg8a": {"brand":["aladdin","アラジン"],"model":"CAT-G8A","kind":"トースター","terms":["1枚"]},
   "dellultrasharp274kthunderbolthubu2725qe": {"brand":["dell","デル"],"model":"U2725QE","kind":"液晶ディスプレイ"},
   "lgultrafine27uq850v": {"brand":["lg"],"model":"27UQ850V-W","kind":"液晶ディスプレイ"},
   "switchbotお掃除ロボットs10": {"brand":["switchbot","スイッチボット"],"model":"S10","kind":"ロボット掃除機"},
@@ -266,7 +294,7 @@ const beatsBudsCompatible = (title,query) => {
 };
   const isLikelyProductMatch = (result, query) => {
     const title = result?.title || '';
-    if(!airPro4Compatible(title,query)||!liberty5Compatible(title,query)||!beatsBudsCompatible(title,query))return false;
+    if(!airPro4Compatible(title,query)||!liberty5Compatible(title,query)||!beatsBudsCompatible(title,query)||!redmiPad2Compatible(title,query)||!initialFacecamCompatible(title,query))return false;
     if (!title || isAccessoryTitle(title)) return false;
     const q = repairKey(query);
     const t = normalize(title);

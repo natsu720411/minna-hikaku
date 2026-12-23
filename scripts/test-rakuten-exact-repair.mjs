@@ -8,7 +8,7 @@ const serverCode=section(server,'const normalizeComparable =','const cleanTokens
 const f=vm.runInNewContext(serverCode+';({verifiedRepairItem,verifiedRepairTitle,verifiedRepairDestination,VERIFIED_REPAIR_ITEMS})',{URL});
 const frontend=section(front,'  const normalize =','  const enqueueApiRequest');
 const match=vm.runInNewContext(section(front,'  const ACCESSORY_TERMS = [','  const GENERIC_TOKENS')+'const BRAND_TOKENS=[];const BRAND_ALIAS_GROUPS=[];const GENERIC_TOKENS=new Set();'+frontend+';isLikelyProductMatch');
-assert.equal(Object.keys(f.VERIFIED_REPAIR_ITEMS).length,29);
+assert.equal(Object.keys(f.VERIFIED_REPAIR_ITEMS).length,44);
 for(const [key,r] of Object.entries(f.VERIFIED_REPAIR_ITEMS)){
   if(r.productOnly)continue;
   const title=(r.brand?.[0]||(r.code.startsWith('logicool:')?'ロジクール':r.code.startsWith('anker:')?'Anker':'パナソニック'))+' '+r.model+' '+r.kind+' '+(r.terms||[]).join(' ');
@@ -77,7 +77,7 @@ assert.equal(f.verifiedRepairItem('Beats Studio Buds'),null);
 assert.equal(match({title:'Beats Studio Buds ワイヤレスイヤホン',provider:'rakuten'},'Beats Studio Buds +'),false);
 assert.equal(match({title:'Beats Studio Buds + ワイヤレスイヤホン',provider:'rakuten'},'Beats Studio Buds'),false);
 // Product-only aliases: exact manufacturer model + product code; no unverified item fallback.
-const productFixtures={"Dell UltraSharp 27 4K Thunderbolt Hub U2725QE":"dell 液晶ディスプレイ U2725QE","LG UltraFine 27UQ850V":"lg 液晶ディスプレイ 27UQ850V-W","SwitchBot お掃除ロボット S10":"switchbot ロボット掃除機 S10","Xiaomi Gaming Monitor G Pro 27i":"Xiaomi G Pro 27i ゲーミングモニター 27インチ","Panasonic nanocare EH-NA0K":"panasonic ヘアードライヤー EH-NA0K-H","Logicool Signature Slim Keyboard K950":"logicool キーボード K950GR"};
+const productFixtures={"Dell UltraSharp 27 4K Thunderbolt Hub U2725QE":"dell 液晶ディスプレイ U2725QE","LG UltraFine 27UQ850V":"lg 液晶ディスプレイ 27UQ850V-W","SwitchBot お掃除ロボット S10":"switchbot ロボット掃除機 S10","Xiaomi Gaming Monitor G Pro 27i":"Xiaomi G Pro 27i ゲーミングモニター 27インチ","Panasonic nanocare EH-NA0K":"panasonic ヘアードライヤー EH-NA0K-H","Logicool Signature Slim Keyboard K950":"logicool キーボード K950GR","Acer Nitro XV275K P3":"acer ゲーミング液晶ディスプレイ XV275KP3BIIPRUZX","Panasonic nanocare EH-NA2K":"Panasonic ヘアードライヤー ナノケア EH-NA2K-W","Shark EVOPOWER SYSTEM NEO II+ LC551J":"Shark スティッククリーナー LC551JBK","Panasonic Bistro SR-V10BB":"Panasonic 可変圧力IHジャー炊飯器 SR-V10BB-H","CIO NovaPort DUO II 120W2C":"CIO CIO-G120W2C-N2-BK","CIO NovaPort SLIM DUO II 65W2C":"CIO｜シーアイオー NovaPort SLIM DUOII 65W ブラック CIO-G65W2C-N2-S-BK PD65W /USB-C×2 /2ポート","CIO NovaPort TRIO II 140W3C":"CIO CIO-G140W3C-N2-WH","TOSHIBA TORNEO VC-CLX73":"TOSHIBA コードレスクリーナ VC-CLX73(C)","Panasonic nanocare EH-NA7M":"Panasonic ヘアードライヤー ナノケア モイストグレー EH-NA7M-H","Dell 27 Plus 4K USB-C S2725QC":"DELL 液晶ディスプレイ S2725QC-R","Anker Nano Power Bank (5000mAh, 22.5W, USB-C端子内蔵)":"ANKER Nano Power Bank モバイルバッテリー ブラック A1653N11"};
 mode='empty';
 for(const [key,r] of Object.entries(f.VERIFIED_REPAIR_ITEMS)){
   if(!r.productOnly)continue;
@@ -105,4 +105,20 @@ for(const title of ['SwitchBot お掃除ロボット S10専用 外付水タン�
   await assert.rejects(search(s10),/rakuten_no_safe_result/);
   assert.equal(match({title,provider:'rakuten',verifiedCatalogModel:'switchbotお掃除ロボットs10'},s10),false);
 }
-console.log('29 exact-model repairs passed destination, variant and API-response tests.');
+// Explicit Redmi generation and connectivity checks; reject protective cases and video accessories.
+for(const title of ['Redmi Redmi Pad 2 Pro PAD 2 PRO 256/8GB SILVER','Xiaomi Redmi Pad 2 4G タブレット 11インチ','キーボード ケース Xiaomi Redmi Pad 2 11インチ Wifiモデル 4Gモデル対応']){
+  assert.equal(match({title,provider:'rakuten'},'Redmi Pad 2'),false);
+  assert.equal(match({title,provider:'rakuten',verifiedCatalogModel:'redmipad211インチ'},'REDMI Pad 2 11インチ'),false);
+  productReply={productName:title,productCode:'0000000000000',affiliateUrl};
+  mode='empty';await assert.rejects(search('Redmi Pad 2'),/rakuten_no_result/);
+}
+productReply={productName:'ミヤビックス OverLay Eye Protector 9H for CIO SMARTCOBY TRIO 67W SS O9HECSCT67W/12',productCode:'4573604390960',affiliateUrl};
+mode='empty';await assert.rejects(search('CIO SMARTCOBY TRIO 67W'),/rakuten_no_result/);
+assert.equal(match({title:productReply.productName,provider:'rakuten'},'CIO SMARTCOBY TRIO 67W'),false);
+productReply={productName:'PDA工房 MacBook Pro 14インチ PROLED XDRディスプレイ (M5 Pro/M5 Max 2026年) 対応 衝撃吸収(光沢) (パームレスト用) 120PDA60589314',productCode:'4580872250919',affiliateUrl};
+mode='empty';await assert.rejects(search('MacBook Pro M5 14インチ'),/rakuten_no_result/);
+assert.equal(match({title:productReply.productName,provider:'rakuten'},'MacBook Pro M5 14インチ'),false);
+productReply={productName:'エルガト Elgato Facecam MK.2 10WAC9901',productCode:'0840006669227',affiliateUrl};
+await assert.rejects(search('Elgato Facecam（初代）'),/rakuten_no_result/);
+assert.equal(match({title:productReply.productName,provider:'rakuten'},'Elgato Facecam（初代）'),false);
+console.log('44 exact-model repairs passed destination, variant and API-response tests.');
