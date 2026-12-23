@@ -146,6 +146,168 @@ const entries=[
         "容量・出力から候補を比較"
       ]
     ]
+  },
+  {
+    "url": "/over-ear-headphones/compare/soundcore-q30i-vs-soundcore-space-q45/",
+    "title": "Soundcore Q30iとSpace Q45の違い｜電池持ち・LDAC・重量比較",
+    "h1": "Soundcore Q30iとSpace Q45の違いを比較",
+    "lead": "Q30iは通常再生最大80時間、Space Q45は最大65時間。ANC使用時は両方とも最大50時間です。重量とLDAC対応も含めて、通勤・長時間使用の用途から選びます。",
+    "heading": "電池持ちだけでなく接続端末・持ち運びで選ぶ",
+    "body": "<div class=\"table-scroll\"><table><thead><tr><th>メーカー公表仕様</th><th>Q30i</th><th>Space Q45</th></tr></thead><tbody><tr><th>通常再生</th><td>最大80時間</td><td>最大65時間</td></tr><tr><th>ANC使用時</th><td>最大50時間</td><td>最大50時間</td></tr><tr><th>重量</th><td>約263g</td><td>約295g</td></tr><tr><th>BluetoothでのLDAC</th><td>非対応（SBC・AAC）</td><td>対応</td></tr></tbody></table></div><p>軽さを優先するならQ30i、LDACに対応した端末で高音質コーデックを利用したいならQ45を候補にできます。LDAC使用や通話で駆動時間が変わるため、公称値を実測評価として扱わないでください。出典：<a href=\"https://www.ankerjapan.com/products/a3028n14\">Q30i公式仕様</a>、<a href=\"https://www.ankerjapan.com/products/a3040\">Space Q45公式仕様</a>。</p>",
+    "links": [
+      [
+        "/over-ear-headphones/products/soundcore-q30i/",
+        "Q30iの詳細"
+      ],
+      [
+        "/over-ear-headphones/products/soundcore-space-q45/",
+        "Space Q45の詳細"
+      ],
+      [
+        "/over-ear-headphones/compare/soundcore-q20i-vs-soundcore-q30i/",
+        "Q20iとQ30iの違い"
+      ]
+    ]
+  },
+  {
+    "url": "/over-ear-headphones/compare/wh-ult900n-vs-wh-ch730n/",
+    "title": "ソニー ULT WEARとWH-CH730Nの違い｜電池持ち・LDAC・重低音",
+    "h1": "Sony ULT WEAR（WH-ULT900N）とWH-CH730Nの違い",
+    "lead": "ソニーのULT WEARとWH-CH730Nを、ノイズキャンセリング時の再生時間、対応コーデック、充電時間で比較。重低音重視か、長時間使用重視かで候補を選びます。",
+    "heading": "ANCを使う人・重低音を重視する人の選び方",
+    "body": "<div class=\"table-scroll\"><table><thead><tr><th>メーカー公表仕様</th><th>ULT WEAR</th><th>WH-CH730N</th></tr></thead><tbody><tr><th>音楽再生（NCオン）</th><td>最大30時間</td><td>最大50時間</td></tr><tr><th>音楽再生（NCオフ）</th><td>最大50時間</td><td>最大75時間</td></tr><tr><th>連続通話（NCオン）</th><td>最大30時間</td><td>最大35時間</td></tr><tr><th>対応コーデック</th><td>SBC・AAC・LDAC</td><td>SBC・AAC・LC3</td></tr><tr><th>充電時間</th><td>約3.5時間</td><td>約3時間</td></tr></tbody></table></div><p>重低音モードやLDACを使いたいならULT WEAR、充電頻度を抑えたいならWH-CH730Nが比較候補です。LC3・LDACは接続側の対応も必要です。音質・NCの強さ・装着感は公称時間から順位付けできません。旧モデルWH-CH720Nとは仕様が異なるため、購入時に型番を確認してください。</p><p>出典：<a href=\"https://www.sony.jp/headphone/products/ULT_WEAR/\">ULT WEAR公式</a>、<a href=\"https://www.sony.jp/headphone/products/WH-CH730N/spec.html\">WH-CH730N公式仕様</a>。</p>",
+    "links": [
+      [
+        "/over-ear-headphones/products/wh-ult900n/",
+        "ULT WEARの詳細"
+      ],
+      [
+        "/over-ear-headphones/products/wh-ch730n/",
+        "WH-CH730Nの詳細"
+      ],
+      [
+        "/over-ear-headphones/compare/",
+        "ヘッドホン比較一覧"
+      ]
+    ]
+  },
+  {
+    "url": "/refrigerators/",
+    "title": "冷蔵庫30製品の比較｜容量・幅・設置サイズで選ぶ",
+    "h1": "冷蔵庫30製品を容量・設置サイズで比較",
+    "lead": "パナソニック・シャープの掲載30製品を、内容積・幅・奥行・高さで比較。冷凍食品の利用頻度や搬入経路、放熱スペースを確認して絞り込めます。",
+    "heading": "容量を決める前に、置ける冷蔵庫を絞る",
+    "body": "<ol><li><b>食品の買い方：</b>毎日買うか、週末にまとめ買いするか。冷凍食品や作り置きが多い場合は、総容量だけでなく冷凍室の内容積も確認します。</li><li><b>設置位置：</b>仮に幅650mmの設置場所に幅600mmの本体を置くと左右合計50mmの隙間です。ただし背面・側面・上部の必要放熱スペースとドアの開閉条件が機種ごとに異なるため、この計算だけで設置可能とは判断しないでください。</li><li><b>搬入と総額：</b>玄関、廊下、曲がり角、エレベーター等を測り、販売店に搬入可否・設置料金・旧冷蔵庫の引き取り費用を確認しましょう。</li></ol><p>以下の容量別ガイドと設置サイズ診断から探せます。掲載品には旧型も含まれます。</p>",
+    "links": [
+      [
+        "/refrigerators/capacity-under-300/",
+        "300L以下"
+      ],
+      [
+        "/refrigerators/capacity-301-499/",
+        "301〜499L"
+      ],
+      [
+        "/refrigerators/capacity-500-plus/",
+        "500L以上"
+      ],
+      [
+        "/appliance-size-check/",
+        "設置サイズ診断"
+      ]
+    ]
+  },
+  {
+    "url": "/televisions/sony/",
+    "title": "ソニー ブラビア11モデル比較｜BRAVIA 9 II・5・X83Lの違い",
+    "h1": "ソニーの4Kテレビ比較｜BRAVIA 9 II・5・X83L",
+    "lead": "掲載しているソニーのブラビア11機種を、シリーズ・画面サイズ・バックライト方式から整理。65V型など同じサイズで機種の違いを確認できます。",
+    "heading": "BRAVIA 9 II・BRAVIA 5・X83Lの方式の違い",
+    "body": "<div class=\"table-scroll\"><table><thead><tr><th>掲載シリーズ</th><th>バックライト（公式仕様）</th><th>比較例</th></tr></thead><tbody><tr><th>BRAVIA 9 II（XR90M2）</th><td>RGB Mini LED</td><td><a href=\"/televisions/products/sony-k-65xr90m2/\">K-65XR90M2</a></td></tr><tr><th>BRAVIA 5（XR50）</th><td>Mini LED</td><td><a href=\"/televisions/products/sony-k-65xr50/\">K-65XR50</a></td></tr><tr><th>X83L</th><td>LED</td><td><a href=\"/televisions/products/sony-kj-65x83l/\">KJ-65X83L</a></td></tr></tbody></table></div><p>方式の違いだけで画質を断定できません。明るい部屋での反射、ゲーム機接続時のHDMI機能、スタンド寸法なども購入前に確認しましょう。出典：<a href=\"https://www.sony.jp/bravia/products/K-XR90M2/spec.html\">XR90M2</a>、<a href=\"https://www.sony.jp/bravia/products/K-XR50/spec.html\">XR50</a>、<a href=\"https://www.sony.jp/bravia/products/KJ-X83L/spec.html\">X83L</a>。</p>",
+    "links": [
+      [
+        "/televisions/size-65/",
+        "65V型でメーカーをまたいで比較"
+      ],
+      [
+        "/televisions/",
+        "テレビ全モデル"
+      ],
+      [
+        "/appliance-size-check/",
+        "設置サイズ診断"
+      ]
+    ]
+  },
+  {
+    "url": "/televisions/size-65/",
+    "title": "65インチテレビ8製品比較｜サイズ・有機EL・Mini LED・液晶",
+    "h1": "65インチ（65V型）テレビの比較｜サイズとパネル方式",
+    "lead": "65V型の掲載8製品を、4K有機EL・Mini LED液晶・その他の液晶モデルで比較。外形寸法と設置場所にも注意して選びましょう。",
+    "heading": "65インチテレビはどのくらい大きい？",
+    "body": "<p>65インチは画面対角約165cmです。16:9の画面と仮定すると表示部分は横約144cm・縦約81cmですが、外枠やスタンドを含む本体寸法とは異なります。</p><p>例えば<a href=\"/televisions/products/sony-kj-65x83l/\">KJ-65X83L</a>のメーカー公表外形寸法は幅145.2cm。スタンド込み奥行は33.4cmです。幅145cmのくぼみに設置することは寸法上できないため、本体の余裕とメーカー指定の設置条件を確認してください（<a href=\"https://www.sony.jp/bravia/products/KJ-X83L/spec.html\">公式仕様</a>）。</p><p>視聴距離、部屋の明るさ、録画・ゲーム機の接続、スタンド脚の位置・耐荷重も比較しましょう。展示や実機確認ができれば画面の大きさを判断しやすくなります。</p>",
+    "links": [
+      [
+        "/televisions/sony/",
+        "ソニーのシリーズ比較"
+      ],
+      [
+        "/televisions/",
+        "サイズを変更して比較"
+      ],
+      [
+        "/appliance-size-check/",
+        "設置サイズ診断"
+      ]
+    ]
+  },
+  {
+    "url": "/earphones/remote-work/",
+    "title": "在宅勤務・Web会議用イヤホンの選び方｜貸与・自費購入とマイク",
+    "h1": "在宅勤務・オンライン会議用イヤホンの選び方",
+    "lead": "オンライン会議に使うイヤホンは、マイク、PC接続、長時間の装着、通話時間を確認。会社からの貸与・指定機材があるかも購入前に確認しましょう。",
+    "heading": "会社からの貸与・レンタル・自費購入で迷ったら",
+    "body": "<ul><li><b>貸与：</b>IT担当や上長に、指定の型番、接続方法、貸与の可否、交換・返却方法を確認します。購入より先に既存の備品を利用できるか確認しましょう。</li><li><b>一時的な利用：</b>レンタルや貸出が使える場合は期間、付属品、返却時の条件を確認します。</li><li><b>自費購入：</b>予算、経費精算の可否、PCのOSや会議ソフトとの対応を確認。まず実際の会議アプリのマイクテストで音声品質を確認すると安心です。</li></ul><p>貸与や費用負担の条件は勤務先によって異なります。このページでは機材の比較を提供しており、レンタル事業者の比較・貸与の手配は行っていません。</p>",
+    "links": [
+      [
+        "/earphones/under-20000/",
+        "2万円以下のイヤホン"
+      ],
+      [
+        "/earphones/glossary/",
+        "マイク・コーデック用語"
+      ],
+      [
+        "/over-ear-headphones/",
+        "ヘッドホン型も比較"
+      ]
+    ]
+  },
+  {
+    "url": "/cordless-vacuums/",
+    "title": "コードレス掃除機20製品比較｜軽量・運転時間・自動ゴミ収集で選ぶ",
+    "h1": "コードレス掃除機20製品を条件で比較",
+    "lead": "掲載20製品の重さ・運転時間・毛絡み対策・集じん方法を比較。掃除する広さと床材、ゴミ捨ての頻度を基準に選べます。",
+    "heading": "掃除する時間と使うヘッドを基準に選ぶ",
+    "body": "<ul><li><b>階段や毎日の掃除：</b>本体重量ではなく標準のヘッドやパイプ、バッテリー込みの重さを比較します。例として日立PV-BL3Mは標準質量1.1kg（<a href=\"https://kadenfan.hitachi.co.jp/clean/lineup/pv-bl3m/spec.html\">公式仕様</a>）。</li><li><b>広い部屋：</b>10分ずつ3部屋を掃除するなら稼働時間の目安は30分。最長時間だけでなく、実際に使うヘッド・標準モード・交換バッテリーの条件を確認します。</li><li><b>毛やゴミ捨て：</b>ペットや長い髪がある場合はブラシの手入れ、自動ゴミ収集機能を使う場合は設置場所と消耗品の費用も確認しましょう。</li></ul><p>スコアは選ぶ条件に合わせるための目安であり、吸引力などの実測順位ではありません。</p>",
+    "links": [
+      [
+        "/cordless-vacuums/lightweight/",
+        "軽量モデル"
+      ],
+      [
+        "/cordless-vacuums/auto-empty/",
+        "自動ゴミ収集モデル"
+      ],
+      [
+        "/cordless-vacuums/pet/",
+        "ペット・髪の毛向け"
+      ],
+      [
+        "/cordless-vacuums/products/hitachi-pv-bl3m/",
+        "PV-BL3Mの詳細"
+      ]
+    ]
   }
 ];
 for(const e of entries){

@@ -31,7 +31,7 @@
   };
 
   const ACCESSORY_TERMS = [
-    '保護フィルム','液晶保護','保護シート','保護ガラス','強化ガラス','ガラスフィルム','カメラフィルム','レンズ保護',
+    'S10専用 外付水タンク','W3211800-WGSX','W3211800-GT','ローラーモップ×2','ローラーモップ2個','保護フィルム','液晶保護','保護シート','保護ガラス','強化ガラス','ガラスフィルム','カメラフィルム','レンズ保護',
     'ケース単品','ケースのみ','カバーのみ','収納ケース','保護ケース','シリコンケース','クリアケース','レザーケース','ハードケース','ソフトケース','キャリングケース','専用ケース',
     'バンド単品','バンドのみ','交換バンド','ウォッチバンド単品','交換ベルト','交換用ストラップ','専用ホルダー','スマホスタンド','充電台','充電スタンド','ドック',
     'イヤーピース','イヤーチップ','交換用','スキンシール','ステッカー','バンパー','専用ポーチ','交換パーツ','ダストプラグ','防塵シール',
@@ -100,6 +100,12 @@ const beatsBudsCompatible = (title,query) => {
 };
   const repairKey = q => beatsBudsVariants(q).join(',')==='plus' && normalize(q).match(/^beatsstudiobuds(?:plus|プラス)?$/) ? 'beatsstudiobudsplus' : normalize(q);
   const VERIFIED_REPAIR_ITEMS = {
+  "dellultrasharp274kthunderbolthubu2725qe": {"brand":["dell","デル"],"model":"U2725QE","kind":"液晶ディスプレイ"},
+  "lgultrafine27uq850v": {"brand":["lg"],"model":"27UQ850V-W","kind":"液晶ディスプレイ"},
+  "switchbotお掃除ロボットs10": {"brand":["switchbot","スイッチボット"],"model":"S10","kind":"ロボット掃除機"},
+  "xiaomigamingmonitorgpro27i": {"brand":["xiaomi","シャオミ"],"model":"G Pro 27i","kind":"ゲーミングモニター"},
+  "panasonicnanocareehna0k": {"brand":["panasonic","パナソニック"],"model":"EH-NA0K-H","kind":"ヘアードライヤー"},
+  "logicoolsignatureslimkeyboardk950": {"brand":["logicool","ロジクール"],"model":"K950GR","kind":"キーボード"},
   "ankerpowerbank25000mahbuiltin巻取り式usbc": {"brand":["anker","アンカー"],"model":"Power Bank","kind":"165W","terms":["25000mAh","165W","巻取り式USB-C"]},
   "roomba105comboautoempty": {"brand":["roomba","ルンバ","irobot","アイロボット"],"modelAliases":["105 コンボ"],"model":"105 Combo","kind":"ロボット掃除機","terms":["AutoEmpty"]},
   "beatsstudiobudsplus": {"brand":["beats","ビーツ"],"model":"Studio Buds +","kind":"イヤホン"},

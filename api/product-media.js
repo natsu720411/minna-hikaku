@@ -34,7 +34,7 @@ const BRAND_ALIAS_GROUPS = [
   ['ecovacs','エコバックス','deebot'],['eufy','ユーフィー'],['daikin','ダイキン'],['zojirushi','象印'],['tiger','タイガー']
 ];
 const ACCESSORY_TERMS = [
-  '保護フィルム','液晶保護','保護シート','保護ガラス','強化ガラス','ガラスフィルム','カメラフィルム','レンズ保護',
+  'S10専用 外付水タンク','W3211800-WGSX','W3211800-GT','ローラーモップ×2','ローラーモップ2個','保護フィルム','液晶保護','保護シート','保護ガラス','強化ガラス','ガラスフィルム','カメラフィルム','レンズ保護',
   'ケース用','充電ケース用','収納ケース','保護ケース','ケースカバー','シリコンケース','クリアケース','レザーケース',
   'ハードケース','ソフトケース','イヤホンケース','キャリングケース','専用ケース','スキンシール','ステッカー',
   'イヤーピース','イヤーチップ','交換用イヤー','ストラップ','ホルダー','バンパー','保護カバー',
@@ -114,6 +114,12 @@ const beatsBudsCompatible = (title,query) => {
 };
 const repairKey = q => beatsBudsVariants(q).join(',')==='plus' && normalizeComparable(q).match(/^beatsstudiobuds(?:plus|プラス)?$/) ? 'beatsstudiobudsplus' : normalizeComparable(q);
 const VERIFIED_REPAIR_ITEMS = {
+  "dellultrasharp274kthunderbolthubu2725qe": {"name":"Dell UltraSharp 27 4K Thunderbolt Hub U2725QE","model":"U2725QE","kind":"液晶ディスプレイ","brand":["dell","デル"],"productOnly":true,"preferProduct":true,"productKeyword":"Dell U2725QE","expectedProductCode":"4582724745680"},
+  "lgultrafine27uq850v": {"name":"LG UltraFine 27UQ850V","model":"27UQ850V-W","kind":"液晶ディスプレイ","brand":["lg"],"productOnly":true,"preferProduct":true,"productKeyword":"LG 27UQ850V","expectedProductCode":"4989027026292"},
+  "switchbotお掃除ロボットs10": {"name":"SwitchBot お掃除ロボット S10","model":"S10","kind":"ロボット掃除機","brand":["switchbot","スイッチボット"],"productOnly":true,"preferProduct":true,"productKeyword":"SwitchBot W3211805","expectedProductCode":"0810150540697","source":"https://item.rakuten.co.jp/switchbot/1000010908/"},
+  "xiaomigamingmonitorgpro27i": {"name":"Xiaomi Gaming Monitor G Pro 27i","model":"G Pro 27i","kind":"ゲーミングモニター","brand":["xiaomi","シャオミ"],"productOnly":true,"preferProduct":true,"productKeyword":"Xiaomi G Pro 27i","expectedProductCode":"6941948703216"},
+  "panasonicnanocareehna0k": {"name":"Panasonic nanocare EH-NA0K","model":"EH-NA0K-H","kind":"ヘアードライヤー","brand":["panasonic","パナソニック"],"productOnly":true,"preferProduct":true,"productKeyword":"Panasonic EH-NA0K","expectedProductCode":"4549980975046","source":"https://panasonic.jp/hair/products/EH-NA0K/spec.html"},
+  "logicoolsignatureslimkeyboardk950": {"name":"Logicool Signature Slim Keyboard K950","model":"K950GR","kind":"キーボード","brand":["logicool","ロジクール"],"productOnly":true,"preferProduct":true,"productKeyword":"ロジクール K950","expectedProductCode":"4943765064022","source":"https://www.logicool.co.jp/ja-jp/shop/p/signature-slim-k950-keyboard"},
   "ankerpowerbank25000mahbuiltin巻取り式usbc": {"name":"Anker Power Bank (25000mAh, Built-In & 巻取り式USB-C)","code":"anker:a1695","model":"Power Bank","kind":"165W","terms":["25000mAh","165W","巻取り式USB-C"],"brand":["anker","アンカー"],"keyword":"25000mAh","source":"https://item.rakuten.co.jp/anker/a1695/"},
   "roomba105comboautoempty": {"name":"Roomba 105 Combo + AutoEmpty","code":"irobotstore:y35","model":"105 Combo","kind":"ロボット掃除機","terms":["AutoEmpty"],"modelAliases":["105 コンボ"],"productKeyword":"iRobot 105 Combo AutoEmpty","expectedProductCode":"0885155046369","productIdentifier":"Y351060","brand":["roomba","ルンバ","irobot","アイロボット"],"keyword":"105 Combo","source":"https://item.rakuten.co.jp/irobotstore/y35/"},
   "beatsstudiobudsplus": {"name":"Beats Studio Buds +","code":"zononetshop:4549995379150","model":"Studio Buds +","kind":"イヤホン","brand":["beats","ビーツ"],"keyword":"4549995379150","productKeyword":"Beats MQLK3PA","expectedProductCode":"4549995379150","source":"https://item.rakuten.co.jp/zononetshop/4549995379150/"},
@@ -631,6 +637,7 @@ async function searchRakuten(query) {
     if(repair.preferProduct){
       const product=await searchRakutenProductSafely(query,applicationId,accessKey,affiliateId,{keyword:repair.productKeyword,verifiedRepair:repair});
       if(product)return {...product,verifiedCatalogModel:repairKey(query)};
+      if(repair.productOnly)throw new Error('rakuten_no_safe_result');
       await sleep(1300);
     }
     const shopCode=repair.code.split(':')[0];
