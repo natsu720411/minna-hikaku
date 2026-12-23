@@ -43,12 +43,12 @@ import path from 'node:path';
       ["re-sd18c","SHARP RE-SD18C","SHARP","https://jp.sharp/range/products/resd18c/","18L","オーブンレンジ","らくチン！センサー",["compact","oven"]]
     ]},
     dehumidifiers:{label:"衣類乾燥除湿機",icon:"💧",priority:[["power","除湿力"],["dry","衣類乾燥"],["compact","省スペース"],["winter","冬場"],["comfort","使い勝手"],["value","価格重視"]],guides:[["laundry","部屋干し向け","除湿方式と乾燥時間"],["winter","冬も使いやすい","デシカント・ハイブリッド"]],items:[
-      ["cv-th150","SHARP CV-TH150","SHARP","https://www.sharp.co.jp/joshitsu/products/cv-th150/","ハイブリッド","定格13L/日（60Hz）","衣類乾燥2kg：約57分（条件付き）",["power","dry","winter"]],
-      ["cv-t190","SHARP CV-T190","SHARP","https://www.sharp.co.jp/joshitsu/products/cv-t190/","コンプレッサー","18.5L/日（60Hz）","衣類乾燥2kg：約74分（条件付き）",["power","dry"]],
-      ["cv-t71","SHARP CV-T71","SHARP","https://www.sharp.co.jp/joshitsu/products/cv-t71/","コンプレッサー","7.1L/日（60Hz）","省スペース設置",["compact"]],
-      ["cv-t60","SHARP CV-T60","SHARP","https://www.sharp.co.jp/joshitsu/products/cv-t60/","デシカント","5.6L/日（60Hz）","ラック下に置ける低背設計",["compact","winter"]],
-      ["cm-t100","SHARP CM-T100","SHARP","https://www.sharp.co.jp/joshitsu/products/cm-t100/","コンプレッサー","10L/日（60Hz）","スポット冷風・衣類乾燥",["comfort"]],
-      ["f-yhx200b","Panasonic F-YHX200B","Panasonic","https://panasonic.jp/joshitsu/products/F-YHX200B.html","ハイブリッド","最大20L/日（60Hz・条件付き）","衣類乾燥・ナノイーX",["power","dry","winter"]]
+      ["cv-th150","SHARP CV-TH150","SHARP","https://jp.sharp/joshitsu/products/cv-th150/spec/","ハイブリッド","定格12/13L/日（50/60Hz、27℃・60%）","衣類乾燥2kg：約57分（条件付き）",["power","dry","winter"]],
+      ["cv-t190","SHARP CV-T190","SHARP","https://jp.sharp/joshitsu/products/cv-t190/spec/","コンプレッサー","定格16.5/18.5L/日（50/60Hz、27℃・60%）","衣類乾燥2kg：約74分（条件付き）",["power","dry"]],
+      ["cv-t71","SHARP CV-T71","SHARP","https://jp.sharp/joshitsu/products/cv-t71/spec/","コンプレッサー","定格6.3/7.1L/日（50/60Hz、27℃・60%）","省スペース設置",["compact"]],
+      ["cv-t60","SHARP CV-T60","SHARP","https://jp.sharp/joshitsu/products/cv-t60/spec/","デシカント","定格5.4/5.6L/日（50/60Hz、20℃・60%・速乾）","ラック下に置ける低背設計",["compact","winter"]],
+      ["cm-t100","SHARP CM-T100","SHARP","https://jp.sharp/joshitsu/products/cm-t100/spec/","コンプレッサー","定格9/10L/日（50/60Hz、27℃・60%）","スポット冷風・衣類乾燥",["comfort"]],
+      ["f-yhx200b","Panasonic F-YHX200B","Panasonic","https://panasonic.jp/joshitsu/products/F-YHX200B.html","ハイブリッド","定格15/17L/日・最大18/20L/日（50/60Hz）","生産終了品・衣類乾燥・ナノイーX",["power","dry","winter"]]
     ]}
   };
   // Confirmed model names/series from manufacturer catalogs (Oct 2026). Older models may be discontinued. Prices remain null.

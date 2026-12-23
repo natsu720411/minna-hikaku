@@ -74,13 +74,19 @@ const cleanText = (value = '') => String(value)
   .replace(/\s+/g, ' ')
   .trim();
 
+const safeText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pairDifferenceMarkup = (html) => {
-  const rows = [...html.matchAll(/<tr><(?:th|td)>([\s\S]*?)<\/(?:th|td)><td>([\s\S]*?)<\/td><td>([\s\S]*?)<\/td><\/tr>/g)]
-    .map((match) => ({ label: cleanText(match[1]), a: cleanText(match[2]), b: cleanText(match[3]) }))
-    .filter((row) => row.label && row.a && row.b && row.a !== row.b)
-    .slice(0, 5);
+  // Only read complete rows of the first comparison table body; never span a header or subsequent table.
+  const table=html.match(/<table\b[^>]*>[\s\S]*?<\/table>/i)?.[0]||'';
+  const body=table.match(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/i)?.[1]||table.replace(/<thead\b[^>]*>[\s\S]*?<\/thead>/gi,'');
+  const rows = [...body.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)]
+    .map(match=>[...match[1].matchAll(/<(th|td)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map(cell=>cleanText(cell[2])))
+    .filter(cells=>cells.length===3)
+    .map(([label,a,b])=>({label,a,b}))
+    .filter(row=>row.label&&row.a&&row.b&&row.a!==row.b)
+    .slice(0,5);
   if (!rows.length) return '';
-  const items = rows.map((row) => `<li><b>${row.label}</b><br><span>左：${row.a} ／ 右：${row.b}</span></li>`).join('');
+  const items = rows.map((row) => `<li><b>${safeText(row.label)}</b><br><span>左：${safeText(row.a)} ／ 右：${safeText(row.b)}</span></li>`).join('');
   return `<section class="pair-difference-summary" data-pair-differences="1"><h2>表から分かる主な違い</h2><p>優劣を決めるのではなく、仕様表のうち差がある項目を抜き出しています。自分が重視する項目から確認してください。</p><ul class="pair-difference-list">${items}</ul></section>`;
 };
 
