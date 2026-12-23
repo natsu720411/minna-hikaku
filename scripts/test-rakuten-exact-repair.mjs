@@ -32,7 +32,7 @@ assert.equal(f.verifiedRepairItem('Logicool MX Anywhere 3S for Mac'),null);
 let requests=[],reply,mode='lower',productReply=null;
 const search=vm.runInNewContext(server.replace('export default async function handler','async function handler')+';searchRakuten',{
   URL,process:{env:{RAKUTEN_APP_ID:'fixture',RAKUTEN_ACCESS_KEY:'fixture',RAKUTEN_AFFILIATE_ID:'fixture'}},
-  setTimeout:(fn)=>{fn();return 0},fetch:async url=>{requests.push(new URL(url));return {ok:true,json:async()=>url.pathname.includes('/Product/')?{Products:productReply?[productReply]:[]}:mode==='upper'?{Items:[reply]}:mode==='wrapped'?{Items:[{Item:reply}]}:mode==='empty'?{Items:[]}:{items:[reply]}}}
+  setTimeout:(fn)=>{fn();return 0},fetch:async url=>{requests.push(new URL(url));return {ok:true,json:async()=>url.pathname.includes('/Product/')?{Products:productReply?[productReply]:[]}:mode==='upper'?{Items:[reply]}:mode==='wrapped'?{Items:[{Item:reply}]}:mode==='empty'?{Items:[]}:mode==='zero'?{count:'0'}:{items:[reply]}}}
 });
 for(const r of Object.values(f.VERIFIED_REPAIR_ITEMS)){
   const title=(r.brand?.[0]||(r.code.startsWith('logicool:')?'ロジクール':r.code.startsWith('anker:')?'Anker':'パナソニック'))+' '+r.model+' '+r.kind+' '+(r.terms||[]).join(' ');
@@ -41,15 +41,18 @@ for(const r of Object.values(f.VERIFIED_REPAIR_ITEMS)){
   reply={itemName:title,itemUrl:affiliate,affiliateUrl:affiliate,itemPrice:1000,mediumImageUrls:[]};requests=[];
   mode='upper';
   const result=await search(r.name);
-  assert.equal(result.isAffiliate,true);assert.equal(requests.length,1);
+  assert.equal(result.isAffiliate,true);assert.equal(requests.length,r.preferProduct?2:1);
   mode='wrapped';requests=[];assert.equal((await search(r.name)).isAffiliate,true);
   mode='lower';requests=[];assert.equal((await search(r.name)).isAffiliate,true);
-  assert.equal(requests[0].searchParams.get('shopCode'),r.code.split(':')[0]);
-  assert.equal(requests[0].searchParams.get('keyword'),r.keyword||r.model);
-  assert.equal(requests[0].searchParams.has('itemCode'),false);
+  assert.equal(requests.at(-1).searchParams.get('shopCode'),r.code.split(':')[0]);
+  assert.equal(requests.at(-1).searchParams.get('keyword'),r.keyword||r.model);
+  assert.equal(requests.at(-1).searchParams.has('itemCode'),false);
   reply={...reply,affiliateUrl:'https://hb.afl.rakuten.co.jp/hgc/test/?pc='+encodeURIComponent('https://item.rakuten.co.jp/other/wrong/')};
   await assert.rejects(search(r.name),/rakuten_no_safe_result/);
 }
+mode='zero';
+productReply=null;
+await assert.rejects(search('Logicool Alto Keys K98M'),/rakuten_no_safe_result/);
 mode='empty';
 const affiliateUrl='https://hb.afl.rakuten.co.jp/hgc/test/?pc='+encodeURIComponent('https://product.rakuten.co.jp/product/test/');
 productReply={productName:'Beats by Dr Dre STUDIO BUDS + TRANSPARENT ワイヤレスイヤホン',productCode:'4549995379150',affiliateUrl};
@@ -64,6 +67,10 @@ assert.equal(roomba.verifiedCatalogModel,'roomba105comboautoempty');
 assert.equal(match(roomba,'Roomba 105 Combo + AutoEmpty'),true);
 productReply={...productReply,productName:'IROBOT ロボット掃除機 ルンバ 105 コンボ'};
 await assert.rejects(search('Roomba 105 Combo + AutoEmpty'),/rakuten_no_safe_result/);
+productReply={productName:'Panasonic ヘアードライヤー ナノケア ノーブルグレー EH-NA9M-H',productCode:'4549980857793',affiliateUrl};
+assert.equal((await search('Panasonic nanocare EH-NA9M')).verifiedCatalogModel,'panasonicnanocareehna9m');
+productReply={...productReply,productName:'Panasonic ヘアードライヤー ナノケア EH-NA9G-H'};
+await assert.rejects(search('Panasonic nanocare EH-NA9M'),/rakuten_no_safe_result/);
 assert.equal(f.verifiedRepairItem('Beats Studio Buds'),null);
 assert.equal(match({title:'Beats Studio Buds ワイヤレスイヤホン',provider:'rakuten'},'Beats Studio Buds +'),false);
 assert.equal(match({title:'Beats Studio Buds + ワイヤレスイヤホン',provider:'rakuten'},'Beats Studio Buds'),false);

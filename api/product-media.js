@@ -207,7 +207,10 @@ const VERIFIED_REPAIR_ITEMS = {
     "name": "Panasonic nanocare EH-NA9M",
     "code": "panasonic-store:eh-na9m-h",
     "model": "EH-NA9M",
-    "kind": "ドライヤー"
+    "kind": "ドライヤー",
+    "productKeyword": "Panasonic EH-NA9M",
+    "expectedProductCode": "4549980857793",
+    "preferProduct": true
   },
   "panasonicnanocareultimateehnc80": {
     "name": "Panasonic nanocare ULTIMATE EH-NC80",
@@ -549,7 +552,7 @@ async function searchRakutenItem(query, applicationId, accessKey, affiliateId, o
   url.searchParams.set('field', '0');
   url.searchParams.set('format', 'json');
   url.searchParams.set('formatVersion', '2');
-  url.searchParams.set('elements', 'itemName,itemPrice,itemUrl,affiliateUrl,mediumImageUrls,smallImageUrls');
+  url.searchParams.set('elements', 'count,itemName,itemPrice,itemUrl,affiliateUrl,mediumImageUrls,smallImageUrls');
   if (affiliateId) url.searchParams.set('affiliateId', affiliateId);
 
   const response = await fetchRakuten(url);
@@ -562,7 +565,7 @@ async function searchRakutenItem(query, applicationId, accessKey, affiliateId, o
   // Rakuten's formatVersion=2 commonly uses 'Items'; accept both case variants
   // and the wrapped formatVersion=1 without treating unknown responses as no matches.
   const items = Array.isArray(data?.Items) ? data.Items : Array.isArray(data?.items) ? data.items : null;
-  if(!items && data?.count!==0)throw new Error('rakuten_item_invalid_response');
+  if(!items && data?.count!==0 && data?.count!=='0')throw new Error('rakuten_item_invalid_response');
   const ranked = (items||[])
     .map((entry) => entry?.Item || entry?.item || entry)
     .filter((item) => {
@@ -625,12 +628,17 @@ async function searchRakuten(query) {
   if(repair){
     // Store URL slugs are not necessarily the API's numeric itemCode.
     // Search the known shop by model instead, then require the exact verified destination.
+    if(repair.preferProduct){
+      const product=await searchRakutenProductSafely(query,applicationId,accessKey,affiliateId,{keyword:repair.productKeyword,verifiedRepair:repair});
+      if(product)return {...product,verifiedCatalogModel:repairKey(query)};
+      await sleep(1300);
+    }
     const shopCode=repair.code.split(':')[0];
     const exact=await searchRakutenItem(query,applicationId,accessKey,affiliateId,{shopCode,keyword:repair.keyword||repair.model,verifiedRepair:repair});
     if(exact)return {...exact,verifiedCatalogModel:repairKey(query)};
     // These two verified models are also available through Product Search under
     // manufacturer identifiers / alternate spellings; revalidate returned title.
-    if(repair.productKeyword){
+    if(repair.productKeyword&&!repair.preferProduct){
       await sleep(1300);
       const product=await searchRakutenProductSafely(query,applicationId,accessKey,affiliateId,{keyword:repair.productKeyword,verifiedRepair:repair});
       if(product)return {...product,verifiedCatalogModel:repairKey(query)};
