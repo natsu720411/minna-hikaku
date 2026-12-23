@@ -111,8 +111,18 @@ const patchRoot = (html) => {
 
 const patchPairPage = (html) => {
   if (!html.includes('data-pair-differences="1"')) {
-    const summary = pairDifferenceMarkup(html);
-    if (summary) html = html.replace(/<\/table><\/div>/, `</table></div>${summary}`);
+    // Editorial CTR guides may contain their own tables. The automatic
+    // difference summary must use and follow the existing comparison table.
+    const editorial=/<section class="summary-box" data-ctr-guide="1">[\s\S]*?<\/section>/g;
+    const summary=pairDifferenceMarkup(html.replace(editorial,''));
+    if(summary){
+      let inserted=false;
+      html=html.replace(/(<section class="summary-box" data-ctr-guide="1">[\s\S]*?<\/section>)|(<\/table><\/div>)/g,(full,guide,tableEnd)=>{
+        if(guide||inserted)return full;
+        inserted=true;
+        return tableEnd+summary;
+      });
+    }
   }
   return html;
 };
