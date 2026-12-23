@@ -7,7 +7,7 @@
   let queueTail = Promise.resolve();
   let lastApiRequestAt = 0;
   const MIN_API_INTERVAL_MS = 1200;
-  const MEDIA_API_VERSION = '20261024-rakuten-all-v1';
+  const MEDIA_API_VERSION = '20261224-rakuten-exact-v2';
   const SESSION_CACHE_PREFIX = 'minna-media:';
   const SESSION_CACHE_TTL = 30 * 60 * 1000;
   const loadCachedLookup = (key) => {
@@ -91,7 +91,20 @@ const liberty5Compatible = (title,query) => {
   const found=liberty5Variants(title);
   return wanted.length===1&&found.length===1&&wanted[0]===found[0];
 };
+  const beatsBudsVariants = value => [...new Set([...String(value||'').normalize('NFKC').matchAll(/studio[\s_-]*buds(?:[\s_-]*(\+|plus\b|プラス))?/gi)].map(m=>m[1]?'plus':'standard'))];
+const beatsBudsCompatible = (title,query) => {
+  const wanted=beatsBudsVariants(query);
+  if(!wanted.length||!String(query).toLowerCase().includes('beats'))return true;
+  const found=beatsBudsVariants(title);
+  return wanted.length===1&&found.length===1&&found[0]===wanted[0];
+};
+  const repairKey = q => beatsBudsVariants(q).join(',')==='plus' && normalize(q).match(/^beatsstudiobuds(?:plus|プラス)?$/) ? 'beatsstudiobudsplus' : normalize(q);
   const VERIFIED_REPAIR_ITEMS = {
+  "ankerpowerbank25000mahbuiltin巻取り式usbc": {"brand":["anker","アンカー"],"model":"Power Bank","kind":"165W","terms":["25000mAh","165W","巻取り式USB-C"]},
+  "roomba105comboautoempty": {"brand":["roomba","ルンバ","irobot","アイロボット"],"model":"105 Combo","kind":"ロボット掃除機","terms":["AutoEmpty"]},
+  "beatsstudiobudsplus": {"brand":["beats","ビーツ"],"model":"Studio Buds +","kind":"イヤホン"},
+  "earfunairpro4i": {"brand":["earfun","イヤーファン"],"model":"Air Pro 4i","kind":"イヤホン"},
+  "sharpcvr180": {"brand":["sharp","シャープ"],"model":"CV-R180-W","kind":"除湿機"},
   "logicoolaltokeysk98m": {
     "model": "K98M",
     "kind": "キーボード",
@@ -247,9 +260,9 @@ const liberty5Compatible = (title,query) => {
 };
   const isLikelyProductMatch = (result, query) => {
     const title = result?.title || '';
-    if(!airPro4Compatible(title,query)||!liberty5Compatible(title,query))return false;
+    if(!airPro4Compatible(title,query)||!liberty5Compatible(title,query)||!beatsBudsCompatible(title,query))return false;
     if (!title || isAccessoryTitle(title)) return false;
-    const q = normalize(query);
+    const q = repairKey(query);
     const t = normalize(title);
     const repair=Object.hasOwn(VERIFIED_REPAIR_ITEMS,q)?VERIFIED_REPAIR_ITEMS[q]:null;
     if(repair)return result.provider==='rakuten'&&result.verifiedCatalogModel===q&&repair.brand.some(b=>t.includes(normalize(b)))&&t.includes(normalize(repair.model))&&t.includes(normalize(repair.kind))&&(repair.terms||[]).every(term=>t.includes(normalize(term)));

@@ -105,7 +105,20 @@ const normalizeComparable = (value) => String(value || '')
   .toLowerCase()
   .replace(/[^\p{L}\p{N}]+/gu, '');
 
+const beatsBudsVariants = value => [...new Set([...String(value||'').normalize('NFKC').matchAll(/studio[\s_-]*buds(?:[\s_-]*(\+|plus\b|プラス))?/gi)].map(m=>m[1]?'plus':'standard'))];
+const beatsBudsCompatible = (title,query) => {
+  const wanted=beatsBudsVariants(query);
+  if(!wanted.length||!String(query).toLowerCase().includes('beats'))return true;
+  const found=beatsBudsVariants(title);
+  return wanted.length===1&&found.length===1&&found[0]===wanted[0];
+};
+const repairKey = q => beatsBudsVariants(q).join(',')==='plus' && normalizeComparable(q).match(/^beatsstudiobuds(?:plus|プラス)?$/) ? 'beatsstudiobudsplus' : normalizeComparable(q);
 const VERIFIED_REPAIR_ITEMS = {
+  "ankerpowerbank25000mahbuiltin巻取り式usbc": {"name":"Anker Power Bank (25000mAh, Built-In & 巻取り式USB-C)","code":"anker:a1695","model":"Power Bank","kind":"165W","terms":["25000mAh","165W","巻取り式USB-C"],"brand":["anker","アンカー"],"keyword":"25000mAh","source":"https://item.rakuten.co.jp/anker/a1695/"},
+  "roomba105comboautoempty": {"name":"Roomba 105 Combo + AutoEmpty","code":"irobotstore:y35","model":"105 Combo","kind":"ロボット掃除機","terms":["AutoEmpty"],"brand":["roomba","ルンバ","irobot","アイロボット"],"keyword":"105 Combo","source":"https://item.rakuten.co.jp/irobotstore/y35/"},
+  "beatsstudiobudsplus": {"name":"Beats Studio Buds +","code":"zononetshop:4549995379150","model":"Studio Buds +","kind":"イヤホン","brand":["beats","ビーツ"],"keyword":"4549995379150","source":"https://item.rakuten.co.jp/zononetshop/4549995379150/"},
+  "earfunairpro4i": {"name":"EarFun Air Pro 4i","code":"earfun:ra-tw230","model":"Air Pro 4i","kind":"イヤホン","brand":["earfun","イヤーファン"],"keyword":"Air Pro 4i","source":"https://item.rakuten.co.jp/earfun/ra-tw230/"},
+  "sharpcvr180": {"name":"SHARP CV-R180","code":"lcs-live:10014243","model":"CV-R180-W","kind":"除湿機","brand":["sharp","シャープ"],"keyword":"CV-R180","source":"https://item.rakuten.co.jp/lcs-live/10014243/"},
   "logicoolaltokeysk98m": {
     "name": "Logicool Alto Keys K98M",
     "code": "logicool:k98mgr",
@@ -223,10 +236,11 @@ const VERIFIED_REPAIR_ITEMS = {
     ]
   }
 };
-const verifiedRepairItem=(query)=>Object.hasOwn(VERIFIED_REPAIR_ITEMS,normalizeComparable(query))?VERIFIED_REPAIR_ITEMS[normalizeComparable(query)]:null;
+const verifiedRepairItem=(query)=>Object.hasOwn(VERIFIED_REPAIR_ITEMS,repairKey(query))?VERIFIED_REPAIR_ITEMS[repairKey(query)]:null;
 const verifiedRepairTitle=(title,record)=>{
   const t=normalizeComparable(title);
-  const brand=record.code.startsWith('logicool:')?['logicool','ロジクール']:record.code.startsWith('anker:')?['anker','アンカー']:['panasonic','パナソニック'];
+  const brand=record.brand || (record.code.startsWith('logicool:')?['logicool','ロジクール']:record.code.startsWith('anker:')?['anker','アンカー']:['panasonic','パナソニック']);
+  if(!beatsBudsCompatible(title,record.name)||!airPro4Compatible(title,record.name))return false;
   return brand.some(b=>t.includes(normalizeComparable(b)))&&t.includes(normalizeComparable(record.model))&&t.includes(normalizeComparable(record.kind))&&(record.terms||[]).every(term=>t.includes(normalizeComparable(term)));
 };
 const verifiedRepairDestination=(itemUrl,record)=>{
@@ -252,7 +266,7 @@ const cleanTokens = (value) => cleanQuery(value)
 
 const buildSearchTokens = (value) => {
   const tokens = cleanTokens(value);
-  return tokens.filter((token) => !/^\d$/.test(token) && !/^[a-z]$/i.test(token));
+  return tokens.filter((token) => !/^\d$/.test(token) && !/^[a-z]$/i.test(token) && /[\p{L}\p{N}]/u.test(token));
 };
 
 const buildProductKeyword = (value) => {
@@ -294,7 +308,7 @@ const liberty5Compatible = (title,query) => {
   return wanted.length===1&&found.length===1&&wanted[0]===found[0];
 };
 const modelIsCompatible = (text, query) => {
-  if(!airPro4Compatible(text,query)||!liberty5Compatible(text,query))return false;
+  if(!airPro4Compatible(text,query)||!liberty5Compatible(text,query)||!beatsBudsCompatible(text,query))return false;
   const haystack = normalizeComparable(text);
   const tokens = requiredModelTokens(query);
   return !tokens.length || tokens.every((token) => haystack.includes(token));
@@ -458,10 +472,8 @@ async function searchRakutenProduct(query, applicationId, accessKey, affiliateId
 
   const response = await fetchRakuten(url);
   if (!response.ok) {
-    let detail = '';
-    try { detail = (await response.text()).replace(/[\r\n\t]+/g, ' ').slice(0, 220); } catch (_) {}
     if (response.status === 404) return null;
-    throw new Error(`rakuten_product_${response.status}${detail ? `:${detail}` : ''}`);
+    throw new Error(`rakuten_product_${response.status}`);
   }
 
   const data = await response.json();
@@ -540,10 +552,8 @@ async function searchRakutenItem(query, applicationId, accessKey, affiliateId, o
 
   const response = await fetchRakuten(url);
   if (!response.ok) {
-    let detail = '';
-    try { detail = (await response.text()).replace(/[\r\n\t]+/g, ' ').slice(0, 220); } catch (_) {}
     if (response.status === 404) return null;
-    throw new Error(`rakuten_item_${response.status}${detail ? `:${detail}` : ''}`);
+    throw new Error(`rakuten_item_${response.status}`);
   }
 
   const data = await response.json();
@@ -606,8 +616,8 @@ async function searchRakuten(query) {
     // Store URL slugs are not necessarily the API's numeric itemCode.
     // Search the known shop by model instead, then require the exact verified destination.
     const shopCode=repair.code.split(':')[0];
-    const exact=await searchRakutenItem(query,applicationId,accessKey,affiliateId,{shopCode,keyword:repair.model,verifiedRepair:repair});
-    if(exact)return {...exact,verifiedCatalogModel:normalizeComparable(query)};
+    const exact=await searchRakutenItem(query,applicationId,accessKey,affiliateId,{shopCode,keyword:repair.keyword||repair.model,verifiedRepair:repair});
+    if(exact)return {...exact,verifiedCatalogModel:repairKey(query)};
     throw new Error('rakuten_no_safe_result');
   }
   const override = getSearchOverride(query);

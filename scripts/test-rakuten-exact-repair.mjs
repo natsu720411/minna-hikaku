@@ -4,13 +4,13 @@ import vm from 'node:vm';
 const server=fs.readFileSync('api/product-media.js','utf8');
 const front=fs.readFileSync('public/product-media.js','utf8');
 const section=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);assert.ok(i>=0&&j>i);return s.slice(i,j)};
-const serverCode=section(server,'const normalizeComparable =','const cleanTokens =');
+const serverCode=section(server,'const normalizeComparable =','const cleanTokens =')+section(server,'const airPro4Variants =','const liberty5Variants =');
 const f=vm.runInNewContext(serverCode+';({verifiedRepairItem,verifiedRepairTitle,verifiedRepairDestination,VERIFIED_REPAIR_ITEMS})',{URL});
 const frontend=section(front,'  const normalize =','  const enqueueApiRequest');
 const match=vm.runInNewContext('const ACCESSORY_TERMS=["保護ケース","交換部品"];const BRAND_TOKENS=[];const BRAND_ALIAS_GROUPS=[];const GENERIC_TOKENS=new Set();'+frontend+';isLikelyProductMatch');
-assert.equal(Object.keys(f.VERIFIED_REPAIR_ITEMS).length,18);
+assert.equal(Object.keys(f.VERIFIED_REPAIR_ITEMS).length,23);
 for(const [key,r] of Object.entries(f.VERIFIED_REPAIR_ITEMS)){
-  const title=(r.code.startsWith('logicool:')?'ロジクール':r.code.startsWith('anker:')?'Anker':'パナソニック')+' '+r.model+' '+r.kind+' '+(r.terms||[]).join(' ');
+  const title=(r.brand?.[0]||(r.code.startsWith('logicool:')?'ロジクール':r.code.startsWith('anker:')?'Anker':'パナソニック'))+' '+r.model+' '+r.kind+' '+(r.terms||[]).join(' ');
   const itemUrl='https://item.rakuten.co.jp/'+r.code.replace(':','/')+'/';
   assert.equal(f.verifiedRepairItem(r.name).code,r.code);
   assert.equal(f.verifiedRepairTitle(title,r),true);
@@ -35,16 +35,19 @@ const search=vm.runInNewContext(server.replace('export default async function ha
   setTimeout,fetch:async url=>{requests.push(new URL(url));return {ok:true,json:async()=>({items:[reply]})}}
 });
 for(const r of Object.values(f.VERIFIED_REPAIR_ITEMS)){
-  const title=(r.code.startsWith('logicool:')?'ロジクール':r.code.startsWith('anker:')?'Anker':'パナソニック')+' '+r.model+' '+r.kind+' '+(r.terms||[]).join(' ');
+  const title=(r.brand?.[0]||(r.code.startsWith('logicool:')?'ロジクール':r.code.startsWith('anker:')?'Anker':'パナソニック'))+' '+r.model+' '+r.kind+' '+(r.terms||[]).join(' ');
   const dest='https://item.rakuten.co.jp/'+r.code.replace(':','/')+'/';
   const affiliate='https://hb.afl.rakuten.co.jp/hgc/test/?pc='+encodeURIComponent(dest);
   reply={itemName:title,itemUrl:affiliate,affiliateUrl:affiliate,itemPrice:1000,mediumImageUrls:[]};requests=[];
   const result=await search(r.name);
   assert.equal(result.isAffiliate,true);assert.equal(requests.length,1);
   assert.equal(requests[0].searchParams.get('shopCode'),r.code.split(':')[0]);
-  assert.equal(requests[0].searchParams.get('keyword'),r.model);
+  assert.equal(requests[0].searchParams.get('keyword'),r.keyword||r.model);
   assert.equal(requests[0].searchParams.has('itemCode'),false);
   reply={...reply,affiliateUrl:'https://hb.afl.rakuten.co.jp/hgc/test/?pc='+encodeURIComponent('https://item.rakuten.co.jp/other/wrong/')};
   await assert.rejects(search(r.name),/rakuten_no_safe_result/);
 }
-console.log('18 exact-model repairs passed destination, variant and API-response tests.');
+assert.equal(f.verifiedRepairItem('Beats Studio Buds'),null);
+assert.equal(match({title:'Beats Studio Buds ワイヤレスイヤホン',provider:'rakuten'},'Beats Studio Buds +'),false);
+assert.equal(match({title:'Beats Studio Buds + ワイヤレスイヤホン',provider:'rakuten'},'Beats Studio Buds'),false);
+console.log('23 exact-model repairs passed destination, variant and API-response tests.');

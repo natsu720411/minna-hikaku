@@ -29,3 +29,5 @@ run('scripts/enhance-purchase-intent.mjs', 'public');
 run('scripts/enhance-verified-search.mjs', 'public');
 
 run('scripts/search-guidance.mjs', 'public');
+
+run('scripts/enhance-ctr-guides.mjs', 'public');

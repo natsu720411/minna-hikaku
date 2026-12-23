@@ -1,5 +1,5 @@
 // Exhaustive read-only audit of Rakuten API-backed affiliate links.
-// npm run build first.  --all checks all 430 items; --shard N --shards M splits work.
+// npm run build first.  checks all published products; --shard N --shards M splits work.
 // Never log affiliate URL values, API credentials, or API response content.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -57,6 +57,9 @@ for(let j=0;j<items.length;j++){
     try{data=await response.json()}catch{}
     const result=classify(response,data);
     item.state=result.state;
+    // Store only a whitelisted machine code, never upstream response text.
+    const code=String(data?.error||'').split(':')[0];
+    if(!response.ok)item.error=/^rakuten_(?:(?:item|product)_\d{3}|no_result|no_safe_result|rate_limited|not_configured)$/.test(code)?code:'unclassified_http_error';
     // Deliberately do not save merchant URLs or API tracking IDs.
     item.hasImage=result.image;item.hasAffiliate=result.affiliate;
   }catch(e){
