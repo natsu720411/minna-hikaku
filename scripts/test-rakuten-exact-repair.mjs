@@ -77,7 +77,7 @@ assert.equal(f.verifiedRepairItem('Beats Studio Buds'),null);
 assert.equal(match({title:'Beats Studio Buds ワイヤレスイヤホン',provider:'rakuten'},'Beats Studio Buds +'),false);
 assert.equal(match({title:'Beats Studio Buds + ワイヤレスイヤホン',provider:'rakuten'},'Beats Studio Buds'),false);
 // Product-only aliases: exact manufacturer model + product code; no unverified item fallback.
-const productFixtures={"Dell UltraSharp 27 4K Thunderbolt Hub U2725QE":"dell 液晶ディスプレイ U2725QE","LG UltraFine 27UQ850V":"lg 液晶ディスプレイ 27UQ850V-W","SwitchBot お掃除ロボット S10":"switchbot ロボット掃除機 S10","Xiaomi Gaming Monitor G Pro 27i":"xiaomi ゲーミングモニター G Pro 27i","Panasonic nanocare EH-NA0K":"panasonic ヘアードライヤー EH-NA0K-H","Logicool Signature Slim Keyboard K950":"logicool キーボード K950GR"};
+const productFixtures={"Dell UltraSharp 27 4K Thunderbolt Hub U2725QE":"dell 液晶ディスプレイ U2725QE","LG UltraFine 27UQ850V":"lg 液晶ディスプレイ 27UQ850V-W","SwitchBot お掃除ロボット S10":"switchbot ロボット掃除機 S10","Xiaomi Gaming Monitor G Pro 27i":"Xiaomi G Pro 27i ゲーミングモニター 27インチ","Panasonic nanocare EH-NA0K":"panasonic ヘアードライヤー EH-NA0K-H","Logicool Signature Slim Keyboard K950":"logicool キーボード K950GR"};
 mode='empty';
 for(const [key,r] of Object.entries(f.VERIFIED_REPAIR_ITEMS)){
   if(!r.productOnly)continue;

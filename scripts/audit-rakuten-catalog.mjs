@@ -20,8 +20,8 @@ if (!Number.isInteger(shardCount) || shardCount < 1 || shardCount > 20 ||
     minInterval < 1000) throw Error('Invalid shard settings');
 const base = (process.env.MEDIA_AUDIT_BASE || 'https://minna-hikaku.vercel.app').replace(/\/$/, '');
 const catalog = JSON.parse(fs.readFileSync('dist/product-catalog.json', 'utf8'));
-if (!Array.isArray(catalog)||catalog.length<530||new Set(catalog.map(p=>p.url)).size!==catalog.length||catalog.some(p=>!p.name||!p.url||!p.category))throw Error('Incomplete or duplicate published product index');
-if (new Set(catalog.map(p=>p.category)).size < 25) throw Error('Existing categories are missing');
+if (!Array.isArray(catalog)||catalog.length<700||new Set(catalog.map(p=>p.url)).size!==catalog.length||catalog.some(p=>!p.name||!p.url||!p.category))throw Error('Incomplete or duplicate published product index');
+if (new Set(catalog.map(p=>p.category)).size < 29) throw Error('Existing categories are missing');
 const items = catalog.filter((_,index)=>index % shardCount === shardIndex);
 const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
 const records = [];
@@ -62,6 +62,11 @@ for(let j=0;j<items.length;j++){
     if(!response.ok)item.error=/^rakuten_(?:(?:item|product)_\d{3}|no_result|no_safe_result|rate_limited|not_configured|item_invalid_response)$/.test(code)?code:'unclassified_http_error';
     // Deliberately do not save merchant URLs or API tracking IDs.
     item.hasImage=result.image;item.hasAffiliate=result.affiliate;
+    // Audit metadata only: no title, merchant URL, image URL or tracking ID is persisted.
+    if(result.affiliate){
+      item.matchMode=typeof data.result?.verifiedCatalogModel==='string' && data.result.verifiedCatalogModel.length>0?'exact_catalog':'standard';
+      if(['product','item'].includes(data.result?.sourceType))item.sourceType=data.result.sourceType;
+    }
   }catch(e){
     item.state='network_error';item.error=e?.name==='AbortError'?'timeout':'network';
   }finally{clearTimeout(timeout)}
