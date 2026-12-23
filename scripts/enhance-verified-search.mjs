@@ -51,7 +51,7 @@ page(airPair,'FP-U70とF-PX70Cの違い｜空気清浄機のサイズ・静音�
 for(const m of purifier){
  const other=purifier.find(x=>x!==m);
  const area=m.id==='sharp-fp-u70'?'空気清浄の適用床面積は31畳。イオンの適用床面積16畳とは別の指標です。':'適用床面積は新基準19畳・旧基準31畳です。';
- page(air+'products/'+m.id+'/',m.name+'の仕様・価格確認｜サイズとフィルターを比較',m.name+'の公式仕様を整理。'+m.size+'、'+m.sound+'。適用床面積の基準、消費電力・フィルター交換の目安と販売先を確認。','購入前に確認したい公式仕様',p(area)+airFacts(m)+p('運転時間や使用場所により実際の運転音・電気代・フィルター寿命は変わります。')+links([local(airPair,other.name+'との違いを見る')])+sources([m]));
+ page(air+'products/'+m.id+'/',m.name+'の仕様・価格確認 2026｜サイズとフィルターを比較',m.name+'の公式仕様を整理。'+m.size+'、'+m.sound+'。適用床面積の基準、消費電力・フィルター交換の目安と販売先を確認。','購入前に確認したい公式仕様',p(area)+airFacts(m)+p('運転時間や使用場所により実際の運転音・電気代・フィルター寿命は変わります。')+links([local(airPair,other.name+'との違いを見る')])+sources([m]));
 }
 page(air,'空気清浄機比較20製品｜花粉・加湿・寝室・適用畳数で選ぶ','空気清浄機20製品を用途別に比較。適用床面積の新旧基準、加湿の有無、集じん・脱臭フィルター、静音性と設置寸法から候補を探せます。','空気清浄機は部屋の広さ・加湿・手入れで選ぶ',p('まず設置する部屋と必要な機能を決め、適用床面積は同じ測定基準の数値を比較しましょう。イオンの適用床面積は空気清浄能力の適用床面積と別です。')+p('寝室なら静音運転の仕様と吸排気の余白、加湿も使うなら給水・清掃、ニオイが気になるなら脱臭フィルターと交換費用も確認します。')+links([local(airPair,'FP-U70とF-PX70C：サイズ・フィルターの違い'),local(air+'no-humidifier/','加湿なしを比較'),local(air+'bedroom/','寝室向けを比較'),local(air+'compare/','空気清浄機の2製品比較一覧')])+sources(purifier));
 page(air+'compare/','空気清浄機の機種比較12組｜シャープ・パナソニック・ダイキン','空気清浄機の直接比較12組。シャープ、パナソニック、ダイキンなどの適用床面積・加湿・フィルター・静音性の違いを確認。','迷ったら同じ目的の機種を比べる',p(standards)+links([local(airPair,'FP-U70とF-PX70Cの詳しい比較'),local(air+'humidifier/','加湿付き機種から選ぶ'),local(air,'20製品の条件別比較')]));
@@ -84,7 +84,7 @@ for(const [a,b,note] of pairs){
 }
 for(const d of dryers){
  const relevant=pairs.filter(x=>x[0]===d.id||x[1]===d.id);
- page(dry+'products/'+d.id+'/',d.name+'の仕様・価格確認｜衣類乾燥時間・電気代',d.name+'は'+d.method+'方式。メーカー公表の衣類乾燥時間は約'+d.dry+'分（条件付き）、定格除湿能力、タンク、サイズと販売状況を確認。','メーカー公表の除湿・乾燥仕様',facts(d)+p(dryConditions)+sources([d])+(d.ended?links([external(panasonicOverview,'メーカー製品概要・生産終了情報')]):'')+links(relevant.map(([a,b])=>local(pairUrl(a,b),a.toUpperCase()+'と'+b.toUpperCase()+'の違い'))));
+ page(dry+'products/'+d.id+'/',d.name+'の仕様・価格確認 2026｜衣類乾燥時間・電気代',d.name+'は'+d.method+'方式。メーカー公表の衣類乾燥時間は約'+d.dry+'分（条件付き）、定格除湿能力、タンク、サイズと販売状況を確認。','メーカー公表の除湿・乾燥仕様',facts(d)+p(dryConditions)+sources([d])+(d.ended?links([external(panasonicOverview,'メーカー製品概要・生産終了情報')]):'')+links(relevant.map(([a,b])=>local(pairUrl(a,b),a.toUpperCase()+'と'+b.toUpperCase()+'の違い'))));
 }
 const methodBody=list(['夏や梅雨を中心に使う：一般にコンプレッサー方式が候補。低温時の性能や運転可能温度は機種別に確認。','冬の低温環境：ヒーターを使うデシカントや従来型ハイブリッドが候補。電気代や室温上昇も確認。','1年を通して使う：ハイブリッドなど季節を問わず使用できる機種を比較。方式だけでは性能・費用は決まりません。'])+links([external(officialMethods,'パナソニック：除湿方式の解説')]);
 const allPairLinks=()=>links(pairs.map(([a,b])=>local(pairUrl(a,b),a.toUpperCase()+'と'+b.toUpperCase()+'を比較')));
