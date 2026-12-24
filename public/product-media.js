@@ -350,6 +350,12 @@ const catalogVariant=(t,q)=>{
     const t = normalize(title);
     const repair=Object.hasOwn(VERIFIED_REPAIR_ITEMS,q)?VERIFIED_REPAIR_ITEMS[q]:null;
     if(repair)return result.provider==='rakuten'&&result.verifiedCatalogModel===q&&repair.brand.some(b=>t.includes(normalize(b)))&&[repair.model,...(repair.modelAliases||[])].some(m=>t.includes(normalize(m)))&&t.includes(normalize(repair.kind))&&(repair.terms||[]).every(term=>t.includes(normalize(term)));
+    // Rakuten abbreviates Xiaomi to MI for the mint 41 mm catalogue entry.
+    if (q === 'xiaomiwatchs4' && t.includes('41mm')) return false;
+    if (q === 'xiaomiwatchs441mm' && t === 'miwatchs441mmミントグリーン') {
+      return result.provider === 'rakuten' && result.sourceType === 'product' &&
+        result.productCode === '6932554436803';
+    }
     if (!catalogVariant(t,q)) return false;
     if (q && t.includes(q)) return true;
 
