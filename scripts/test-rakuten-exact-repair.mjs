@@ -172,3 +172,12 @@ assert.equal(match({...s8,title:s8.title+' 交換用フィルター'},'Roborock 
 const saros=f.verifiedRepairItem('Roborock Saros 10R');
 assert.equal(f.verifiedRepairDestination('https://item.rakuten.co.jp/roborockjapandirect/6936905903761-c/',saros),true);
 assert.equal(f.verifiedRepairDestination('https://item.rakuten.co.jp/roborockjapandirect/6936905903761-set/',saros),false);
+
+mode='upper';requests=[];
+const cvDest='https://item.rakuten.co.jp/e-cutestyle/p000000825157/';
+const cvTracking='https://hb.afl.rakuten.co.jp/hgc/test/?pc='+encodeURIComponent(cvDest);
+reply={itemName:'★SHARP / シャープ CV-R180-W [ホワイト系]【除湿機】【送料無料】',itemUrl:cvDest,affiliateUrl:cvTracking,itemPrice:1000,mediumImageUrls:[]};
+assert.equal((await search('SHARP CV-R180')).verifiedCatalogModel,'sharpcvr180');
+assert.deepEqual(requests.map(r=>r.searchParams.get('shopCode')),['lcs-live','e-cutestyle']);
+reply={...reply,itemName:'SHARP CV-R180-W 除湿機 交換用フィルター'};
+await assert.rejects(search('SHARP CV-R180'),/rakuten_no_safe_result/);

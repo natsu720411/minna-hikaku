@@ -182,7 +182,7 @@ const VERIFIED_REPAIR_ITEMS = {
   "roomba105comboautoempty": {"name":"Roomba 105 Combo + AutoEmpty","code":"irobotstore:y35","model":"105 Combo","kind":"ロボット掃除機","terms":["AutoEmpty"],"modelAliases":["105 コンボ"],"productKeyword":"iRobot 105 Combo AutoEmpty","expectedProductCode":"0885155046369","productIdentifier":"Y351060","brand":["roomba","ルンバ","irobot","アイロボット"],"keyword":"105 Combo","source":"https://item.rakuten.co.jp/irobotstore/y35/"},
   "beatsstudiobudsplus": {"name":"Beats Studio Buds +","code":"zononetshop:4549995379150","model":"Studio Buds +","kind":"イヤホン","brand":["beats","ビーツ"],"keyword":"4549995379150","productKeyword":"Beats MQLK3PA","expectedProductCode":"4549995379150","source":"https://item.rakuten.co.jp/zononetshop/4549995379150/"},
   "earfunairpro4i": {"name":"EarFun Air Pro 4i","code":"earfun:ra-tw230","model":"Air Pro 4i","kind":"イヤホン","brand":["earfun","イヤーファン"],"keyword":"Air Pro 4i","source":"https://item.rakuten.co.jp/earfun/ra-tw230/"},
-  "sharpcvr180": {"name":"SHARP CV-R180","code":"lcs-live:10014243","model":"CV-R180-W","kind":"除湿機","brand":["sharp","シャープ"],"keyword":"CV-R180","source":"https://item.rakuten.co.jp/lcs-live/10014243/"},
+  "sharpcvr180": {"name":"SHARP CV-R180","code":"lcs-live:10014243","fallbackCode":"e-cutestyle:p000000825157","model":"CV-R180-W","kind":"除湿機","brand":["sharp","シャープ"],"keyword":"CV-R180","source":"https://item.rakuten.co.jp/lcs-live/10014243/"},
   "logicoolaltokeysk98m": {
     "name": "Logicool Alto Keys K98M",
     "code": "logicool:k98mgr",
@@ -306,6 +306,7 @@ const VERIFIED_REPAIR_ITEMS = {
 const verifiedRepairItem=(query)=>Object.hasOwn(VERIFIED_REPAIR_ITEMS,repairKey(query))?VERIFIED_REPAIR_ITEMS[repairKey(query)]:null;
 const verifiedRepairTitle=(title,record)=>{
   const t=normalizeComparable(title);
+  if(record.model==='CV-R180-W' && /交換用|フィルターのみ|中古|展示品/.test(t))return false;
   const brand=record.brand || (record.code.startsWith('logicool:')?['logicool','ロジクール']:record.code.startsWith('anker:')?['anker','アンカー']:['panasonic','パナソニック']);
   if(!beatsBudsCompatible(title,record.name)||!airPro4Compatible(title,record.name)||!redmiPad2Compatible(title,record.name))return false;
   return brand.some(b=>t.includes(normalizeComparable(b)))&&[record.model,...(record.modelAliases||[])].some(m=>t.includes(normalizeComparable(m)))&&t.includes(normalizeComparable(record.kind))&&(record.terms||[]).every(term=>t.includes(normalizeComparable(term)));
@@ -732,6 +733,13 @@ async function searchRakuten(query) {
     const shopCode=repair.code.split(':')[0];
     const exact=await searchRakutenItem(query,applicationId,accessKey,affiliateId,{shopCode,keyword:repair.keyword||repair.model,verifiedRepair:repair});
     if(exact)return {...exact,verifiedCatalogModel:repairKey(query)};
+    if(repair.fallbackCode){
+      await sleep(1300);
+      const other={...repair,code:repair.fallbackCode};
+      const fallback=await searchRakutenItem(query,applicationId,accessKey,affiliateId,
+        {shopCode:other.code.split(':')[0],keyword:other.model,verifiedRepair:other});
+      if(fallback)return {...fallback,verifiedCatalogModel:repairKey(query)};
+    }
     if(repair.model==='DE-C88-10000BK'){
       // The manufacturer and dealer use the same JAN path. Validate both item and tracking destinations.
       await sleep(1300);
