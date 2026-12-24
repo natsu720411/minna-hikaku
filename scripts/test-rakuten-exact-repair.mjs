@@ -181,3 +181,12 @@ assert.equal((await search('SHARP CV-R180')).verifiedCatalogModel,'sharpcvr180')
 assert.deepEqual(requests.map(r=>r.searchParams.get('shopCode')),['lcs-live','e-cutestyle']);
 reply={...reply,itemName:'SHARP CV-R180-W 除湿機 交換用フィルター'};
 await assert.rejects(search('SHARP CV-R180'),/rakuten_no_safe_result/);
+
+const rz=title=>match({provider:'rakuten',title},'dynabook RZ/MX');
+assert.equal(rz('東芝 dynabook RZ/MX W6RZMX7CAL 液晶パネル'),false);
+assert.equal(rz('dynabook RZ/MX ノートパソコン ケース'),false);
+assert.equal(rz('dynabook RZ/MX ノートPC 交換用 液晶パネル'),false);
+assert.equal(rz('dynabook RZ/MX ノートパソコン'),true);
+mode='upper';productReply=null;
+reply={itemName:'東芝 dynabook RZ/MX W6RZMX7CAL 液晶パネル',affiliateUrl:cvTracking,itemPrice:5000,mediumImageUrls:[]};
+await assert.rejects(search('dynabook RZ/MX'),/rakuten_no_result/);

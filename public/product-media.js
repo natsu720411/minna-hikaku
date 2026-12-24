@@ -336,6 +336,8 @@ const beatsBudsCompatible = (title,query) => {
   }
 };
 const catalogVariant=(t,q)=>{
+  if(q==='dynabookrzmx')return t.includes('dynabookrzmx') && /ノートパソコン|ノートpc|ノート型pc/.test(t)
+    && !/液晶パネル|交換|修理|保護|ケース|バッグ|カバー|フィルム|キーボード単品|アダプタ|互換|ジャンク|部品/.test(t);
   if(q==='redmibuds6')return t.includes('redmibuds6')&&!/redmibuds6(play|pro|lite|active|s|plus)/.test(t);
   if(q==='oralbio7')return /(?:oralb|オーラルb)io7(?![a-z0-9])/.test(t);
   if(q==='dysonsupersonic')return !/プロモデル|professional|supersonicr|supersonicnural/.test(t);
