@@ -345,17 +345,34 @@ const catalogVariant=(t,q)=>{
   const isLikelyProductMatch = (result, query) => {
     const title = result?.title || '';
     if(!airPro4Compatible(title,query)||!liberty5Compatible(title,query)||!beatsBudsCompatible(title,query)||!redmiPad2Compatible(title,query)||!initialFacecamCompatible(title,query))return false;
-    if (!title || isAccessoryTitle(title)) return false;
     const q = repairKey(query);
+    // A feature boundary in the verified Belkin listings joins two unrelated words after normalization.
+    const accessoryTitle = q === 'belkinslimqi2対応マグネット式モバイルバッテリー10k'
+      ? title.replace(/3台同時充電\s+スタンド付き/g, '3台同時充電')
+      : q === 'belkinultrachargepro10kqi225w' ? title.replace(/ワイヤレス充電\s+スタンド付き/g, 'ワイヤレス充電') : title;
+    if (!title || isAccessoryTitle(accessoryTitle)) return false;
     const t = normalize(title);
+    if (result.provider === 'rakuten' && result.sourceType === 'product') {
+      const catalog = {
+        elecommxgxl30bbskbk: ['4549550285490', 'エレコム', 'マウス', 'XLサイズ'],
+        elecomtkqt30dmbk: ['4549550274265', 'エレコム', 'キーボード', '静音'],
+        logicoolmxvertical: ['4943765048978', 'ロジクール', 'MX Vertical', 'MXV1s'],
+        logicoolk580slim: ['4943765060185', 'ロジクール', 'K580スリム', 'K580OW'],
+        xiaomiwatchs441mm: ['6932554436803', 'MI WATCH S4 41MM', 'ミントグリーン']
+      };
+      if (Object.hasOwn(catalog, q)) {
+        const [jan, ...terms] = catalog[q];
+        if (result.productCode === jan) return terms.every(term => t.includes(normalize(term)));
+      }
+    }
+    if (q === 'logicoolmxkeyss' && t.includes('formac')) return false;
+    if (q === 'logicoolmxkeyssformac' && result.provider === 'rakuten' && result.sourceType === 'item' &&
+        t.includes('ロジクール') && t.includes('キーボード') && t.includes('mxkeyssformackx800smsg')) return true;
+    if (q === 'logicoolmxkeyss' && result.provider === 'rakuten' && result.sourceType === 'item' &&
+        t.includes('ロジクールmxkeyss') && t.includes('キーボード') && t.includes('kx800sgr')) return true;
     const repair=Object.hasOwn(VERIFIED_REPAIR_ITEMS,q)?VERIFIED_REPAIR_ITEMS[q]:null;
     if(repair)return result.provider==='rakuten'&&result.verifiedCatalogModel===q&&repair.brand.some(b=>t.includes(normalize(b)))&&[repair.model,...(repair.modelAliases||[])].some(m=>t.includes(normalize(m)))&&t.includes(normalize(repair.kind))&&(repair.terms||[]).every(term=>t.includes(normalize(term)));
-    // Rakuten abbreviates Xiaomi to MI for the mint 41 mm catalogue entry.
     if (q === 'xiaomiwatchs4' && t.includes('41mm')) return false;
-    if (q === 'xiaomiwatchs441mm' && t === 'miwatchs441mmミントグリーン') {
-      return result.provider === 'rakuten' && result.sourceType === 'product' &&
-        result.productCode === '6932554436803';
-    }
     if (!catalogVariant(t,q)) return false;
     if (q && t.includes(q)) return true;
 
