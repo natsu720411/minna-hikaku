@@ -17,7 +17,7 @@ const categories=Object.fromEntries([...new Set(entries.map(r=>r.category))].sor
     total:rows.length,
     tracked:rows.filter(r=>r.hasAffiliate).length,
     image:rows.filter(r=>r.hasImage).length,
-    no_match:rows.filter(r=>r.state==='no_match').length,
+    no_match:rows.filter(r=>['no_match','rejected_variant'].includes(r.state)).length,
     errors:rows.filter(r=>/^(api_error|network_error|rate_limited)$/.test(r.state)).length,
   }];
 }));
@@ -30,7 +30,7 @@ fs.writeFileSync('rakuten-full-audit.csv',columns.join(',')+'\n'+entries.map(ite
 let md='# 楽天アフィリエイト全'+summary.total+'商品監査\n\n';
 md+='確認日: '+summary.date+'\n\n';
 md+='| 項目 | 件数 |\n|---|---:|\n| 全商品 | '+summary.total+' |\n| アフィリエイトURL確認 | '+summary.confirmedAffiliate+' |\n| 商品画像確認 | '+summary.confirmedImage+' |\n| アフィリエイトURL未確認 | '+summary.unconfirmedAffiliate+' |\n\n';
-md+='※ アフィリエイトURLの取得成功は、実際の成果報酬発生を保証しません。\n\n';
+md+='※ 画面の型番照合に通らない候補は未取得として集計します。アフィリエイトURLの取得成功は、実際の成果報酬発生を保証しません。\n\n';
 md+='| カテゴリ | 商品数 | リンク取得 | 画像取得 | 一致なし | API/通信エラー |\n|---|---:|---:|---:|---:|---:|\n';
 for(const [name,row] of Object.entries(categories))md+='| '+name+' | '+row.total+' | '+row.tracked+' | '+row.image+' | '+row.no_match+' | '+row.errors+' |\n';
 md+='\n## 未取得商品（商品名 / 状態）\n\n';

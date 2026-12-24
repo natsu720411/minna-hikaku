@@ -34,7 +34,7 @@ const BRAND_ALIAS_GROUPS = [
   ['ecovacs','エコバックス','deebot'],['eufy','ユーフィー'],['daikin','ダイキン'],['zojirushi','象印'],['tiger','タイガー']
 ];
 const ACCESSORY_TERMS = [
-  '替刃','替え刃','交換刃','ブラウン用','フォリオケース','folioケース','ミヤビックス','ラスタバナナ','トラックパッド用','パームレストフィルム','PDA工房','パームレスト用','パームレスト保護','OverLay Eye Protector','OverLay 9H','キーボードケース','S10専用 外付水タンク','W3211800-WGSX','W3211800-GT','ローラーモップ×2','ローラーモップ2個','保護フィルム','液晶保護','保護シート','保護ガラス','強化ガラス','ガラスフィルム','カメラフィルム','レンズ保護',
+  'メディアカバーマーケット','覗き見防止','のぞき見防止','ベルモンド','キーボードカバー','PETフィルム','Perfect Shield','EarProfit','専用ヘッドカバー','シリコーンケース','シリコンカバー','シリコーンカバー','手帳型ケース','付属充電ケース','充電ケース単品','用ケース','用カバー','替刃','替え刃','交換刃','ブラウン用','フォリオケース','folioケース','ミヤビックス','ラスタバナナ','トラックパッド用','パームレストフィルム','PDA工房','パームレスト用','パームレスト保護','OverLay Eye Protector','OverLay 9H','キーボードケース','S10専用 外付水タンク','W3211800-WGSX','W3211800-GT','ローラーモップ×2','ローラーモップ2個','保護フィルム','液晶保護','保護シート','保護ガラス','強化ガラス','ガラスフィルム','カメラフィルム','レンズ保護',
   'ケース用','充電ケース用','収納ケース','保護ケース','ケースカバー','シリコンケース','クリアケース','レザーケース',
   'ハードケース','ソフトケース','イヤホンケース','キャリングケース','専用ケース','スキンシール','ステッカー',
   'イヤーピース','イヤーチップ','交換用イヤー','ストラップ','ホルダー','バンパー','保護カバー',
@@ -114,6 +114,20 @@ const beatsBudsCompatible = (title,query) => {
 };
 const repairKey = q => beatsBudsVariants(q).join(',')==='plus' && normalizeComparable(q).match(/^beatsstudiobuds(?:plus|プラス)?$/) ? 'beatsstudiobudsplus' : normalizeComparable(q);
 const VERIFIED_REPAIR_ITEMS = {
+  "iodatagigacrystalcdgdq271ja": {"name":"I-O DATA GigaCrysta LCD-GDQ271JA","brand":["gigacrysta"],"model":"LCD-GDQ271JA","kind":"ゲーミングモニター","productOnly":true,"preferProduct":true,"productKeyword":"LCD-GDQ271JA","expectedProductCode":"4957180169767"},
+  "sonywf1000xm6": {"name":"Sony WF-1000XM6","brand":["sony"],"model":"WF-1000XM6(B)","kind":"イヤホン","productOnly":true,"preferProduct":true,"productKeyword":"WF-1000XM6B","expectedProductCode":"4548736171763"},
+  "soundcorep42i": {"name":"Soundcore P42i","brand":["soundcore"],"model":"P42I","kind":"イヤホン","productOnly":true,"preferProduct":true,"productKeyword":"D1205N11","expectedProductCode":"4571651019155"},
+  "asuszenbooks14": {"name":"ASUS Zenbook S 14","brand":["asus"],"model":"UX5406SA-TU7321GR","kind":"ZENBOOK S","productOnly":true,"preferProduct":true,"productKeyword":"ASUS UX5406SA","expectedProductCode":"0197105725416"},
+  "dell14plus": {"name":"Dell 14 Plus","brand":["dell"],"model":"DB14250","kind":"14 Plus","code":"icockaden:db14250","keyword":"14 Plus DB14250"},
+  "hpomnibookultra14": {"name":"HP OmniBook Ultra 14","brand":["hp"],"model":"AN0T7PA-AAAN","kind":"OmniBook Ultra 14","productOnly":true,"preferProduct":true,"productKeyword":"HP OmniBook Ultra 14 AI","expectedProductCode":"4527607040827"},
+  "surfacelaptop138インチ": {"name":"Surface Laptop 13.8インチ","brand":["マイクロソフト"],"model":"ZGJ00020","kind":"Surface Laptop","terms":["13.8型"],"productOnly":true,"preferProduct":true,"productKeyword":"Surface Laptop 13.8 ZGJ","expectedProductCode":"4549576238845"},
+  "surfacelaptop13インチ": {"name":"Surface Laptop 13インチ","brand":["microsoft"],"model":"EP2-30766","kind":"Surface Laptop","terms":["13 インチ"],"productOnly":true,"preferProduct":true,"productKeyword":"EP2-30766","expectedProductCode":"4549576263779"},
+  "ankerpowerbank10000mah30w": {"name":"Anker Power Bank (10000mAh, 30W)","brand":["anker"],"model":"A1256011","kind":"Power Bank","terms":["10000mAh","30W"],"code":"valuecare:vc-tr-5812307","keyword":"A1256011"},
+  "sonywh1000xm5": {"name":"Sony WH-1000XM5","brand":["sony"],"model":"WH-1000XM5(S)","kind":"ヘッドホン","productOnly":true,"preferProduct":true,"productKeyword":"WH-1000XM5S","expectedProductCode":"4548736132573"},
+  "tplinkdecox50": {"name":"TP-Link Deco X50","brand":["tp-link"],"model":"DECO X50","kind":"1-PACK","productOnly":true,"preferProduct":true,"productKeyword":"DECO X50 1-pack","expectedProductCode":"4897098680117"},
+  "iphoneair": {"name":"iPhone Air","brand":["apple"],"model":"MG284J/A","kind":"iPhone Air","terms":["256GB"],"productOnly":true,"preferProduct":true,"productKeyword":"iPhone Air 256GB","expectedProductCode":"4549995647518"},
+  "huaweiwatchgt646mm": {"name":"HUAWEI WATCH GT 6 46mm","brand":["huawei"],"model":"WATCH GT6","kind":"46MM","productOnly":true,"preferProduct":true,"productKeyword":"HUAWEI WATCH GT6 46mm","expectedProductCode":"6942103168581"},
+
   "belkinboostchargepro65wdualusbcgan": {"name":"Belkin BoostCharge Pro 65W Dual USB-C GaN","model":"WCH013DQWH","kind":"GaN","brand":["belkin"],"productOnly":true,"preferProduct":true,"productKeyword":"WCH013dqWH","expectedProductCode":"0745883840618"},
   "cionovaportslimduoii45w2c": {"name":"CIO NovaPort SLIM DUO II 45W2C","model":"CIO-G45W2C-N2-S-BK","kind":"45W","brand":["cio"],"productOnly":true,"preferProduct":true,"productKeyword":"CIO-G45W2C-N2-S","expectedProductCode":"4570188385337"},
   "ブラウンシリーズ770n1200s": {"name":"ブラウン シリーズ7 70-N1200s","model":"70-N1200s","kind":"シェーバー","brand":["ブラウン"],"code":"rugia:4210201290087","keyword":"70-N1200s"},
@@ -125,7 +139,7 @@ const VERIFIED_REPAIR_ITEMS = {
   "belkinboostchargepowerbank10kwithintegratedcable": {"name":"Belkin BoostCharge Power Bank 10K with Integrated Cable","model":"BPB021FQBL","kind":"BELKIN","brand":["belkin"],"productOnly":true,"preferProduct":true,"productKeyword":"BPB021fqBL","expectedProductCode":"0745883896370"},
   "belkinslimqi2対応マグネット式モバイルバッテリー10k": {"name":"Belkin Slim Qi2対応マグネット式モバイルバッテリー 10K","model":"BPD016","kind":"Slim","brand":["belkin"],"terms":["10000mAh","Qi2"],"code":"belkin-shop:bpd016fq","keyword":"BPD016"},
   "belkinultrachargepro10kqi225w": {"name":"Belkin UltraCharge Pro 10K Qi2 25W","model":"BPD014","kind":"UltraCharge Pro","brand":["belkin"],"terms":["10000mAh","25W"],"code":"belkin-shop:bpd014","keyword":"BPD014"},
-  "elecomストラップ型ケーブル付きモバイルバッテリー10000mah30w": {"name":"ELECOM ストラップ型ケーブル付きモバイルバッテリー 10000mAh 30W","model":"DE-C88-10000BK","kind":"モバイルバッテリー","brand":["エレコム"],"code":"ksdenki:4549550421140","keyword":"DE-C88-10000BK"},
+  "elecomストラップ型ケーブル付きモバイルバッテリー10000mah30w": {"name":"ELECOM ストラップ型ケーブル付きモバイルバッテリー 10000mAh 30W","model":"DE-C88-10000BK","kind":"モバイルバッテリー","brand":["エレコム","elecom"],"code":"ksdenki:4549550421140","keyword":"DE-C88-10000BK"},
   "smartcobytrio35wss20000mah": {"name":"SMARTCOBY TRIO 35W SS 20000mAh","model":"SMARTCOBY TRIO 35W SS","kind":"モバイルバッテリー","brand":["cio"],"terms":["20000mAh"],"code":"machinoomise:cio-mb35w2c1a-ssa20000","keyword":"SMARTCOBY TRIO 35W"},
   "smartcobytrio67wss20000mah": {"name":"SMARTCOBY TRIO 67W SS 20000mAh","model":"CIO-MB67W2C1A-SSA20000-EE-BK","kind":"モバイルバッテリー","brand":["cio"],"terms":["20000mAh"],"code":"ksdenki:4570188386242","keyword":"CIO-MB67W2C1A-SSA20000"},
   "11インチipadprom5256gbwifi": {"name":"11インチiPad Pro（M5）256GB Wi‑Fi","model":"IPAD PRO 11","kind":"256GB","brand":["apple"],"terms":["WI-FI","2025"],"productOnly":true,"preferProduct":true,"productKeyword":"MDWK4J","expectedProductCode":"4549995616606"},
@@ -367,9 +381,23 @@ const liberty5Compatible = (title,query) => {
   const found=liberty5Variants(title);
   return wanted.length===1&&found.length===1&&wanted[0]===found[0];
 };
+const catalogVariant=(t,q)=>{
+  if(q==='redmibuds6')return t.includes('redmibuds6')&&!/redmibuds6(play|pro|lite|active|s|plus)/.test(t);
+  if(q==='oralbio7')return /(?:oralb|オーラルb)io7(?![a-z0-9])/.test(t);
+  if(q==='dysonsupersonic')return !/プロモデル|professional|supersonicr|supersonicnural/.test(t);
+  if(q==='hpomnibookxflip14')return t.includes('omnibookxflip14');
+  if(q==='msiprestige13aievo')return t.includes('prestige13ai')&&t.includes('evo');
+  if(q==='dynabookrzmx')return t.includes('rzmx');
+  if(q==='ugreennexode140wgan')return t.includes('nexode140w')&&!/160w|300w/.test(t);
+  if(q==='msimag271qpxqdolede2')return t.includes('mag271qpxqdolede2');
+  if(q==='xiaomi20wultraslimpowerbank5000mah')return t.includes('ultraslim')&&t.includes('5000mah')&&t.includes('20w');
+  if(q==='switchbotロボット掃除機s20ultra')return t.includes('s20ultra')&&t.includes('ロボット掃除機');
+  return true;
+};
 const modelIsCompatible = (text, query) => {
   if(!airPro4Compatible(text,query)||!liberty5Compatible(text,query)||!beatsBudsCompatible(text,query)||!redmiPad2Compatible(text,query)||!initialFacecamCompatible(text,query))return false;
   const haystack = normalizeComparable(text);
+  if(!catalogVariant(haystack,normalizeComparable(query)))return false;
   const tokens = requiredModelTokens(query);
   return !tokens.length || tokens.every((token) => haystack.includes(token));
 };
@@ -631,7 +659,7 @@ async function searchRakutenItem(query, applicationId, accessKey, affiliateId, o
       if (!item || (!rakutenItemImage(item) && !safeAffiliateUrl(item.affiliateUrl, affiliateId))) return false;
       const title = item.itemName || '';
       // Only this exact SKU includes a strap as part of the battery itself.
-      const checkedTitle=repair?.code==='ksdenki:4549550421140'?title.replace('ストラップ型ケーブル付き',''):title;
+      const checkedTitle=repair?.model==='DE-C88-10000BK'?title.replace(/ストラップ型(?:ケーブル)?付き/g,''):title;
       if (isAccessory(checkedTitle)) return false;
       // Verified official item code plus exact URL, brand, model and product type; no broad fallback.
       if(repair)return verifiedRepairTitle(title,repair)&&verifiedRepairDestination(item.itemUrl,repair)&&(!item.affiliateUrl||verifiedRepairDestination(item.affiliateUrl,repair));
@@ -698,6 +726,14 @@ async function searchRakuten(query) {
     const shopCode=repair.code.split(':')[0];
     const exact=await searchRakutenItem(query,applicationId,accessKey,affiliateId,{shopCode,keyword:repair.keyword||repair.model,verifiedRepair:repair});
     if(exact)return {...exact,verifiedCatalogModel:repairKey(query)};
+    if(repair.model==='DE-C88-10000BK'){
+      // The manufacturer and dealer use the same JAN path. Validate both item and tracking destinations.
+      await sleep(1300);
+      const official={...repair,code:'elecom:4549550421140'};
+      const fallback=await searchRakutenItem(query,applicationId,accessKey,affiliateId,
+        {shopCode:'elecom',keyword:'DE-C88',verifiedRepair:official});
+      if(fallback)return {...fallback,verifiedCatalogModel:repairKey(query)};
+    }
     // These two verified models are also available through Product Search under
     // manufacturer identifiers / alternate spellings; revalidate returned title.
     if(repair.productKeyword&&!repair.preferProduct){

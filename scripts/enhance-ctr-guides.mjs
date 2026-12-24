@@ -594,6 +594,7 @@ for(const e of entries){
 // Do not refresh other sitemap dates merely because a deployment was rebuilt.
 const changeDate='2026-12-24';
 const changedUrls=new Set(entries.map(e=>'https://minna-hikaku.vercel.app'+e.url));
+changedUrls.add('https://minna-hikaku.vercel.app/dehumidifiers/');
 const found=new Set();
 for(const name of fs.readdirSync(root).filter(n=>/^sitemap(?:-[a-z-]+)?\.xml$/.test(n))){
  const p=path.join(root,name);

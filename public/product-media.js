@@ -8,7 +8,7 @@
   let lastApiRequestAt = 0;
   const MIN_API_INTERVAL_MS = 1200;
   const MEDIA_API_VERSION = '20261224-rakuten-exact-v3';
-  const SESSION_CACHE_PREFIX = 'minna-media:v2:';
+  const SESSION_CACHE_PREFIX = 'minna-media:v3:';
   const SESSION_CACHE_TTL = 30 * 60 * 1000;
   const loadCachedLookup = (key) => {
     try {
@@ -31,7 +31,7 @@
   };
 
   const ACCESSORY_TERMS = [
-    '替刃','替え刃','交換刃','ブラウン用','フォリオケース','folioケース','ミヤビックス','ラスタバナナ','トラックパッド用','パームレストフィルム','PDA工房','パームレスト用','パームレスト保護','OverLay Eye Protector','OverLay 9H','S10専用 外付水タンク','W3211800-WGSX','W3211800-GT','ローラーモップ×2','ローラーモップ2個','保護フィルム','液晶保護','保護シート','保護ガラス','強化ガラス','ガラスフィルム','カメラフィルム','レンズ保護',
+    'メディアカバーマーケット','覗き見防止','のぞき見防止','ベルモンド','キーボードカバー','PETフィルム','Perfect Shield','EarProfit','専用ヘッドカバー','シリコーンケース','シリコンカバー','シリコーンカバー','手帳型ケース','付属充電ケース','充電ケース単品','用ケース','用カバー','替刃','替え刃','交換刃','ブラウン用','フォリオケース','folioケース','ミヤビックス','ラスタバナナ','トラックパッド用','パームレストフィルム','PDA工房','パームレスト用','パームレスト保護','OverLay Eye Protector','OverLay 9H','S10専用 外付水タンク','W3211800-WGSX','W3211800-GT','ローラーモップ×2','ローラーモップ2個','保護フィルム','液晶保護','保護シート','保護ガラス','強化ガラス','ガラスフィルム','カメラフィルム','レンズ保護',
     'ケース単品','ケースのみ','カバーのみ','収納ケース','保護ケース','シリコンケース','クリアケース','レザーケース','ハードケース','ソフトケース','キャリングケース','専用ケース',
     'バンド単品','バンドのみ','交換バンド','ウォッチバンド単品','交換ベルト','交換用ストラップ','専用ホルダー','スマホスタンド','充電台','充電スタンド','ドック',
     'イヤーピース','イヤーチップ','交換用','スキンシール','ステッカー','バンパー','専用ポーチ','交換パーツ','ダストプラグ','防塵シール',
@@ -113,6 +113,20 @@ const beatsBudsCompatible = (title,query) => {
 };
   const repairKey = q => beatsBudsVariants(q).join(',')==='plus' && normalize(q).match(/^beatsstudiobuds(?:plus|プラス)?$/) ? 'beatsstudiobudsplus' : normalize(q);
   const VERIFIED_REPAIR_ITEMS = {
+  "iodatagigacrystalcdgdq271ja": {"brand":["gigacrysta"],"model":"LCD-GDQ271JA","kind":"ゲーミングモニター"},
+  "sonywf1000xm6": {"brand":["sony"],"model":"WF-1000XM6(B)","kind":"イヤホン"},
+  "soundcorep42i": {"brand":["soundcore"],"model":"P42I","kind":"イヤホン"},
+  "asuszenbooks14": {"brand":["asus"],"model":"UX5406SA-TU7321GR","kind":"ZENBOOK S"},
+  "dell14plus": {"brand":["dell"],"model":"DB14250","kind":"14 Plus"},
+  "hpomnibookultra14": {"brand":["hp"],"model":"AN0T7PA-AAAN","kind":"OmniBook Ultra 14"},
+  "surfacelaptop138インチ": {"brand":["マイクロソフト"],"model":"ZGJ00020","kind":"Surface Laptop","terms":["13.8型"]},
+  "surfacelaptop13インチ": {"brand":["microsoft"],"model":"EP2-30766","kind":"Surface Laptop","terms":["13 インチ"]},
+  "ankerpowerbank10000mah30w": {"brand":["anker"],"model":"A1256011","kind":"Power Bank","terms":["10000mAh","30W"]},
+  "sonywh1000xm5": {"brand":["sony"],"model":"WH-1000XM5(S)","kind":"ヘッドホン"},
+  "tplinkdecox50": {"brand":["tp-link"],"model":"DECO X50","kind":"1-PACK"},
+  "iphoneair": {"brand":["apple"],"model":"MG284J/A","kind":"iPhone Air","terms":["256GB"]},
+  "huaweiwatchgt646mm": {"brand":["huawei"],"model":"WATCH GT6","kind":"46MM"},
+
   "belkinboostchargepro65wdualusbcgan": {"model":"WCH013DQWH","kind":"GaN","brand":["belkin"]},
   "cionovaportslimduoii45w2c": {"model":"CIO-G45W2C-N2-S-BK","kind":"45W","brand":["cio"]},
   "ブラウンシリーズ770n1200s": {"model":"70-N1200s","kind":"シェーバー","brand":["ブラウン"]},
@@ -124,7 +138,7 @@ const beatsBudsCompatible = (title,query) => {
   "belkinboostchargepowerbank10kwithintegratedcable": {"model":"BPB021FQBL","kind":"BELKIN","brand":["belkin"]},
   "belkinslimqi2対応マグネット式モバイルバッテリー10k": {"model":"BPD016","kind":"Slim","brand":["belkin"],"terms":["10000mAh","Qi2"]},
   "belkinultrachargepro10kqi225w": {"model":"BPD014","kind":"UltraCharge Pro","brand":["belkin"],"terms":["10000mAh","25W"]},
-  "elecomストラップ型ケーブル付きモバイルバッテリー10000mah30w": {"model":"DE-C88-10000BK","kind":"モバイルバッテリー","brand":["エレコム"]},
+  "elecomストラップ型ケーブル付きモバイルバッテリー10000mah30w": {"model":"DE-C88-10000BK","kind":"モバイルバッテリー","brand":["エレコム","elecom"]},
   "smartcobytrio35wss20000mah": {"model":"SMARTCOBY TRIO 35W SS","kind":"モバイルバッテリー","brand":["cio"],"terms":["20000mAh"]},
   "smartcobytrio67wss20000mah": {"model":"CIO-MB67W2C1A-SSA20000-EE-BK","kind":"モバイルバッテリー","brand":["cio"],"terms":["20000mAh"]},
   "11インチipadprom5256gbwifi": {"model":"IPAD PRO 11","kind":"256GB","brand":["apple"],"terms":["WI-FI","2025"]},
@@ -315,6 +329,19 @@ const beatsBudsCompatible = (title,query) => {
     ]
   }
 };
+const catalogVariant=(t,q)=>{
+  if(q==='redmibuds6')return t.includes('redmibuds6')&&!/redmibuds6(play|pro|lite|active|s|plus)/.test(t);
+  if(q==='oralbio7')return /(?:oralb|オーラルb)io7(?![a-z0-9])/.test(t);
+  if(q==='dysonsupersonic')return !/プロモデル|professional|supersonicr|supersonicnural/.test(t);
+  if(q==='hpomnibookxflip14')return t.includes('omnibookxflip14');
+  if(q==='msiprestige13aievo')return t.includes('prestige13ai')&&t.includes('evo');
+  if(q==='dynabookrzmx')return t.includes('rzmx');
+  if(q==='ugreennexode140wgan')return t.includes('nexode140w')&&!/160w|300w/.test(t);
+  if(q==='msimag271qpxqdolede2')return t.includes('mag271qpxqdolede2');
+  if(q==='xiaomi20wultraslimpowerbank5000mah')return t.includes('ultraslim')&&t.includes('5000mah')&&t.includes('20w');
+  if(q==='switchbotロボット掃除機s20ultra')return t.includes('s20ultra')&&t.includes('ロボット掃除機');
+  return true;
+};
   const isLikelyProductMatch = (result, query) => {
     const title = result?.title || '';
     if(!airPro4Compatible(title,query)||!liberty5Compatible(title,query)||!beatsBudsCompatible(title,query)||!redmiPad2Compatible(title,query)||!initialFacecamCompatible(title,query))return false;
@@ -323,6 +350,7 @@ const beatsBudsCompatible = (title,query) => {
     const t = normalize(title);
     const repair=Object.hasOwn(VERIFIED_REPAIR_ITEMS,q)?VERIFIED_REPAIR_ITEMS[q]:null;
     if(repair)return result.provider==='rakuten'&&result.verifiedCatalogModel===q&&repair.brand.some(b=>t.includes(normalize(b)))&&[repair.model,...(repair.modelAliases||[])].some(m=>t.includes(normalize(m)))&&t.includes(normalize(repair.kind))&&(repair.terms||[]).every(term=>t.includes(normalize(term)));
+    if (!catalogVariant(t,q)) return false;
     if (q && t.includes(q)) return true;
 
     const brandAliases = expectedBrandAliases(query);

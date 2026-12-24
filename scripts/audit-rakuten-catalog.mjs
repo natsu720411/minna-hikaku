@@ -3,6 +3,13 @@
 // Never log affiliate URL values, API credentials, or API response content.
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
+// Use the site's actual pure matcher, with no browser globals and no execution of API text.
+const source=fs.readFileSync('public/product-media.js','utf8');
+const start=source.indexOf('  const ACCESSORY_TERMS = [');
+const end=source.indexOf('  const enqueueApiRequest',start);
+if(start<0||end<=start)throw Error('Cannot find the browser product matcher');
+const matches=vm.runInNewContext(source.slice(start,end)+';isLikelyProductMatch',{}, {timeout:1000});
 
 const args = process.argv.slice(2);
 const arg = (name, fallback) => {
@@ -25,8 +32,8 @@ if (new Set(catalog.map(p=>p.category)).size < 29) throw Error('Existing categor
 const items = catalog.filter((_,index)=>index % shardCount === shardIndex);
 const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
 const records = [];
-const counter = { affiliate_with_image:0, affiliate_without_image:0, image_without_affiliate:0, no_match:0, rate_limited:0, api_error:0, network_error:0 };
-function classify(resp, data) {
+const counter = { affiliate_with_image:0, affiliate_without_image:0, image_without_affiliate:0, no_match:0, rate_limited:0, api_error:0, network_error:0, rejected_variant:0 };
+function classify(resp, data, name) {
   const x = data?.result || {};
   let valid=false;
   try{
@@ -37,6 +44,7 @@ function classify(resp, data) {
   }catch{}
   const image = resp.ok && data?.ok===true && x.provider==='rakuten' &&
     /^https:\/\//.test(x.imageUrl||'');
+  if((valid||image)&&!matches(x,name))return {state:"rejected_variant",image:false,affiliate:false};
   if(valid) return {state:image?'affiliate_with_image':'affiliate_without_image',image,affiliate:true};
   if(image) return {state:'image_without_affiliate',image,affiliate:false};
   const code=String(data?.error||'');
@@ -55,7 +63,7 @@ for(let j=0;j<items.length;j++){
     item.http=response.status;
     let data={};
     try{data=await response.json()}catch{}
-    const result=classify(response,data);
+    const result=classify(response,data,product.name);
     item.state=result.state;
     // Store only a whitelisted machine code, never upstream response text.
     const code=String(data?.error||'').split(':')[0];

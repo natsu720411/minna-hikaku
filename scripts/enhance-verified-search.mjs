@@ -88,7 +88,21 @@ for(const d of dryers){
 }
 const methodBody=list(['夏や梅雨を中心に使う：一般にコンプレッサー方式が候補。低温時の性能や運転可能温度は機種別に確認。','冬の低温環境：ヒーターを使うデシカントや従来型ハイブリッドが候補。電気代や室温上昇も確認。','1年を通して使う：ハイブリッドなど季節を問わず使用できる機種を比較。方式だけでは性能・費用は決まりません。'])+links([external(officialMethods,'パナソニック：除湿方式の解説')]);
 const allPairLinks=()=>links(pairs.map(([a,b])=>local(pairUrl(a,b),a.toUpperCase()+'と'+b.toUpperCase()+'を比較')));
-page(dry,'衣類乾燥除湿機20製品比較｜除湿方式・部屋干し・冬・電気代','衣類乾燥除湿機20製品を比較。コンプレッサー・デシカント・ハイブリッドの違い、乾燥時間、タンク容量、50/60Hzと定格除湿能力を確認。','部屋干し用の除湿機を選ぶ3つの基準',methodBody+p('50Hz・60Hz双方の定格除湿量、洗濯物2kgの乾燥時間、満水時の排水の手間を確認しましょう。掲載機種には旧型も含むため、現在の価格・在庫・保証は販売先で確認してください。')+links([local(dry+'laundry/','部屋干しの乾燥時間・電気代'),local(dry+'winter/','冬の衣類乾燥・方式'),local(dry+'compare/','機種の違い6組')]));
+// Put the trade-offs ahead of the long list. Use only the existing sourced rows.
+const dryChoices=links([
+ local(pairUrl('cv-th150','cv-t190'),'乾燥時間と電気代を比較'),
+ local(pairUrl('cv-t71','cv-t60'),'奥行きと高さを比較')]);
+const dryAnswer=(()=>{
+ const [a,b,c,d]=dryers;
+ const minutes=b.dry-a.dry;
+ const yen=Number(a.cost.match(/\d+/)[0])-Number(b.cost.match(/\d+/)[0]);
+ const depth=c.size.split('×')[1],height=d.size.split('×')[2];
+ return h('部屋干しの時間と電気代、月20回でどれだけ違う？')+
+ p(a.name+'は約'+a.dry+'分、'+b.name+'は約'+b.dry+'分。1回あたり約'+minutes+'分の差です。月20回なら前者は合計で約'+Math.floor(minutes*20/60)+'時間'+minutes*20%60+'分短く、後者は電気代が約'+yen*20+'円安い計算です。')+
+ p(dryConditions)+h('洗面所の通路や棚の下に置く場合')+
+ p('通路の幅を確保したいなら奥行き'+depth+'mmの'+c.name+'、棚の高さが限られるなら高さ'+height+'の'+d.name+'が比較候補です。寸法に加え、吸排気に必要な空間とタンクを引き出す方向も取扱説明書で確認してください。')+dryChoices;
+})();
+page(dry,'衣類乾燥除湿機20製品比較｜除湿方式・部屋干し・冬・電気代','衣類乾燥除湿機20製品を比較。コンプレッサー・デシカント・ハイブリッドの違い、乾燥時間、タンク容量、50/60Hzと定格除湿能力を確認。','部屋干し用の除湿機を選ぶ3つの基準',dryAnswer+methodBody+p('50Hz・60Hz双方の定格除湿量、洗濯物2kgの乾燥時間、満水時の排水の手間を確認しましょう。掲載機種には旧型も含むため、現在の価格・在庫・保証は販売先で確認してください。')+links([local(dry+'laundry/','部屋干しの乾燥時間・電気代'),local(dry+'winter/','冬の衣類乾燥・方式'),local(dry+'compare/','機種の違い6組')]));
 page(dry+'compare/','衣類乾燥除湿機の機種比較6組｜方式・乾燥時間・電気代','シャープCV-TH150、CV-T190、CV-T71、CV-T60など6組の直接比較。公表仕様で定格除湿量や乾燥時間、タンクを確認。','除湿方式やサイズが違う機種を横並びに比較',p('部屋干しの季節や置き場所に合う機種を選び、定格値は周波数・試験条件をそろえて確認します。')+p(dryConditions));
 page(dry+'laundry/','部屋干し向け衣類乾燥除湿機の選び方｜乾燥時間と電気代','衣類乾燥除湿機を部屋干し用に選ぶとき、2kgのメーカー公表乾燥時間、1回当たりの電気代、タンク容量を機種別に確認。','乾燥時間と電気代はセットで確認',
  p('消費電力が小さい機種でも、長く運転すれば消費電力量は増えます。公表された乾燥1回当たりの消費電力量・費用を参考に、時間とあわせて比較しましょう。')+
