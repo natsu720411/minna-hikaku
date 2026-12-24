@@ -113,6 +113,12 @@ const beatsBudsCompatible = (title,query) => {
 };
   const repairKey = q => beatsBudsVariants(q).join(',')==='plus' && normalize(q).match(/^beatsstudiobuds(?:plus|プラス)?$/) ? 'beatsstudiobudsplus' : normalize(q);
   const VERIFIED_REPAIR_ITEMS = {
+  "sonywh1000xm4": {"brand":["ソニー"],"model":"WH-1000XM4","kind":"ヘッドセット"},
+  "xiaomiwatchs4": {"brand":["MI"],"model":"WATCH S4","kind":"シルバー"},
+  "oralbio7": {"brand":["Oral-B"],"model":"IOM72J22BDBK-W","kind":"電動歯ブラシ"},
+  "dysonmicro15kg": {"brand":["Dyson"],"model":"SV21FF2","kind":"Micro 1.5kg"},
+  "roborocksaros10r": {"brand":["Roborock"],"model":"Saros10R","kind":"ロボット掃除機"},
+  "roborocks8maxvultra": {"brand":["Roborock"],"model":"S8 MaxV Ultra","kind":"ロボット掃除機"},
   "iodatagigacrystalcdgdq271ja": {"brand":["gigacrysta"],"model":"LCD-GDQ271JA","kind":"ゲーミングモニター"},
   "sonywf1000xm6": {"brand":["sony"],"model":"WF-1000XM6(B)","kind":"イヤホン"},
   "soundcorep42i": {"brand":["soundcore"],"model":"P42I","kind":"イヤホン"},

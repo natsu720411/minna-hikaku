@@ -7,6 +7,26 @@
   const retry = document.getElementById('rakuten-retry');
   if (!status || !desc || !product || !retry) return;
   product.textContent=name||'商品名が指定されていません';
+  // Only recover to a known internal category. Never redirect to an unverified listing.
+  const recovery=document.createElement('p');
+  recovery.hidden=true;
+  retry.after(recovery);
+  let catalogue;
+  const offerAlternatives=async()=>{
+    recovery.hidden=false;
+    const link=document.createElement('a');
+    link.textContent='ほかの商品を比較する';
+    link.href='/compare/';
+    recovery.replaceChildren(link);
+    try{
+      catalogue ||= fetch('/product-catalog.json').then(r=>r.json());
+      const row=(await catalogue).find(x=>x.name===name);
+      if(row && /^[a-z0-9-]+$/.test(row.category)){
+        link.href='/'+row.category+'/';
+        link.textContent=row.categoryName+'のほかの候補を見る';
+      }
+    }catch{}
+  };
   let working = false;
   const check = async () => {
     if (working || !name) return;
@@ -18,6 +38,7 @@
       return;
     }
     working=true;
+    recovery.hidden=true;
     retry.hidden=true;
     status.textContent='楽天の正規アフィリエイトURLを確認しています…';
     desc.textContent='商品名と型番が一致する販売ページだけを開きます。';
@@ -35,9 +56,11 @@
         location.replace(affiliate);
         return;
       }
-      status.textContent='この商品の成果報酬付きURLは確認できませんでした';
-      desc.textContent='楽天の商品が見つからない、型番が一致しない、またはAPIの一時的なエラーが考えられます。別の商品への誘導や、通常リンクを成果報酬付きとして表示することはありません。';
+      status.textContent='該当する楽天の販売ページを確認できませんでした';
+      void offerAlternatives();
+      desc.textContent='型番違いや付属品を避けるため、自動で移動しません。再試行するか、ほかの候補を確認できます。';
     } catch {
+      void offerAlternatives();
       status.textContent='楽天の照合中に通信エラーが発生しました';
       desc.textContent='しばらくしてから再試行してください。';
     } finally { working=false;retry.hidden=false; }

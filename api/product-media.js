@@ -114,6 +114,12 @@ const beatsBudsCompatible = (title,query) => {
 };
 const repairKey = q => beatsBudsVariants(q).join(',')==='plus' && normalizeComparable(q).match(/^beatsstudiobuds(?:plus|プラス)?$/) ? 'beatsstudiobudsplus' : normalizeComparable(q);
 const VERIFIED_REPAIR_ITEMS = {
+  "sonywh1000xm4": {"name":"Sony WH-1000XM4","brand":["ソニー"],"model":"WH-1000XM4","kind":"ヘッドセット","productOnly":true,"preferProduct":true,"productKeyword":"WH-1000XM4 ブラック","expectedProductCode":"4548736112100"},
+  "xiaomiwatchs4": {"name":"Xiaomi Watch S4","brand":["MI"],"model":"WATCH S4","kind":"シルバー","productOnly":true,"preferProduct":true,"productKeyword":"Xiaomi Watch S4 Silver","expectedProductCode":"6941812707432"},
+  "oralbio7": {"name":"Oral-B iO7","brand":["Oral-B"],"model":"IOM72J22BDBK-W","kind":"電動歯ブラシ","productOnly":true,"preferProduct":true,"productKeyword":"Oral-B iOM72","expectedProductCode":"4987176152848"},
+  "dysonmicro15kg": {"name":"Dyson Micro 1.5kg","brand":["Dyson"],"model":"SV21FF2","kind":"Micro 1.5kg","code":"alljapan-online-shop:5025155069370","keyword":"SV21FF2","source":"https://item.rakuten.co.jp/alljapan-online-shop/5025155069370/"},
+  "roborocksaros10r": {"name":"Roborock Saros 10R","brand":["Roborock"],"model":"Saros10R","kind":"ロボット掃除機","code":"roborockjapandirect:6936905903761","keyword":"Saros10R","source":"https://item.rakuten.co.jp/roborockjapandirect/6936905903761/"},
+  "roborocks8maxvultra": {"name":"Roborock S8 MaxV Ultra","brand":["Roborock"],"model":"S8 MaxV Ultra","kind":"ロボット掃除機","code":"mod-k:6970995789621","keyword":"S8 MaxV Ultra","source":"https://item.rakuten.co.jp/mod-k/6970995789621/"},
   "iodatagigacrystalcdgdq271ja": {"name":"I-O DATA GigaCrysta LCD-GDQ271JA","brand":["gigacrysta"],"model":"LCD-GDQ271JA","kind":"ゲーミングモニター","productOnly":true,"preferProduct":true,"productKeyword":"LCD-GDQ271JA","expectedProductCode":"4957180169767"},
   "sonywf1000xm6": {"name":"Sony WF-1000XM6","brand":["sony"],"model":"WF-1000XM6(B)","kind":"イヤホン","productOnly":true,"preferProduct":true,"productKeyword":"WF-1000XM6B","expectedProductCode":"4548736171763"},
   "soundcorep42i": {"name":"Soundcore P42i","brand":["soundcore"],"model":"P42I","kind":"イヤホン","productOnly":true,"preferProduct":true,"productKeyword":"D1205N11","expectedProductCode":"4571651019155"},
