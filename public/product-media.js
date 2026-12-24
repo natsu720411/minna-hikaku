@@ -353,7 +353,9 @@ const catalogVariant=(t,q)=>{
     if(!airPro4Compatible(title,query)||!liberty5Compatible(title,query)||!beatsBudsCompatible(title,query)||!redmiPad2Compatible(title,query)||!initialFacecamCompatible(title,query))return false;
     const q = repairKey(query);
     // A feature boundary in the verified Belkin listings joins two unrelated words after normalization.
-    const accessoryTitle = q === 'belkinslimqi2対応マグネット式モバイルバッテリー10k'
+    const accessoryTitle = q === 'roborocks8maxvultra' && result.verifiedCatalogModel === q
+      ? title.replace(/5way全自動ドック搭載/i, '')
+      : q === 'belkinslimqi2対応マグネット式モバイルバッテリー10k'
       ? title.replace(/3台同時充電\s+スタンド付き/g, '3台同時充電')
       : q === 'belkinultrachargepro10kqi225w' ? title.replace(/ワイヤレス充電\s+スタンド付き/g, 'ワイヤレス充電') : title;
     if (!title || isAccessoryTitle(accessoryTitle)) return false;

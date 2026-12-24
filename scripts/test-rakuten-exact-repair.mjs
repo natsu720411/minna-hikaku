@@ -165,3 +165,10 @@ reply={itemName:'ELECOM ストラップ型ケーブル付きモバイルバッ�
 assert.ok(match(await search(battery),battery));
 reply.itemName+=' 交換ストラップ';
 await assert.rejects(search(battery),/rakuten_no_safe_result/);
+
+const s8={title:'ロボロック(Roborock) S8 MaxV Ultra ロボット掃除機 5way全自動ドック搭載 ブラック',provider:'rakuten',verifiedCatalogModel:'roborocks8maxvultra'};
+assert.equal(match(s8,'Roborock S8 MaxV Ultra'),true);
+assert.equal(match({...s8,title:s8.title+' 交換用フィルター'},'Roborock S8 MaxV Ultra'),false);
+const saros=f.verifiedRepairItem('Roborock Saros 10R');
+assert.equal(f.verifiedRepairDestination('https://item.rakuten.co.jp/roborockjapandirect/6936905903761-c/',saros),true);
+assert.equal(f.verifiedRepairDestination('https://item.rakuten.co.jp/roborockjapandirect/6936905903761-set/',saros),false);
