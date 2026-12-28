@@ -14,9 +14,23 @@ const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entr
   return entry.isFile() && entry.name.endsWith('.html') ? [full] : [];
 });
 
-const ogMarkup = `\n  <meta property="og:image" content="${OGP}">\n  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">\n  <meta property="og:image:alt" content="みんなの比較表｜15カテゴリ・330商品を条件別比較">\n  <meta name="twitter:image" content="${OGP}">`;
+const ogMarkup = `\n  <meta property="og:image" content="${OGP}">\n  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">\n  <meta property="og:image:alt" content="みんなの比較表｜家電・デジタル製品を条件別比較">\n  <meta name="twitter:image" content="${OGP}">`;
 
+function fillOg(html){
+  // Use already-published metadata; preserve page-specific Open Graph values.
+  const headEnd=html.indexOf('</head>');
+  if(headEnd<0)return html;
+  const head=html.slice(0,headEnd);
+  const title=head.match(/<title>([^<]+)<\/title>/i)?.[1];
+  const desc=head.match(/<meta\s+name="description"\s+content="([^"]+)"/i)?.[1];
+  let extra='';
+  for(const [key,value] of [['og:title',title],['og:description',desc]]){
+    if(value&&!head.includes('property="'+key+'"'))extra+='<meta property="'+key+'" content="'+value.replaceAll('"','&quot;')+'">';
+  }
+  return html.slice(0,headEnd)+extra+html.slice(headEnd);
+}
 const patchHtml = (html, { runtime = false } = {}) => {
+  html=fillOg(html);
   if (html.includes('<meta name="twitter:card" content="summary"')) html = html.replace('<meta name="twitter:card" content="summary"', '<meta name="twitter:card" content="summary_large_image"');
   if (!html.includes('name="twitter:card"') && html.includes('</head>')) html = html.replace('</head>', '  <meta name="twitter:card" content="summary_large_image">\n</head>');
   if (!html.includes('property="og:image"') && html.includes('</head>')) html = html.replace('</head>', `${ogMarkup}\n</head>`);
