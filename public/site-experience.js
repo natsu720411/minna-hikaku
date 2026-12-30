@@ -11,6 +11,8 @@
   let cataloguePromise=null, catalogueFailed=false, cataloguePending=false;
   const PAGE_SIZE=40;
   let resultLimit=PAGE_SIZE;
+  let missTimer, lastMiss='';
+
   const compact = value => clean(value).replace(/[\s\p{Pd}_・.／/]+/gu,'').replace(/([a-z0-9])ー(?=[a-z0-9])/g,'$1');
   const brandAliases={belkin:'ベルキン',soundcore:'サウンドコア',philips:'フィリップス',tiger:'タイガー',zojirushi:'象印',daikin:'ダイキン',irobot:'アイロボット',elecom:'エレコム',sony:'ソニー',apple:'アップル',anker:'アンカー',samsung:'サムスン',google:'グーグル',panasonic:'パナソニック',earfun:'イヤーファン',logicool:'ロジクール',bose:'ボーズ',sharp:'シャープ',toshiba:'東芝',xiaomi:'シャオミ',asus:'エイスース',lenovo:'レノボ',roborock:'ロボロック',ecovacs:'エコバックス',switchbot:'スイッチボット'};
   const aliases=Object.entries(brandAliases);
@@ -162,6 +164,13 @@
       }else if(/^(重量|本体重量|重さ|質量)$/.test(key)&&/\d/.test(value)){
         facts.push({label:'持ち運びや装着の確認',value,note:'本体のみか付属品込みかを確認してください。実際の使いやすさは個人差があります。'});
       }
+      if(/^(容量|定格内容積|タンク容量|本体サイズ|外形寸法|設置寸法|幅|サイズ)$/.test(key)&&/\d/.test(value)){
+        facts.push({label:'設置・収納時の注意',value,note:'扉やふたを開く範囲、配線や放熱用の空間も必要です。設置場所と搬入経路の両方を確認してください。'});
+      }else if(/^(メモリ|RAM|ストレージ)$/.test(key)){
+        facts.push({label:'購入する構成の確認',value,note:'同じシリーズでも容量で型番や価格が変わります。増設できない場合に備え、必要なソフトや保存データを含めて見積もってください。'});
+      }else if(/^(充電出力|最大出力|出力ポート|USB出力)$/.test(key)){
+        facts.push({label:'複数台を充電するときの注意',value,note:'単独接続時の最大値と複数ポート利用時の配分を区別し、ケーブル側の対応出力も確認してください。'});
+      }
       if(facts.length>=4)break;
     }
     if(!facts.length)return;
@@ -244,12 +253,17 @@
     const gap=prices.length===2&&prices.every(v=>v>0)?Math.abs(prices[0]-prices[1]):0;
     const decisive=differences.filter(([k])=>!/(?:価格|商品名|メーカー|画像|購入先|リンク|型番|公式サイト)/.test(k));
     const verdict=gap&&decisive.length?'掲載価格差は'+gap.toLocaleString('ja-JP')+'円。'+decisive.slice(0,2).map(([key])=>key).join('・')+'の違いが使い方に影響するかを確認しましょう。':'';
-    const signature=JSON.stringify([differences,incomplete]);
+    const weight=decisive.find(([key,...v])=>/^(重量|本体重量|重さ|質量)$/.test(key)&&v.every(x=>/^約?\d+(?:\.\d+)?\s*(?:kg|g)$/.test(x)));
+    const grams=weight?.slice(1).map(v=>parseFloat(v.replace(/^約/,''))*(v.endsWith('kg')?1000:1))||[];
+    const light=grams.indexOf(Math.min(...grams));
+    const labels=[...head.cells].slice(1).map(c=>c.textContent.trim());
+    const choice=light>=0&&grams.lastIndexOf(grams[light])===light?'軽さ重視なら、掲載重量が最も軽い'+labels[light]+'（'+weight[light+1]+'）が候補です。':'';
+    const signature=JSON.stringify([labels,differences,incomplete]);
     if(section?.dataset.signature===signature)return;
     if(!section){section=document.createElement('section');section.className='ux-compare-summary';const anchor=table.closest('.table-scroll')||table;anchor.before(section)}
     section.dataset.signature=signature;
     const rows=differences.slice(0,3).map(([key,...values])=>'<li><b>'+escapeHtml(key)+'</b>：'+values.map(escapeHtml).join(' ／ ')+'</li>').join('');
-    section.innerHTML='<h3>比較結果の要点</h3>'+(verdict?'<p><b>'+escapeHtml(verdict)+'</b></p>':'')+'<p>掲載表で異なる項目：'+differences.length+'件（未確認の項目は除く）</p>'+(rows?'<ul>'+rows+'</ul>':'<p>表示中の仕様では違いを判断できません。</p>')+(incomplete.length?'<p>要確認：'+incomplete.map(escapeHtml).join('、')+'</p>':'')+'<small>掲載値の比較であり、実機性能の優劣や購入の推奨を示すものではありません。</small>';
+    section.innerHTML='<h3>比較結果の要点</h3>'+(choice?'<p>'+escapeHtml(choice)+'</p>':'')+(verdict?'<p><b>'+escapeHtml(verdict)+'</b></p>':'')+'<p>掲載表で異なる項目：'+differences.length+'件（未確認の項目は除く）</p>'+(rows?'<ul>'+rows+'</ul>':'<p>表示中の仕様では違いを判断できません。</p>')+(incomplete.length?'<p>要確認：'+incomplete.map(escapeHtml).join('、')+'</p>':'')+'<small>掲載値の比較であり、実機性能の優劣や購入の推奨を示すものではありません。</small>';
   };
   // Only catalogue-matched names can create purchase or replacement links.
   const enhanceCompareActions=(panel,table)=>{
@@ -655,10 +669,34 @@
         }
         suggestions.hidden=suggestions.children.length<2;
       }
+      clearTimeout(missTimer);
+      if(match.length || !tokens.length)lastMiss='';
+      else {
+        // Only send catalogue categories and coarse input properties. Never send the search string.
+        const signature=JSON.stringify([needle,category,bf.value]);
+        const recognized=rows.find(p=>p.brand&&compact(p.brand).length>=3&&compact(needle).includes(compact(p.brand)))?.brand;
+        missTimer=setTimeout(()=>{
+          if(modal.hidden||tab!=='search'||clean(searchBox.value)!==needle||lastMiss===signature)return;
+          lastMiss=signature;
+          trackUX('finder_no_results',{category:category||'all',brand:bf.value||recognized||'unknown',has_model_number:/[a-z]/i.test(needle)&&/\d/.test(needle),filtered:!!(category||bf.value)});
+        },1000);
+      }
       const shown=Math.min(resultLimit,match.length);
       const previousScroll=resultBox.scrollTop;
       box.textContent=match.length+'件の製品'+(shown<match.length?'（'+shown+'件表示）':'');
       resultBox.innerHTML=match.slice(0,shown).map(p=>resultMarkup(p)).join('')||'<p class="ux-empty">該当する商品がありません。型番やメーカー名で試してください。</p>';
+      if(!match.length&&(category||bf.value||tokens.length>1)){
+        const clear=!!(category||bf.value);
+        const button=document.createElement('button');
+        button.type='button';button.className='ux-fav-btn';button.dataset.retrySearch='1';
+        button.textContent=clear?'絞り込みを解除して再検索':'型番・キーワードを一つに絞る';
+        button.onclick=()=>{
+          if(clear){categorySelect.value='';bf.value=''}
+          else searchBox.value=tokens.find(t=>/\d/.test(t))||tokens[0];
+          resultLimit=PAGE_SIZE;renderModal();searchBox.focus();
+        };
+        resultBox.append(button);
+      }
       if(shown<match.length)resultBox.insertAdjacentHTML('beforeend','<button type="button" class="ux-fav-btn" data-ux-more>さらに'+Math.min(PAGE_SIZE,match.length-shown)+'件表示する（残り'+(match.length-shown)+'件）</button>');
       resultBox.scrollTop=previousScroll;
       updateTray();hydrateSearchImages();

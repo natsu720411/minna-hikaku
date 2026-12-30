@@ -11,7 +11,14 @@
   const recovery=document.createElement('p');
   recovery.hidden=true;
   retry.after(recovery);
-  let catalogue;
+  let catalogue, reported=false;
+  const report=(outcome)=>{
+    if(reported)return;
+    const send=()=>window.minnaTrack?.('rakuten_lookup_result',{outcome});
+    if(typeof window.minnaTrack==='function')send();
+    else window.addEventListener('load',send,{once:true});
+    reported=true;
+  };
   const offerAlternatives=async()=>{
     recovery.hidden=false;
     const link=document.createElement('a');
@@ -24,6 +31,21 @@
       if(row && /^[a-z0-9-]+$/.test(row.category)){
         link.href='/'+row.category+'/';
         link.textContent=row.categoryName+'のほかの候補を見る';
+        if(row.url==='/'+row.category+'/products/'+row.id+'/'&&/^[a-z0-9-]+$/.test(row.id)){
+          const detail=document.createElement('a');
+          detail.href=row.url;
+          detail.textContent='元の商品の仕様とほかの販売先を確認';
+          recovery.prepend(detail,document.createElement('br'));
+          if(navigator.clipboard?.writeText){
+            const copy=document.createElement('button');
+            copy.type='button';copy.textContent='商品名をコピー';
+            copy.onclick=async()=>{
+              try{await navigator.clipboard.writeText(row.name);copy.textContent='コピーしました'}
+              catch{copy.textContent='上の商品名を選択してコピーしてください'}
+            };
+            recovery.append(document.createElement('br'),copy);
+          }
+        }
       }
     }catch{}
   };
@@ -51,11 +73,13 @@
            url.protocol==='https:' && url.hostname==='hb.afl.rakuten.co.jp') affiliate=url.toString();
       } catch {}
       if (affiliate) {
+        report('verified');
         status.textContent='正規のアフィリエイトリンクを確認しました';
         desc.textContent='楽天市場に移動します。';
         location.replace(affiliate);
         return;
       }
+      report('unconfirmed');
       status.textContent='該当する楽天の販売ページを確認できませんでした';
       void offerAlternatives();
       desc.textContent='型番違いや付属品を避けるため、自動で移動しません。再試行するか、ほかの候補を確認できます。';

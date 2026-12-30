@@ -113,6 +113,7 @@ const beatsBudsCompatible = (title,query) => {
 };
   const repairKey = q => beatsBudsVariants(q).join(',')==='plus' && normalize(q).match(/^beatsstudiobuds(?:plus|プラス)?$/) ? 'beatsstudiobudsplus' : normalize(q);
   const VERIFIED_REPAIR_ITEMS = {
+  "lenovoyogaslim7iauraedition": {"brand": ["Lenovo", "レノボ"], "model": "83HM001KJP", "kind": "ノートパソコン", "terms": ["Yoga Slim 7i", "Aura Edition"]},
   "sonywh1000xm4": {"brand":["ソニー"],"model":"WH-1000XM4","kind":"ヘッドセット"},
   "xiaomiwatchs4": {"brand":["MI"],"model":"WATCH S4","kind":"シルバー"},
   "oralbio7": {"brand":["Oral-B"],"model":"IOM72J22BDBK-W","kind":"電動歯ブラシ"},
@@ -338,13 +339,14 @@ const beatsBudsCompatible = (title,query) => {
 const catalogVariant=(t,q)=>{
   if(q==='dynabookrzmx')return t.includes('dynabookrzmx') && /ノートパソコン|ノートpc|ノート型pc/.test(t)
     && !/液晶パネル|交換|修理|保護|ケース|バッグ|カバー|フィルム|キーボード単品|アダプタ|互換|ジャンク|部品/.test(t);
+
   if(q==='redmibuds6')return t.includes('redmibuds6')&&!/redmibuds6(play|pro|lite|active|s|plus)/.test(t);
   if(q==='oralbio7')return /(?:oralb|オーラルb)io7(?![a-z0-9])/.test(t);
   if(q==='dysonsupersonic')return !/プロモデル|professional|supersonicr|supersonicnural/.test(t);
   if(q==='hpomnibookxflip14')return t.includes('omnibookxflip14');
   if(q==='msiprestige13aievo')return t.includes('prestige13ai')&&t.includes('evo');
   if(q==='dynabookrzmx')return t.includes('rzmx');
-  if(q==='ugreennexode140wgan')return t.includes('nexode140w')&&!/160w|300w/.test(t);
+  if(q==='ugreennexode140wgan')return t.includes('nexode140w')&&!/160w|200w|300w|ケーブル単品/.test(t);
   if(q==='msimag271qpxqdolede2')return t.includes('mag271qpxqdolede2');
   if(q==='xiaomi20wultraslimpowerbank5000mah')return t.includes('ultraslim')&&t.includes('5000mah')&&t.includes('20w');
   if(q==='switchbotロボット掃除機s20ultra')return t.includes('s20ultra')&&t.includes('ロボット掃除機');
@@ -381,6 +383,7 @@ const catalogVariant=(t,q)=>{
     if (q === 'logicoolmxkeyss' && result.provider === 'rakuten' && result.sourceType === 'item' &&
         t.includes('ロジクールmxkeyss') && t.includes('キーボード') && t.includes('kx800sgr')) return true;
     const repair=Object.hasOwn(VERIFIED_REPAIR_ITEMS,q)?VERIFIED_REPAIR_ITEMS[q]:null;
+    if(q==='roborocksaros10r'&&/交換|消耗品|クリーナー液|洗剤|フロアクリーナー|中古|ジャンク/.test(t))return false;
     if(repair)return result.provider==='rakuten'&&result.verifiedCatalogModel===q&&repair.brand.some(b=>t.includes(normalize(b)))&&[repair.model,...(repair.modelAliases||[])].some(m=>t.includes(normalize(m)))&&t.includes(normalize(repair.kind))&&(repair.terms||[]).every(term=>t.includes(normalize(term)));
     if (q === 'xiaomiwatchs4' && t.includes('41mm')) return false;
     if (!catalogVariant(t,q)) return false;

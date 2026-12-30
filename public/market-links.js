@@ -264,7 +264,7 @@
   };
 
   const categoryCards = [
-    { href:'/earphones/', icon:'🎧', title:'ワイヤレスイヤホン', count:'30機種', desc:'音質・ノイキャン・価格・電池持ち', category:'earphones', badge:'診断あり' },
+    { href:'/earphones/', icon:'🎧', title:'ワイヤレスイヤホン', count:'34機種', desc:'音質・ノイキャン・価格・電池持ち', category:'earphones', badge:'診断あり' },
     { href:'/mobile-batteries/', icon:'🔋', title:'モバイルバッテリー', count:'30製品', desc:'容量・出力・軽さ・Qi2・ケーブル', category:'mobile_batteries' },
     { href:'/smartphones/', icon:'📱', title:'スマートフォン', count:'30機種', desc:'カメラ・性能・バッテリー・価格', category:'smartphones' },
     { href:'/smartwatches/', icon:'⌚', title:'スマートウォッチ', count:'20モデル', desc:'健康管理・スポーツ・電池・軽さ', category:'smartwatches' },
@@ -333,16 +333,23 @@
   const viewedCtas=new Set(),clickedCtas=new Set(),observedCtas=new WeakSet();
   const ctaKey=a=>{const product=a.dataset.product?.trim();if(!product||product.length>150)return null;const merchant=a.dataset.track==='amazon_click'?'amazon':'rakuten';return {merchant,product,placement:a.dataset.placement||'other',category:a.dataset.category||pageCategory(),key:JSON.stringify([merchant,product,a.dataset.placement||'other'])};};
   const countCta=(a,click=false)=>{
-    const c=ctaKey(a);if(!c||document.visibilityState==='hidden')return;
+    const c=ctaKey(a);if(!c||(!click&&document.visibilityState==='hidden'))return;
     const params={product:c.product,category:c.category,placement:c.placement,link_kind:a.dataset.linkKind||'other'};
     if(!viewedCtas.has(c.key)){viewedCtas.add(c.key);track(c.merchant+'_cta_view',params);}
     if(click&&!clickedCtas.has(c.key)){clickedCtas.add(c.key);track(c.merchant+'_cta_click',params);}
   };
   const observeCtas=()=>{
     if(typeof IntersectionObserver==='undefined'||!document.body)return;
-    const observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting&&e.intersectionRatio>=0.5){countCta(e.target);observer.unobserve(e.target);}},{threshold:0.5});
+    const observer=new IntersectionObserver(entries=>{for(const e of entries)if(document.visibilityState!=='hidden'&&e.isIntersecting&&e.intersectionRatio>=0.5){countCta(e.target);observer.unobserve(e.target);}},{threshold:0.5});
     const scan=(root)=>{if(root.nodeType!==1)return;const links=[...(root.matches?.(ctaSelector)?[root]:[]),...root.querySelectorAll(ctaSelector)];for(const a of links)if(!observedCtas.has(a)){observedCtas.add(a);observer.observe(a);}};
     scan(document.body);
+    document.addEventListener('visibilitychange',()=>{
+      if(document.visibilityState!=='visible')return;
+      for(const a of document.querySelectorAll(ctaSelector)){
+        const key=ctaKey(a)?.key;
+        if(key&&!viewedCtas.has(key)){observer.unobserve(a);observer.observe(a)}
+      }
+    });
     new MutationObserver(records=>{for(const r of records)for(const node of r.addedNodes)scan(node);}).observe(document.body,{childList:true,subtree:true});
   };
   const bindTracking = () => {

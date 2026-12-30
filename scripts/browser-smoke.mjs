@@ -25,6 +25,10 @@ try {
     await page.locator('#ux-search-launch').click();
     await page.locator('#ux-category-filter').selectOption('smartwatches');
     await page.waitForFunction(()=>document.querySelectorAll('[data-ux-select]').length>=2&&document.querySelector('[data-ux-select]').dataset.uxSelect.startsWith('/smartwatches/'));
+    await page.locator('#ux-search-input').fill('zzzz-999999-no-match');
+    await page.locator('[data-retry-search]').waitFor({state:'visible'});
+    await page.locator('#ux-search-input').fill('');
+    await page.waitForFunction(()=>document.querySelectorAll('[data-ux-select]').length>=2);
     const finderAmazon=page.locator('.ux-results a[data-track="amazon_click"]').first();
     await finderAmazon.waitFor({state:'visible'});
     const assertAmazon=async (link,placement)=>{
@@ -122,6 +126,17 @@ try {
       await box.waitFor({state:'visible'});
       assert.equal(await box.count(),1);
       assert.equal(await page.locator('[data-merchant-fallback]').count(),0);
+      await page.evaluate(()=>{
+        window.__ctaTest=[];
+        const old=window.gtag;
+        window.gtag=(...args)=>{if(args[0]==='event')window.__ctaTest.push(args[1]);old?.(...args)};
+        for(const shop of ['amazon','rakuten']){
+          const link=document.querySelector('.compare-shop-box a[data-track="'+shop+'_click"]');
+          link.addEventListener('click',e=>e.preventDefault());
+          link.click();link.click();
+        }
+      });
+      for(const shop of ['amazon','rakuten'])assert.equal(await page.evaluate(s=>window.__ctaTest.filter(e=>e===s+'_cta_click').length,shop),1);
       const buys=box.locator('a[data-track="amazon_click"]');
       assert.equal(await buys.count(),2);
       if(Date.now()<Date.parse('2027-06-21T00:00:00+09:00')){

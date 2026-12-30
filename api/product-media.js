@@ -114,6 +114,7 @@ const beatsBudsCompatible = (title,query) => {
 };
 const repairKey = q => beatsBudsVariants(q).join(',')==='plus' && normalizeComparable(q).match(/^beatsstudiobuds(?:plus|プラス)?$/) ? 'beatsstudiobudsplus' : normalizeComparable(q);
 const VERIFIED_REPAIR_ITEMS = {
+  "lenovoyogaslim7iauraedition": {"brand": ["Lenovo", "レノボ"], "model": "83HM001KJP", "kind": "ノートパソコン", "terms": ["Yoga Slim 7i", "Aura Edition"], "name": "Lenovo Yoga Slim 7i Aura Edition", "code": "e-cutestyle:p000000892158", "keyword": "83HM", "source": "https://item.rakuten.co.jp/e-cutestyle/p000000892158/"},
   "sonywh1000xm4": {"name":"Sony WH-1000XM4","brand":["ソニー"],"model":"WH-1000XM4","kind":"ヘッドセット","productOnly":true,"preferProduct":true,"productKeyword":"WH-1000XM4 ブラック","expectedProductCode":"4548736112100"},
   "xiaomiwatchs4": {"name":"Xiaomi Watch S4","brand":["MI"],"model":"WATCH S4","kind":"シルバー","productOnly":true,"preferProduct":true,"productKeyword":"Xiaomi Watch S4 Silver","expectedProductCode":"6941812707432"},
   "oralbio7": {"name":"Oral-B iO7","brand":["Oral-B"],"model":"IOM72J22BDBK-W","kind":"電動歯ブラシ","productOnly":true,"preferProduct":true,"productKeyword":"Oral-B iOM72","expectedProductCode":"4987176152848"},
@@ -306,6 +307,7 @@ const VERIFIED_REPAIR_ITEMS = {
 const verifiedRepairItem=(query)=>Object.hasOwn(VERIFIED_REPAIR_ITEMS,repairKey(query))?VERIFIED_REPAIR_ITEMS[repairKey(query)]:null;
 const verifiedRepairTitle=(title,record)=>{
   const t=normalizeComparable(title);
+  if(record.model==='Saros10R' && /交換|消耗品|洗剤|フロアクリーナー|中古|ジャンク/.test(t))return false;
   if(record.model==='CV-R180-W' && /交換用|フィルターのみ|中古|展示品/.test(t))return false;
   const brand=record.brand || (record.code.startsWith('logicool:')?['logicool','ロジクール']:record.code.startsWith('anker:')?['anker','アンカー']:['panasonic','パナソニック']);
   if(!beatsBudsCompatible(title,record.name)||!airPro4Compatible(title,record.name)||!redmiPad2Compatible(title,record.name))return false;
@@ -397,7 +399,7 @@ const catalogVariant=(t,q)=>{
   if(q==='hpomnibookxflip14')return t.includes('omnibookxflip14');
   if(q==='msiprestige13aievo')return t.includes('prestige13ai')&&t.includes('evo');
   if(q==='dynabookrzmx')return t.includes('rzmx');
-  if(q==='ugreennexode140wgan')return t.includes('nexode140w')&&!/160w|300w/.test(t);
+  if(q==='ugreennexode140wgan')return t.includes('nexode140w')&&!/160w|200w|300w|ケーブル単品/.test(t);
   if(q==='msimag271qpxqdolede2')return t.includes('mag271qpxqdolede2');
   if(q==='xiaomi20wultraslimpowerbank5000mah')return t.includes('ultraslim')&&t.includes('5000mah')&&t.includes('20w');
   if(q==='switchbotロボット掃除機s20ultra')return t.includes('s20ultra')&&t.includes('ロボット掃除機');
@@ -625,9 +627,14 @@ async function searchRakutenProduct(query, applicationId, accessKey, affiliateId
 }
 
 const rakutenItemImage = (item) => {
-  const raw = item?.mediumImageUrls?.[0] || item?.smallImageUrls?.[0];
-  if (!raw) return null;
-  return typeof raw === 'string' ? raw : raw.imageUrl || raw.url || null;
+  for(const group of [item?.mediumImageUrls,item?.smallImageUrls]){
+    if(!Array.isArray(group))continue;
+    for(const image of group){
+      const url=typeof image==='string'?image:image?.imageUrl||image?.url;
+      if(typeof url==='string'&&url.startsWith('https://'))return url;
+    }
+  }
+  return null;
 };
 
 async function searchRakutenItem(query, applicationId, accessKey, affiliateId, options = {}) {
@@ -687,7 +694,10 @@ async function searchRakutenItem(query, applicationId, accessKey, affiliateId, o
 
   const best = ranked[0];
   if (!best || best.score < 60) return null;
-  const item = best.item;
+  // Only prefer a different row if the verified shop path and model both match.
+  const item = (repair && !rakutenItemImage(best.item) && ranked.find(x=>
+    x.item.itemName===best.item.itemName && rakutenItemImage(x.item) &&
+    safeAffiliateUrl(x.item.affiliateUrl,affiliateId))?.item) || best.item;
   const affiliateUrl = safeAffiliateUrl(item.affiliateUrl, affiliateId);
   return {
     provider: 'rakuten',

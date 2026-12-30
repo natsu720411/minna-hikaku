@@ -8,7 +8,7 @@ const serverCode=section(server,'const normalizeComparable =','const cleanTokens
 const f=vm.runInNewContext(serverCode+';({verifiedRepairItem,verifiedRepairTitle,verifiedRepairDestination,VERIFIED_REPAIR_ITEMS})',{URL});
 const frontend=section(front,'  const normalize =','  const enqueueApiRequest');
 const match=vm.runInNewContext(section(front,'  const ACCESSORY_TERMS = [','  const GENERIC_TOKENS')+'const BRAND_TOKENS=[];const BRAND_ALIAS_GROUPS=[];const GENERIC_TOKENS=new Set();'+frontend+';isLikelyProductMatch');
-assert.equal(Object.keys(f.VERIFIED_REPAIR_ITEMS).length,85);
+assert.equal(Object.keys(f.VERIFIED_REPAIR_ITEMS).length,86);
 for(const [key,r] of Object.entries(f.VERIFIED_REPAIR_ITEMS)){
   if(r.productOnly)continue;
   const title=(r.brand?.[0]||(r.code.startsWith('logicool:')?'ロジクール':r.code.startsWith('anker:')?'Anker':'パナソニック'))+' '+r.model+' '+r.kind+' '+(r.terms||[]).join(' ');
@@ -123,7 +123,7 @@ assert.equal(match({title:productReply.productName,provider:'rakuten'},'MacBook 
 productReply={productName:'エルガト Elgato Facecam MK.2 10WAC9901',productCode:'0840006669227',affiliateUrl};
 await assert.rejects(search('Elgato Facecam（初代）'),/rakuten_no_result/);
 assert.equal(match({title:productReply.productName,provider:'rakuten'},'Elgato Facecam（初代）'),false);
-console.log('85 exact-model repairs passed destination, variant and API-response tests.');
+console.log('86 exact-model repairs passed destination, variant and API-response tests.');
 
 for(const title of ['ブラウン シェーバー 70-N1200s 替刃','ミヤビックス OverLay Plus Premium for Galaxy Tab S10 FE','iPad A16 フォリオケース']){
  assert.equal(match({provider:'rakuten',title},title),false);
@@ -190,3 +190,19 @@ assert.equal(rz('dynabook RZ/MX ノートパソコン'),true);
 mode='upper';productReply=null;
 reply={itemName:'東芝 dynabook RZ/MX W6RZMX7CAL 液晶パネル',affiliateUrl:cvTracking,itemPrice:5000,mediumImageUrls:[]};
 await assert.rejects(search('dynabook RZ/MX'),/rakuten_no_result/);
+
+const yogaName='Lenovo Yoga Slim 7i Aura Edition';
+const yogaTitle='Lenovo Yoga Slim 7i Aura Edition Gen 9 83HM001KJP [ルナグレー]【ノートパソコン】';
+const yogaMatch=title=>match({title,provider:'rakuten',verifiedCatalogModel:'lenovoyogaslim7iauraedition'},yogaName);
+assert.ok(yogaMatch(yogaTitle));
+assert.ok(!yogaMatch(yogaTitle.replace('83HM001KJP','83QM006FJP')));
+assert.ok(!yogaMatch(yogaTitle+' 保護ケース'));
+assert.ok(!match({title:'UGREEN Nexode 160W PD140W GaN',provider:'rakuten'},'UGREEN Nexode 140W GaN'));
+assert.ok(!match({title:'REDMI Buds 6 Play',provider:'rakuten'},'REDMI Buds 6'));
+
+reply={itemName:yogaTitle,itemUrl:'https://item.rakuten.co.jp/e-cutestyle/p000000892158/',mediumImageUrls:[{},null,{imageUrl:'https://thumbnail.image.rakuten.co.jp/test.jpg'}]};
+reply.affiliateUrl='https://hb.afl.rakuten.co.jp/hgc/test/?pc='+encodeURIComponent(reply.itemUrl);
+const yoga=await search(yogaName);
+assert.equal(yoga.imageUrl,reply.mediumImageUrls[2].imageUrl);
+assert.ok(match(yoga,yogaName));
+assert.ok(!match({provider:'rakuten',verifiedCatalogModel:'roborocksaros10r',title:'中古 Roborock Saros10R ロボット掃除機'},'Roborock Saros 10R'));

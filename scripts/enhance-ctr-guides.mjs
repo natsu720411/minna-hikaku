@@ -9,11 +9,11 @@ const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&g
 const entries=[
   {
     "url": "/laptops/student/",
-    "title": "大学生のノートパソコン比較｜13・14インチの重さと予算別の選び方",
+    "title": "大学生向けノートパソコン3機種比較｜1kg前後の軽さと予算10万〜20万円の考え方",
     "h1": "大学生のノートPCは何インチ？重さ・予算・OSを比較",
     "lead": "毎日持ち歩くなら13〜14型で、本体と充電器の合計重量を比べましょう。掲載例はThinkPad X1 Carbon Gen 13が約1kgクラス、Surface Laptop 13が約1.22kgクラス、MacBook Air 13 M4が約1.24kgです。",
-    "heading": "予算10万・15万・20万円なら本体にいくら使える？",
-    "body": "<p>保証と周辺機器に合計2万円を見込むと、総予算10万円なら本体8万円、15万円なら13万円、20万円なら18万円が上限です。大学から指定ソフトのライセンスが提供されるか確認し、自己負担分も差し引いてください。</p><p>同じ13型でも外寸は異なります。通学バッグの内寸と本体の幅・奥行きを照らし合わせ、教室の机にノートを広げる余地も確認しましょう。</p><ul><li><b>レポート・資料閲覧：</b>13〜14型を出発点に、毎日の携帯重量と文書作成環境を確認。大学推奨がmacOSならMacBook Air 13 M4、WindowsならSurface Laptop 13も比較候補。</li><li><b>理工系・専門ソフト：</b>CAD・解析ソフト・実験機器の対応OSとCPUを先に確認。Windows指定でもArm版Windowsで必須ソフトが動くか要確認。x86系PCの候補としてThinkPad X1 Carbon Gen 13も比較できます。</li></ul><p>機種例は掲載済みモデルの比較用で、学部指定を満たすことや現在の価格を保証しません。</p>",
+    "heading": "毎日の通学で何g変わる？ 予算別の本体上限も比較",
+    "body": "<p>本体が1kgと1.24kgなら、差は240gです。仮に充電器とケースの合計が300gなら、持ち運ぶ重さはそれぞれ1.30kgと1.54kgになります。大学の必須ソフトが両方で動く場合は、通学時の荷物にこの重さを足してみてください。</p><p>保証と周辺機器に合計2万円を見込むと、総予算10万円なら本体8万円、15万円なら13万円、20万円なら18万円が上限です。大学から指定ソフトのライセンスが提供されるか確認し、自己負担分も差し引いてください。</p><p>同じ13型でも外寸は異なります。通学バッグの内寸と本体の幅・奥行きを照らし合わせ、教室の机にノートを広げる余地も確認しましょう。</p><ul><li><b>レポート・資料閲覧：</b>13〜14型を出発点に、毎日の携帯重量と文書作成環境を確認。大学推奨がmacOSならMacBook Air 13 M4、WindowsならSurface Laptop 13も比較候補。</li><li><b>理工系・専門ソフト：</b>CAD・解析ソフト・実験機器の対応OSとCPUを先に確認。Windows指定でもArm版Windowsで必須ソフトが動くか要確認。x86系PCの候補としてThinkPad X1 Carbon Gen 13も比較できます。</li></ul><p>機種例は掲載済みモデルの比較用で、学部指定を満たすことや現在の価格を保証しません。</p>",
     "links": [
       [
         "/laptops/products/macbook-air-13-m4/",
@@ -101,9 +101,9 @@ const entries=[
   },
   {
     "url": "/earphones/20000-to-30000/",
-    "title": "2万円前後のワイヤレスイヤホン比較｜予算2万円以下と2万円台の違い",
-    "h1": "2万円前後のワイヤレスイヤホン比較（2万円超〜3万円以下）",
-    "lead": "2万円以内ならSoundcore Liberty 5、予算を4,000円ほど増やせるなら掲載参考価格23,800円のPixel Buds 2aも候補です。2万円超〜3万円以下の比較表では、再生時間と防水性能を見比べられます。",
+    "title": "2万円台のワイヤレスイヤホン比較｜2万円超〜3万円以下で選ぶノイキャン・開放型",
+    "h1": "2万円台のワイヤレスイヤホン比較（2万円超〜3万円以下）",
+    "lead": "予算2万5千円ならPixel Buds 2aとXiaomi Buds 5 Pro、耳をふさがずに聴きたいならLinkBuds OpenとFreeClip 2が比較候補です。2万円超〜3万円以下の比較表では、再生時間と防水性能を見比べられます。",
     "heading": "2万円を超えても欲しい機能は？",
     "body": "<p>上限が2万円なら<a href=\"/earphones/under-20000/\">2万円以下の機種一覧</a>へ。2万5千円までなら、Pixel Buds 2aとXiaomi Buds 5 Proが掲載参考価格の範囲に入ります。再生時間はノイズキャンセリングの設定をそろえて比べてください。</p><ul><li><b>電車や集中作業：</b>密閉型で ANC を重視する場合は、Beats Studio Buds +やLinkBuds Fitの仕様を確認。ANCを使う場合と使わない場合の駆動時間を区別します。</li><li><b>耳をふさぎたくない：</b>LinkBuds OpenやHUAWEI FreeClip 2など、開放型の装着感も比較。周囲の音が聞こえやすい一方、静かな環境と騒がしい環境では聴こえ方が変わります。</li></ul><p>装着感・ノイズ低減の実測順位ではなく、形状と機能による候補の絞り込みです。</p>",
     "links": [
@@ -592,7 +592,7 @@ for(const e of entries){
 }
 // These specific editorial changes were published on 2026-12-24 JST.
 // Do not refresh other sitemap dates merely because a deployment was rebuilt.
-const changeDate='2026-12-24';
+const revised=new Set(['/laptops/student/','/earphones/20000-to-30000/'].map(p=>'https://minna-hikaku.vercel.app'+p));
 const changedUrls=new Set(entries.map(e=>'https://minna-hikaku.vercel.app'+e.url));
 changedUrls.add('https://minna-hikaku.vercel.app/dehumidifiers/');
 const found=new Set();
@@ -603,6 +603,7 @@ for(const name of fs.readdirSync(root).filter(n=>/^sitemap(?:-[a-z-]+)?\.xml$/.t
   const loc=block.match(/<loc>([^<]+)<\/loc>/)?.[1];
   if(!changedUrls.has(loc))return block;
   found.add(loc);
+  const changeDate=revised.has(loc)?'2026-12-30':'2026-12-24';
   const updated=block.replace(/<lastmod>[^<]*<\/lastmod>/g,'').replace('</loc>','</loc><lastmod>'+changeDate+'</lastmod>');
   if(check)assert.ok(block.includes('<lastmod>'+changeDate+'</lastmod>'),loc+' lastmod');
   return updated;
