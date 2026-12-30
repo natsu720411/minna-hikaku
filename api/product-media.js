@@ -114,6 +114,8 @@ const beatsBudsCompatible = (title,query) => {
 };
 const repairKey = q => beatsBudsVariants(q).join(',')==='plus' && normalizeComparable(q).match(/^beatsstudiobuds(?:plus|プラス)?$/) ? 'beatsstudiobudsplus' : normalizeComparable(q);
 const VERIFIED_REPAIR_ITEMS = {
+  oralbpro3:{brand:['オーラルB','ブラウン'],model:'D5075135BK',kind:'電動歯ブラシ',terms:['PRO3'],name:'Oral-B PRO 3',code:'tales-store:202312030159454210201438571',keyword:'D5075135'},
+  audiotechnicaaths220bt:{brand:['オーディオテクニカ','audio-technica'],model:'ATH-S220BT',kind:'ヘッドホン' ,name:'audio-technica ATH-S220BT',code:'audio-technica:130501990',keyword:'ATH-S220BT'},
   "lenovoyogaslim7iauraedition": {"brand": ["Lenovo", "レノボ"], "model": "83HM001KJP", "kind": "ノートパソコン", "terms": ["Yoga Slim 7i", "Aura Edition"], "name": "Lenovo Yoga Slim 7i Aura Edition", "code": "e-cutestyle:p000000892158", "keyword": "83HM", "source": "https://item.rakuten.co.jp/e-cutestyle/p000000892158/"},
   "sonywh1000xm4": {"name":"Sony WH-1000XM4","brand":["ソニー"],"model":"WH-1000XM4","kind":"ヘッドセット","productOnly":true,"preferProduct":true,"productKeyword":"WH-1000XM4 ブラック","expectedProductCode":"4548736112100"},
   "xiaomiwatchs4": {"name":"Xiaomi Watch S4","brand":["MI"],"model":"WATCH S4","kind":"シルバー","productOnly":true,"preferProduct":true,"productKeyword":"Xiaomi Watch S4 Silver","expectedProductCode":"6941812707432"},
@@ -398,7 +400,6 @@ const catalogVariant=(t,q)=>{
   if(q==='dysonsupersonic')return !/プロモデル|professional|supersonicr|supersonicnural/.test(t);
   if(q==='hpomnibookxflip14')return t.includes('omnibookxflip14');
   if(q==='msiprestige13aievo')return t.includes('prestige13ai')&&t.includes('evo');
-  if(q==='dynabookrzmx')return t.includes('rzmx');
   if(q==='ugreennexode140wgan')return t.includes('nexode140w')&&!/160w|200w|300w|ケーブル単品/.test(t);
   if(q==='msimag271qpxqdolede2')return t.includes('mag271qpxqdolede2');
   if(q==='xiaomi20wultraslimpowerbank5000mah')return t.includes('ultraslim')&&t.includes('5000mah')&&t.includes('20w');
@@ -406,6 +407,7 @@ const catalogVariant=(t,q)=>{
   return true;
 };
 const modelIsCompatible = (text, query) => {
+    if(repairKey(query)==='msiprestige13aievo'&&!/prestige[\s-]*13[\s-]*ai\s*(?:\+|plus)[\s-]*evo/i.test(String(text).normalize('NFKC')))return false;
   if(!airPro4Compatible(text,query)||!liberty5Compatible(text,query)||!beatsBudsCompatible(text,query)||!redmiPad2Compatible(text,query)||!initialFacecamCompatible(text,query))return false;
   const haystack = normalizeComparable(text);
   if(!catalogVariant(haystack,normalizeComparable(query)))return false;
@@ -677,6 +679,12 @@ async function searchRakutenItem(query, applicationId, accessKey, affiliateId, o
       // Only this exact SKU includes a strap as part of the battery itself.
       const checkedTitle=repair?.model==='DE-C88-10000BK'?title.replace(/ストラップ型(?:ケーブル)?付き/g,''):title;
       if (isAccessory(checkedTitle)) return false;
+      if(options.photoOnly){
+        if(!rakutenItemImage(item)||!safeAffiliateUrl(item.affiliateUrl,affiliateId)||
+          /交換|互換|中古|ジャンク|レンタル|訳あり|ケース|保護|カバー|フィルム|展示品|外箱のみ|部品|替えブラシ/.test(title))return false;
+        if(options.jan)return title.split(/\D+/).includes(options.jan)&&modelIsCompatible(title,query)&&brandIsCompatible({itemName:title},query);
+        if(!repair)return false;
+      }
       // Verified official item code plus exact URL, brand, model and product type; no broad fallback.
       if(repair)return verifiedRepairTitle(title,repair)&&verifiedRepairDestination(item.itemUrl,repair)&&(!item.affiliateUrl||verifiedRepairDestination(item.affiliateUrl,repair));
       if (!brandIsCompatible({ itemName: title }, query)) return false;
@@ -689,7 +697,7 @@ async function searchRakutenItem(query, applicationId, accessKey, affiliateId, o
       if(!options.requiredTerms?.length&&(model.length<4||!normalizeComparable(title).includes(model)))return false;
       return true;
     })
-    .map((item) => ({ item, score: repair ? 999 : scoreItem(item, query) }))
+    .map((item) => ({ item, score: (repair || options.photoOnly) ? 999 : scoreItem(item, query) }))
     .sort((a, b) => b.score - a.score);
 
   const best = ranked[0];
@@ -815,6 +823,29 @@ async function searchRakuten(query) {
   throw new Error('rakuten_no_result');
 }
 
+// Photo lookup never replaces the original title, purchase destination or price.
+const photoJANs=new Set(["4570188385337","4570188385351","5025155082539","6974173980671","6942103171581","6942103165467","4549995507041","4987176198990","0619659223151","0619659223199","0619659223236","5025155096451","4974011862741","4571607694238","4515777629072","4527607040827","4943765065067","4571411227615","0745883916122","4582724747370","4961310162795","4968929226993","6970135037810","6970135039357","6979463770031","0810150543827","4550559223642","4573681523930","4582764113739","4549980766545","4962365070943"]);
+const photoShops={
+  '4570188385337':{code:'machinoomise:cio-g45w2c-n2-s',brand:['CIO'],model:'NovaPort SLIM DUOII',kind:'45W',terms:['2ポート'],keyword:'CIO NovaPort SLIM DUO II 45W'},
+  '4570188385351':{code:'shinka1028:202612shb0h329xgnf',brand:['CIO'],model:'NovaPort SLIM DUOII',kind:'65W2C',keyword:'CIO NovaPort SLIM DUO II 65W'},
+  '4961310162795':{code:'audio-technica:130700120',brand:['オーディオテクニカ'],model:'ATH-S300BT',kind:'ヘッドホン',keyword:'ATH-S300BT'}
+};
+async function recoverPhoto(query,original){
+  if(original?.provider!=='rakuten'||original.imageUrl||!original.isAffiliate)return original;
+  const jan=String(original.productCode||'');
+  const record=verifiedRepairItem(query);
+  const shop=photoShops[jan] || (record?.model==='A1256011'?record:null);
+  if(!shop&&!photoJANs.has(jan))return original;
+  const env=process.env;
+  try{
+    await sleep(1300);
+    const options=shop?{verifiedRepair:{...shop,name:query},keyword:shop.keyword,shopCode:shop.code.split(':')[0]}:{keyword:jan,jan};
+    const photo=await searchRakutenItem(query,env.RAKUTEN_APP_ID,env.RAKUTEN_ACCESS_KEY,env.RAKUTEN_AFFILIATE_ID,{...options,photoOnly:true});
+    if(photo?.imageUrl&&photo.isAffiliate)return {...original,imageUrl:photo.imageUrl,width:photo.width,height:photo.height};
+  }catch{/* Optional media must not turn a valid link into a lookup failure. */}
+  return original;
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') return json(res, 405, { ok: false, error: 'method_not_allowed' });
   const query = cleanQuery(req.query?.q);
@@ -838,6 +869,7 @@ export default async function handler(req, res) {
       if (!result && configured.rakuten) result = await searchRakuten(query);
       if (!result) throw new Error('not_configured');
     }
+    result=await recoverPhoto(query,result);
     return json(res, 200, { ok: true, configured, result });
   } catch (error) {
     const code = error?.message || 'lookup_failed';

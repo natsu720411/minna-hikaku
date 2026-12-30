@@ -288,6 +288,7 @@ for (const file of files) {
   }
   if(/>15カテゴリ一覧</.test(html))throw Error('Legacy category count '+pathname);
   html=addChoices(updateCounts(html,pathname),pathname);
+  if(['/monitors/compare/','/tablets/compare/','/robot-vacuums/'].includes(pathname))html=html.replace('選び方を2026年12月24日に更新','選び方を2026年12月31日に更新');
   if(['/earphones/20000-to-30000/','/laptops/student/'].includes(pathname))html=html.replace('選び方を2026年12月24日に更新','選び方を2026年12月30日に更新');
   if (html !== before) {
     fs.writeFileSync(file, html);

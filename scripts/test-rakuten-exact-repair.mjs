@@ -8,7 +8,7 @@ const serverCode=section(server,'const normalizeComparable =','const cleanTokens
 const f=vm.runInNewContext(serverCode+';({verifiedRepairItem,verifiedRepairTitle,verifiedRepairDestination,VERIFIED_REPAIR_ITEMS})',{URL});
 const frontend=section(front,'  const normalize =','  const enqueueApiRequest');
 const match=vm.runInNewContext(section(front,'  const ACCESSORY_TERMS = [','  const GENERIC_TOKENS')+'const BRAND_TOKENS=[];const BRAND_ALIAS_GROUPS=[];const GENERIC_TOKENS=new Set();'+frontend+';isLikelyProductMatch');
-assert.equal(Object.keys(f.VERIFIED_REPAIR_ITEMS).length,86);
+assert.equal(Object.keys(f.VERIFIED_REPAIR_ITEMS).length,88);
 for(const [key,r] of Object.entries(f.VERIFIED_REPAIR_ITEMS)){
   if(r.productOnly)continue;
   const title=(r.brand?.[0]||(r.code.startsWith('logicool:')?'ロジクール':r.code.startsWith('anker:')?'Anker':'パナソニック'))+' '+r.model+' '+r.kind+' '+(r.terms||[]).join(' ');
@@ -31,7 +31,7 @@ for(const [key,r] of Object.entries(f.VERIFIED_REPAIR_ITEMS)){
 assert.equal(f.verifiedRepairItem('Logicool MX Anywhere 3S for Mac').model,'MX1800MSG');
 // Exercise the actual API search function with a mocked official response. No network or credentials.
 let requests=[],reply,mode='lower',productReply=null;
-const search=vm.runInNewContext(server.replace('export default async function handler','async function handler')+';searchRakuten',{
+const {searchRakuten:search,recoverPhoto}=vm.runInNewContext(server.replace('export default async function handler','async function handler')+';({searchRakuten,recoverPhoto})',{
   URL,process:{env:{RAKUTEN_APP_ID:'fixture',RAKUTEN_ACCESS_KEY:'fixture',RAKUTEN_AFFILIATE_ID:'fixture'}},
   setTimeout:(fn)=>{fn();return 0},fetch:async url=>{requests.push(new URL(url));return {ok:true,json:async()=>url.pathname.includes('/Product/')?{Products:productReply?[productReply]:[]}:mode==='upper'?{Items:[reply]}:mode==='wrapped'?{Items:[{Item:reply}]}:mode==='empty'?{Items:[]}:mode==='zero'?{count:'0'}:{items:[reply]}}}
 });
@@ -123,7 +123,7 @@ assert.equal(match({title:productReply.productName,provider:'rakuten'},'MacBook 
 productReply={productName:'エルガト Elgato Facecam MK.2 10WAC9901',productCode:'0840006669227',affiliateUrl};
 await assert.rejects(search('Elgato Facecam（初代）'),/rakuten_no_result/);
 assert.equal(match({title:productReply.productName,provider:'rakuten'},'Elgato Facecam（初代）'),false);
-console.log('86 exact-model repairs passed destination, variant and API-response tests.');
+console.log('88 exact-model repairs passed destination, variant and API-response tests.');
 
 for(const title of ['ブラウン シェーバー 70-N1200s 替刃','ミヤビックス OverLay Plus Premium for Galaxy Tab S10 FE','iPad A16 フォリオケース']){
  assert.equal(match({provider:'rakuten',title},title),false);
@@ -206,3 +206,16 @@ const yoga=await search(yogaName);
 assert.equal(yoga.imageUrl,reply.mediumImageUrls[2].imageUrl);
 assert.ok(match(yoga,yogaName));
 assert.ok(!match({provider:'rakuten',verifiedCatalogModel:'roborocksaros10r',title:'中古 Roborock Saros10R ロボット掃除機'},'Roborock Saros 10R'));
+
+const original={provider:'rakuten',isAffiliate:true,productCode:'4961310162795',price:999};
+const audioUrl='https://item.rakuten.co.jp/audio-technica/130700120/';
+const audioQuery='audio-technica ATH-S300BT';
+mode='upper';
+reply={itemName:'オーディオテクニカ ATH-S300BT ワイヤレスヘッドホン',itemUrl:audioUrl,affiliateUrl:'https://hb.afl.rakuten.co.jp/hgc/test/?pc='+encodeURIComponent(audioUrl),mediumImageUrls:[{imageUrl:'https://thumbnail.image.rakuten.co.jp/test.jpg'}]};
+const recovered=await recoverPhoto(audioQuery,original);
+assert.ok(recovered.imageUrl);
+assert.equal(recovered.price,999);
+assert.equal(await recoverPhoto(audioQuery,recovered),recovered);
+reply.itemName+=' 交換用';
+assert.equal(await recoverPhoto(audioQuery,original),original);
+assert.equal(match({title:'MSI Prestige 13 AI Evo'},'MSI Prestige 13 AI+ Evo'),false);

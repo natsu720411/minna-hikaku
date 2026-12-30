@@ -113,6 +113,8 @@ const beatsBudsCompatible = (title,query) => {
 };
   const repairKey = q => beatsBudsVariants(q).join(',')==='plus' && normalize(q).match(/^beatsstudiobuds(?:plus|プラス)?$/) ? 'beatsstudiobudsplus' : normalize(q);
   const VERIFIED_REPAIR_ITEMS = {
+  oralbpro3:{brand:['オーラルB','ブラウン'],model:'D5075135BK',kind:'電動歯ブラシ',terms:['PRO3']},
+  audiotechnicaaths220bt:{brand:['オーディオテクニカ','audio-technica'],model:'ATH-S220BT',kind:'ヘッドホン' },
   "lenovoyogaslim7iauraedition": {"brand": ["Lenovo", "レノボ"], "model": "83HM001KJP", "kind": "ノートパソコン", "terms": ["Yoga Slim 7i", "Aura Edition"]},
   "sonywh1000xm4": {"brand":["ソニー"],"model":"WH-1000XM4","kind":"ヘッドセット"},
   "xiaomiwatchs4": {"brand":["MI"],"model":"WATCH S4","kind":"シルバー"},
@@ -345,7 +347,6 @@ const catalogVariant=(t,q)=>{
   if(q==='dysonsupersonic')return !/プロモデル|professional|supersonicr|supersonicnural/.test(t);
   if(q==='hpomnibookxflip14')return t.includes('omnibookxflip14');
   if(q==='msiprestige13aievo')return t.includes('prestige13ai')&&t.includes('evo');
-  if(q==='dynabookrzmx')return t.includes('rzmx');
   if(q==='ugreennexode140wgan')return t.includes('nexode140w')&&!/160w|200w|300w|ケーブル単品/.test(t);
   if(q==='msimag271qpxqdolede2')return t.includes('mag271qpxqdolede2');
   if(q==='xiaomi20wultraslimpowerbank5000mah')return t.includes('ultraslim')&&t.includes('5000mah')&&t.includes('20w');
@@ -353,6 +354,7 @@ const catalogVariant=(t,q)=>{
   return true;
 };
   const isLikelyProductMatch = (result, query) => {
+    if(repairKey(query)==='msiprestige13aievo'&&!/prestige[\s-]*13[\s-]*ai\s*(?:\+|plus)[\s-]*evo/i.test(String(result?.title).normalize('NFKC')))return false;
     const title = result?.title || '';
     if(!airPro4Compatible(title,query)||!liberty5Compatible(title,query)||!beatsBudsCompatible(title,query)||!redmiPad2Compatible(title,query)||!initialFacecamCompatible(title,query))return false;
     const q = repairKey(query);

@@ -8,6 +8,64 @@ const file=u=>path.join(root,u.slice(1),'index.html');
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const entries=[
   {
+    "url": "/monitors/compare/",
+    "title": "27インチモニター比較｜仕事向け4Kとゲーム向けQHD、60・120・180Hzの選び方",
+    "h1": "PCモニター12組を比較｜4KとQHDの違い",
+    "lead": "仕事で細かい文字や図面を見るなら解像度、ゲームで動きを追うならリフレッシュレートを先に比べましょう。27インチの4KとQHDでは、表示倍率を同じにしたときに置ける情報量が変わります。",
+    "heading": "同じ27インチで迷ったら",
+    "body": "<p>4K（3840×2160）はQHD（2560×1440）の2.25倍の画素数です。ただし、4Kで表示倍率を150%にすると、作業領域の目安はQHDの100%表示と同じです。文字をくっきり表示したいのか、ウィンドウを多く並べたいのかを分けて考えましょう。</p><ul><li><b>仕事用の4K：</b>Dell U2725QEは最大120Hzクラス、EIZO EV2740Xは60Hzクラス。PCの映像出力とケーブルが希望の解像度・周波数に対応するか確認してください。</li><li><b>ゲーム用のQHD：</b>Xiaomi G Pro 27iとI-O DATA LCD-GDQ271JAはどちらも180Hzクラス。使うゲームでPCが出せるフレーム数や、設置する机の奥行きも選ぶ目安です。</li></ul>",
+    "links": [
+      [
+        "/monitors/compare/dell-u2725qe-vs-eizo-ev2740x/",
+        "4Kの60Hzと120Hzを比較"
+      ],
+      [
+        "/monitors/compare/xiaomi-g-pro-27i-vs-iodata-gdq271ja/",
+        "QHDの180Hz同士を比較"
+      ]
+    ]
+  },
+  {
+    "url": "/tablets/compare/",
+    "title": "タブレット比較｜大学のノート用・持ち歩き用に選ぶiPadとAndroidの違い",
+    "h1": "タブレットのサイズと重さを2機種ずつ比較",
+    "lead": "授業のPDFとノートを並べるなら画面の広さ、片手で資料を読むなら重量を優先しましょう。11インチと13インチのiPad Pro（M5）はWi-Fiモデルの本体重量に135gの差があります。",
+    "heading": "授業用の総額と通学時の重さを比べる",
+    "body": "<p>11インチのiPad（A16）は477g、Galaxy Tab S10 FEは497gで、差は20gです。購入する構成でペンが付属するかを確かめ、本体・ペン・ケースの合計で予算を比べてください。</p><p>同じM5搭載のiPad Proなら、11インチは444g、13インチは579gです。講義資料に書き込む人は、普段のPDFを画面の半分に開いて文字を読めるか試すと、必要な広さを判断できます。</p>",
+    "links": [
+      [
+        "/tablets/compare/ipad-a16-vs-galaxy-tab-s10-fe/",
+        "iPadとGalaxy Tabのペン・仕様を比較"
+      ],
+      [
+        "/tablets/compare/ipad-pro-m5-11-vs-ipad-pro-m5-13/",
+        "iPad Proの11型と13型を比較"
+      ],
+      [
+        "/tablets/student/",
+        "授業で使うアプリとPDFの確認点"
+      ]
+    ]
+  },
+  {
+    "url": "/robot-vacuums/",
+    "title": "ロボット掃除機20製品比較｜水拭き・ゴミ収集・ドックの手入れで選ぶ",
+    "h1": "ロボット掃除機20製品を掃除の手間で比較",
+    "lead": "ゴミ捨てを減らすなら自動収集、水拭きの後片付けを減らすならモップ洗浄・乾燥を確認しましょう。下の比較表では、吸引・水拭き・障害物回避など重視する条件で候補を並べ替えられます。",
+    "heading": "自動化しても残る作業から選ぶ",
+    "body": "<ul><li><b>髪の毛やペットの毛が多い：</b>ゴミを自動収集できても、ブラシに絡んだ毛を取り除く作業は残る場合があります。ブラシの外し方と交換部品の価格を確認してください。</li><li><b>毎日水拭きしたい：</b>モップの自動洗浄と、給水・汚水の処理は別の機能です。タンクを持って流しまで移動しやすい場所にドックを置けるか確認しましょう。</li></ul>",
+    "links": [
+      [
+        "/robot-vacuums/compare/deebot-n30-plus-vs-switchbot-k10-plus-pro/",
+        "N30 PLUSとK10+ Proの拭き掃除を比較"
+      ],
+      [
+        "/robot-vacuums/compare/roomba-max-775-combo-vs-deebot-t90-omni/",
+        "ルンバとDEEBOTの自動化を比較"
+      ]
+    ]
+  },
+  {
     "url": "/laptops/student/",
     "title": "大学生向けノートパソコン3機種比較｜1kg前後の軽さと予算10万〜20万円の考え方",
     "h1": "大学生のノートPCは何インチ？重さ・予算・OSを比較",
@@ -590,8 +648,9 @@ for(const e of entries){
  assert.ok(html.includes('content="'+esc(e.lead)+'"'),e.url+' description');
  assert.ok(html.includes(block),e.url+' content');
 }
-// These specific editorial changes were published on 2026-12-24 JST.
+// Preserve the publication date of each group of editorial changes.
 // Do not refresh other sitemap dates merely because a deployment was rebuilt.
+const release=new Set(['/monitors/compare/','/tablets/compare/','/robot-vacuums/'].map(p=>'https://minna-hikaku.vercel.app'+p));
 const revised=new Set(['/laptops/student/','/earphones/20000-to-30000/'].map(p=>'https://minna-hikaku.vercel.app'+p));
 const changedUrls=new Set(entries.map(e=>'https://minna-hikaku.vercel.app'+e.url));
 changedUrls.add('https://minna-hikaku.vercel.app/dehumidifiers/');
@@ -603,7 +662,7 @@ for(const name of fs.readdirSync(root).filter(n=>/^sitemap(?:-[a-z-]+)?\.xml$/.t
   const loc=block.match(/<loc>([^<]+)<\/loc>/)?.[1];
   if(!changedUrls.has(loc))return block;
   found.add(loc);
-  const changeDate=revised.has(loc)?'2026-12-30':'2026-12-24';
+  const changeDate=release.has(loc)?'2026-12-31':revised.has(loc)?'2026-12-30':'2026-12-24';
   const updated=block.replace(/<lastmod>[^<]*<\/lastmod>/g,'').replace('</loc>','</loc><lastmod>'+changeDate+'</lastmod>');
   if(check)assert.ok(block.includes('<lastmod>'+changeDate+'</lastmod>'),loc+' lastmod');
   return updated;
