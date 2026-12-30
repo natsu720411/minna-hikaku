@@ -11,23 +11,6 @@ const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entr
   return entry.isFile() && entry.name.endsWith('.html') ? [full] : [];
 });
 
-const canonicalFor = (html) => html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i)?.[1]
-  || html.match(/<link[^>]+href=["']([^"']+)["'][^>]+rel=["']canonical["']/i)?.[1]
-  || '';
-
-const visiblePriceFor = (html) => {
-  const patterns = [
-    /(?:公式掲載価格|掲載価格|参考価格)\s*[：:]?\s*<[^>]+>\s*([0-9][0-9,]*)円/i,
-    /(?:公式掲載価格|掲載価格|参考価格)\s*[：:]?\s*([0-9][0-9,]*)円/i,
-    /(?:公式掲載価格|掲載価格|参考価格)[^0-9]{0,80}([0-9][0-9,]*)円/i,
-  ];
-  for (const pattern of patterns) {
-    const match = html.match(pattern);
-    if (match) return match[1].replace(/,/g, '');
-  }
-  return '';
-};
-
 const hasProductType = (value) => Array.isArray(value) ? value.includes('Product') : value === 'Product';
 const replaceProductType = (value) => {
   if (Array.isArray(value)) return value.map((type) => type === 'Product' ? 'Thing' : type);
@@ -42,24 +25,16 @@ const repairNode = (node, context) => {
   if (!node || typeof node !== 'object') return;
 
   if (hasProductType(node['@type'])) {
-    const hasEligibilityField = Boolean(node.offers || node.review || node.aggregateRating);
-    if (!hasEligibilityField) {
-      if (context.isProductPage && context.price) {
-        if (!node.url && context.canonical) node.url = context.canonical;
-        node.offers = {
-          '@type': 'Offer',
-          url: context.canonical || node.url || undefined,
-          priceCurrency: 'JPY',
-          price: context.price,
-        };
-        if (!node.offers.url) delete node.offers.url;
-        context.offersAdded += 1;
-      } else {
-        node['@type'] = replaceProductType(node['@type']);
-        delete node.brand;
-        delete node.category;
-        context.productsDowngraded += 1;
-      }
+    // This site compares products. A displayed reference price is not a seller offer.
+    // Handle both authored and generated JSON-LD, including nested list items.
+    if (Object.hasOwn(node, 'offers')) {
+      delete node.offers;
+      context.offersRemoved++;
+    }
+    if (!context.isProductPage || !(node.review || node.aggregateRating)) {
+      node['@type'] = replaceProductType(node['@type']);
+      for (const key of ['brand','category','review','aggregateRating','sku','gtin','mpn','additionalProperty']) delete node[key];
+      context.productsDowngraded++;
     }
   }
 
@@ -69,7 +44,7 @@ const repairNode = (node, context) => {
 if (!fs.existsSync(targetDir)) throw new Error(`Target directory not found: ${targetDir}`);
 
 let changedFiles = 0;
-let offersAdded = 0;
+let offersRemoved = 0;
 let productsDowngraded = 0;
 let jsonErrors = 0;
 
@@ -78,9 +53,7 @@ for (const file of walk(targetDir)) {
   const isProductPage = /(^|\/)products\/[^/]+\/index\.html$/.test(rel);
   let html = fs.readFileSync(file, 'utf8');
   const before = html;
-  const canonical = canonicalFor(html);
-  const price = isProductPage ? visiblePriceFor(html) : '';
-  const context = { isProductPage, canonical, price, offersAdded: 0, productsDowngraded: 0 };
+  const context = { isProductPage, offersRemoved: 0, productsDowngraded: 0 };
 
   html = html.replace(/<script\s+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi, (full, raw) => {
     let data;
@@ -98,9 +71,9 @@ for (const file of walk(targetDir)) {
     fs.writeFileSync(file, html);
     changedFiles += 1;
   }
-  offersAdded += context.offersAdded;
+  offersRemoved += context.offersRemoved;
   productsDowngraded += context.productsDowngraded;
 }
 
 if (jsonErrors) console.warn(`Product schema repair skipped ${jsonErrors} invalid JSON-LD block(s).`);
-console.log(`Product schema repair: ${changedFiles} HTML files changed, ${offersAdded} Offer blocks added, ${productsDowngraded} non-detail Product nodes changed to Thing (${targetName}).`);
+console.log(`Product schema repair: ${changedFiles} HTML files changed, ${offersRemoved} seller offer fields removed, ${productsDowngraded} comparison Product nodes changed to Thing (${targetName}).`);

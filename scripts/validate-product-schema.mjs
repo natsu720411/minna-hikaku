@@ -13,33 +13,9 @@ const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entr
 });
 
 const hasProductType = (value) => Array.isArray(value) ? value.includes('Product') : value === 'Product';
-const validOffer = (offer) => {
-  if (Array.isArray(offer)) return offer.some(validOffer);
-  if (!offer || typeof offer !== 'object') return false;
-  if (offer['@type'] && offer['@type'] !== 'Offer' && offer['@type'] !== 'AggregateOffer') return false;
-  if (offer['@type'] === 'AggregateOffer') return Boolean(offer.priceCurrency && (offer.lowPrice || offer.highPrice));
-  return Boolean(offer.priceCurrency && offer.price !== undefined && offer.price !== null && String(offer.price).trim());
-};
-
 let productNodes = 0;
 let eligibleProductNodes = 0;
 let jsonBlocks = 0;
-let visibleOfferPriceChecks = 0;
-
-const offerPrices = (offer) => {
-  if (Array.isArray(offer)) return offer.flatMap(offerPrices);
-  if (!offer || typeof offer !== 'object') return [];
-  return [offer.price, offer.lowPrice, offer.highPrice].filter((value) => value !== undefined && value !== null && String(value).trim());
-};
-
-const visibleTextForPrice = (html) => html
-  .replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
-  .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
-  .replace(/<[^>]+>/g, ' ')
-  .replace(/&nbsp;|&#160;/gi, ' ')
-  .replace(/,/g, '')
-  .replace(/\s+/g, '');
-
 const inspectNode = (node, rel, html) => {
   if (Array.isArray(node)) {
     node.forEach((item) => inspectNode(item, rel, html));
@@ -47,29 +23,15 @@ const inspectNode = (node, rel, html) => {
   }
   if (!node || typeof node !== 'object') return;
 
+  const types = [node['@type']].flat();
+  if (node.offers != null || types.some(type => ['Offer','AggregateOffer'].includes(type))) {
+    errors.push(`${rel}: seller offer on a comparison site`);
+  }
   if (hasProductType(node['@type'])) {
-    productNodes += 1;
-    const hasReview = Boolean(node.review || node.aggregateRating);
-    const hasOffer = Boolean(node.offers);
-    if (!hasReview && !hasOffer) {
-      errors.push(`${rel}: Product JSON-LD is missing offers, review, or aggregateRating (${node.name || 'unnamed Product'}).`);
-    } else if (hasOffer && !validOffer(node.offers) && !hasReview) {
-      errors.push(`${rel}: Product Offer is missing a valid price/priceCurrency (${node.name || 'unnamed Product'}).`);
-    } else {
-      eligibleProductNodes += 1;
-      if (hasOffer && rel.includes('/products/')) {
-        const visible = visibleTextForPrice(html);
-        for (const price of offerPrices(node.offers)) {
-          const normalized = String(price).replace(/[^0-9.]/g, '').replace(/\.0+$/, '');
-          if (!normalized) continue;
-          visibleOfferPriceChecks += 1;
-          const integer = normalized.split('.')[0];
-          if (!visible.includes(integer)) {
-            errors.push(`${rel}: Product Offer price ${price} is not visible in the page content (${node.name || 'unnamed Product'}).`);
-          }
-        }
-      }
-    }
+    productNodes++;
+    if (!rel.includes('/products/') || !(node.review || node.aggregateRating)) {
+      errors.push(`${rel}: Product requires a reviewed detail page`);
+    } else eligibleProductNodes++;
   }
 
   for (const value of Object.values(node)) inspectNode(value, rel, html);
@@ -90,7 +52,7 @@ for (const file of walk(targetDir)) {
   }
 }
 
-console.log(`Product schema validation: ${jsonBlocks} JSON-LD blocks, ${productNodes} Product nodes, ${eligibleProductNodes} eligible Product nodes, ${visibleOfferPriceChecks} visible Offer price checks (${targetName}).`);
+console.log(`Product schema validation: ${jsonBlocks} JSON-LD blocks, ${productNodes} Product nodes, ${eligibleProductNodes} eligible Product nodes, seller offers prohibited (${targetName}).`);
 if (errors.length) {
   console.error(`Product schema validation failed with ${errors.length} error(s):`);
   errors.slice(0, 60).forEach((error) => console.error(`- ${error}`));
